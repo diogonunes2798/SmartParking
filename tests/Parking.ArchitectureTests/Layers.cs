@@ -1,0 +1,37 @@
+namespace Parking.ArchitectureTests;
+
+/// <summary>
+/// The dependency rules of spec section 4 and .claude/rules/architecture.md.
+/// </summary>
+internal static class Layers
+{
+    public const string Domain = "Parking.Domain";
+    public const string Application = "Parking.Application";
+    public const string Postgres = "Parking.Infrastructure.Postgres";
+    public const string Mongo = "Parking.Infrastructure.Mongo";
+    public const string Redis = "Parking.Infrastructure.Redis";
+    public const string Api = "Parking.Api";
+    public const string Workers = "Parking.Workers";
+
+    public static IReadOnlyList<string> SourceProjects { get; } =
+        [Domain, Application, Postgres, Mongo, Redis, Api, Workers];
+
+    /// <summary>Solution projects each source project may reference.</summary>
+    public static IReadOnlyDictionary<string, IReadOnlyList<string>> AllowedProjectReferences { get; } =
+        new Dictionary<string, IReadOnlyList<string>>
+        {
+            [Domain] = [],
+            [Application] = [Domain],
+            [Postgres] = [Domain, Application],
+            [Mongo] = [Domain, Application],
+            [Redis] = [Domain, Application],
+            [Api] = [Domain, Application, Postgres, Mongo, Redis],
+            [Workers] = [Domain, Application, Postgres, Mongo, Redis],
+        };
+
+    /// <summary>Package and assembly name prefixes that Domain and Application must not use.</summary>
+    public static IReadOnlyList<string> PersistenceAndWebPrefixes { get; } =
+        ["Microsoft.EntityFrameworkCore", "Npgsql", "MongoDB", "StackExchange.Redis", "Microsoft.AspNetCore"];
+
+    public static IReadOnlyList<string> CoreProjects { get; } = [Domain, Application];
+}

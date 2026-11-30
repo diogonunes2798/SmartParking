@@ -108,3 +108,7 @@ csharp_indent_switch_labels = true
 # Project additions
 [*.ps1]
 end_of_line = crlf
+
+# Test names follow Method_Scenario_ExpectedResult (CLAUDE.md), which CA1707 forbids.
+[tests/**.cs]
+dotnet_diagnostic.CA1707.severity = none

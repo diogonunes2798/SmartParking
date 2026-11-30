@@ -75,6 +75,7 @@ Os cenários A1 a L2 (secção 12 da especificação) são os critérios de acei
 dotnet build
 dotnet test
 dotnet test tests/Parking.IntegrationTests --filter "Scenario=A1"
+dotnet test tests/Parking.IntegrationTests --filter-trait "Scenario=A1"   # equivalente (xUnit na MTP)
 dotnet format --verify-no-changes
 docker compose -f deploy/compose.h.yml up -d --wait
 dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Api
