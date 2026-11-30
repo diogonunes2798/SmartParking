@@ -1,0 +1,83 @@
+# Variant H (spec 6 and 11; .claude/rules/orchestration.md).
+# Run from the repository root:
+#   docker compose -f deploy/compose.h.yml up -d --wait
+# Variables come from deploy/.env (copy deploy/.env.example); TLS material from
+# scripts/new-certs.ps1 in deploy/certs.
+#
+# Budget H (decision Q9a): PostgreSQL 1.5 vCPU / 3 GB, MongoDB 2.25 / 5.5,
+# Redis 0.5 / 1.5, workers 1.75 / 2 (reserved; added in later phases).
+
+name: parking-h
+
+x-postgres: &postgres
+  image: postgis/postgis:18-3.7@sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf
+  entrypoint: ["bash", "/opt/parking/entrypoint.sh"]
+  shm_size: 256mb
+  stop_grace_period: 30s
+  networks: [parking]
+
+services:
+  postgres-primary:
+    <<: *postgres
+    hostname: postgres-primary
+    cpus: 1.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    environment:
+      PARKING_PG_ROLE: primary
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env}
+      POSTGRES_REPLICATION_PASSWORD: ${POSTGRES_REPLICATION_PASSWORD:?set POSTGRES_REPLICATION_PASSWORD in deploy/.env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in deploy/.env}
+    volumes:
+      - pg-primary-data:/var/lib/postgresql
+      - ./certs:/tls-src:ro
+      - ./postgres/conf:/etc/postgresql/conf:ro
+      - ./postgres/entrypoint.sh:/opt/parking/entrypoint.sh:ro
+      - ./postgres/initdb/20-roles.sh:/docker-entrypoint-initdb.d/20-roles.sh:ro
+      - ./postgres/initdb/99-enable-sync.sh:/docker-entrypoint-initdb.d/99-enable-sync.sh:ro
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      # TCP probe: the temporary init server listens on the socket only, so the
+      # primary turns healthy only once the final server accepts connections.
+      test: ["CMD", "pg_isready", "--host=127.0.0.1", "--port=5432", "--username=postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+      start_interval: 2s
+
+  postgres-replica:
+    <<: *postgres
+    hostname: postgres-replica
+    cpus: 0.5
+    mem_limit: 1g
+    memswap_limit: 1g
+    environment:
+      PARKING_PG_ROLE: replica
+      POSTGRES_REPLICATION_PASSWORD: ${POSTGRES_REPLICATION_PASSWORD:?set POSTGRES_REPLICATION_PASSWORD in deploy/.env}
+    volumes:
+      - pg-replica-data:/var/lib/postgresql
+      - ./certs:/tls-src:ro
+      - ./postgres/conf:/etc/postgresql/conf:ro
+      - ./postgres/entrypoint.sh:/opt/parking/entrypoint.sh:ro
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+    healthcheck:
+      # Healthy only while streaming from the primary. psql runs as the postgres
+      # OS user because pg_hba allows local connections through peer only.
+      test: ["CMD-SHELL", "gosu postgres psql -XtAc 'SELECT status FROM pg_stat_wal_receiver' | grep -qx streaming"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 120s
+      start_interval: 2s
+
+networks:
+  parking:
+    name: parking-h
+
+volumes:
+  pg-primary-data:
+  pg-replica-data:

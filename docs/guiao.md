@@ -150,7 +150,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   **Pronto:** primeira execução verde.
 - [x] **7. Criar o *script* dos certificados TLS** de teste; os certificados ficam fora do Git.
   **Pronto:** certificados gerados e ignorados pelo Git.
-- [ ] **8. `deploy/compose.h.yml`, PostgreSQL:** PostGIS, primário e réplica síncrona, TLS, quotas, *healthcheck*.  
+- [x] **8. `deploy/compose.h.yml`, PostgreSQL:** PostGIS, primário e réplica síncrona, TLS, quotas, *healthcheck*.  
   **Skills:** `docker`  
   **Pronto:** saudável e réplica síncrona confirmada.
 - [ ] **9. `deploy/compose.h.yml`, MongoDB:** 3 nós, TLS, quotas, *healthcheck*.  
