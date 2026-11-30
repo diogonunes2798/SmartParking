@@ -483,3 +483,6 @@ $RECYCLE.BIN/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Project: generated TLS test material and secrets (scripts/new-certs.ps1)
+deploy/certs/

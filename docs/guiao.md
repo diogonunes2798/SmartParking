@@ -148,7 +148,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **6. Configurar a CI:** compilação, testes e formatação.  
   **Skills:** `ci-cd`  
   **Pronto:** primeira execução verde.
-- [ ] **7. Criar o *script* dos certificados TLS** de teste; os certificados ficam fora do Git.
+- [x] **7. Criar o *script* dos certificados TLS** de teste; os certificados ficam fora do Git.
   **Pronto:** certificados gerados e ignorados pelo Git.
 - [ ] **8. `deploy/compose.h.yml`, PostgreSQL:** PostGIS, primário e réplica síncrona, TLS, quotas, *healthcheck*.  
   **Skills:** `docker`  
