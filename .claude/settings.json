@@ -1,0 +1,5 @@
+{
+  "model": "sonnet",
+  "advisorModel": "opus",
+  "env": { "CWM_SESSION_CONTEXT": "off" }
+}

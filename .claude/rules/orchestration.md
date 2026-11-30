@@ -1,0 +1,16 @@
+---
+alwaysApply: true
+description: docker compose with CPU and memory quotas (report section 7.1.2); no Aspire.
+---
+
+# Orchestration Rules
+
+Replaces Aspire. Do not use the `aspire` skill.
+
+- **One compose file per variant** in `deploy/`: `compose.h.yml`, `compose.vpg.yml`, `compose.vmg.yml`.
+- **Every container declares CPU and memory limits** and a healthcheck.
+- **Budget per variant:** 6 vCPU and 12 GB. API: 2 vCPU and 2 GB. Load generator: 2 vCPU and 2 GB. Docker VM: 18 GB.
+- **Initial split for H:** PostgreSQL 1.5 vCPU / 3 GB; MongoDB 2.5 / 5.5; Redis 0.5 / 1.5; publisher 0.5 vCPU; up to 4 projectors at 0.25 vCPU. Publisher and projectors share the remaining 2 GB.
+- **All workers count against the variant budget,** including republisher, aggregation and lifecycle. Primaries and replicas share their engine's budget; the final split is open (spec question Q9).
+- **Exact image tags,** recorded in `docs/versions.md`.
+- **No limit or setting changes after tag `eval-v1`** without a recorded reason and repeated runs.
