@@ -24,6 +24,16 @@ Qualquer alteração depois da etiqueta `eval-v1` exige uma razão registada em 
 | `dotnet-ef` (ferramenta local) | 10.0.15 | `dotnet package search dotnet-ef --exact-match` |
 | OpenSSL (Git for Windows) | o do Git 2.56.1 | `/ucrt64/bin/openssl` |
 
+## CI (GitHub Actions)
+
+*Actions* fixadas pelo SHA do *commit* da *release*, obtido com `gh api repos/<repo>/releases/latest` e `gh api repos/<repo>/git/ref/tags/<tag>`.
+
+| *Action* / *runner* | Versão | SHA |
+|---|---|---|
+| `actions/checkout` | v7.0.1 | `3d3c42e5aac5ba805825da76410c181273ba90b1` |
+| `actions/setup-dotnet` | v6.1.0 | `0f4a354dd5547a28c70b7853dbd95d5b67886e73` |
+| *Runner* | `ubuntu-24.04` | imagem gerida pelo GitHub |
+
 ## Imagens
 
 *Digest* do índice multiplataforma, obtido com `docker buildx imagetools inspect <imagem>`. *Tags* listadas na API do Docker Hub (ou do GitHub, no cAdvisor).
