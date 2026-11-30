@@ -110,7 +110,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   ```
 
   **Pronto:** todas as questões com resposta ou proposta provisória.
-- [ ] **11. Enviar ao orientador** Q1, Q4 a Q7 e as alterações R1 a R4.
+- [x] **11. Enviar ao orientador** Q1, Q4 a Q7 e as alterações R1 a R4.
   **Pronto:** enviado.
 - [x] **12. Aprovar a especificação:** atualizar com as decisões e mudar o estado para `Approved`. Se a resposta do orientador demorar, avança com as propostas e regista o risco.
   **Pronto:** estado atualizado.
