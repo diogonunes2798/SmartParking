@@ -1,6 +1,6 @@
 # Spec 001: Protótipo da arquitetura híbrida de persistência
 
-**Estado:** Draft (passa a Approved quando a secção 14 estiver vazia)
+**Estado:** Approved (30/11/2026). Q1, Q4 a Q7, Q9a, Q18 e Q19 continuam provisórias até o orientador responder (secção 15).
 **Data:** 30/11/2026
 **Fonte:** Relatório de Projeto, versão v43 (Capítulos 3, 4, 5 e 7)
 **Entrega do relatório:** 18/01/2027
@@ -76,13 +76,15 @@ Seleção da variante: `Persistence:Variant` = `H` | `VPG` | `VMG`.
 | Sensor | id, slotId, modelo, firmware, estado | no máximo um sensor ativo por lugar |
 | Tariff | id, zoneId, validFrom, validTo, preços | versão imutável; sem sobreposição por zona |
 | User | id, nome, email, função | dados pessoais cifrados na aplicação |
-| Vehicle | id, userId, matrícula, tipo | matrícula cifrada e com hash para pesquisa |
+| Vehicle | id, userId, matrícula, tipo | matrícula cifrada (Data Protection API); índice de pesquisa em HMAC-SHA256 da matrícula normalizada, com chave fora da base de dados e do repositório (Q16) |
 | PaymentMethod | id, userId, tipo, token fictício | nunca guardar dados de cartão |
 | ParkingSession | id, slotId, vehicleId, userId, tariffId, startedAt, plannedEndAt, endedAt, amount, status, versão | `Open` → `Closed` → `Paid`; uma sessão aberta por lugar e por viatura |
 | Payment | id, sessionId, paymentMethodId, amount, paidAt | `sessionId` único |
 | OccupancyEvent | eventId, sensorId, slotId, parkId, type, occurredAt, receivedAt, sensorType, metadata | imutável; `metadata` extensível |
 
 Convenções: identificadores com `Guid.CreateVersion7()`, instantes em UTC obtidos de `TimeProvider`, montantes em `decimal` (EUR).
+
+Dados pessoais existem só em `core.users` e `core.vehicles`, cifrados. A auditoria, o outbox e os *streams* guardam apenas identificadores (`userId`, `vehicleId`) e valores não pessoais (Q15).
 
 ## 6. Modelos de persistência (variante H)
 
@@ -93,6 +95,8 @@ Convenções: identificadores com `Guid.CreateVersion7()`, instantes em UTC obti
 - `messaging.inbox(consumer, message_id)` com chave composta, para consumidores idempotentes.
 - `audit.entries` só por acréscimo: um *trigger* rejeita `UPDATE` e `DELETE`, e a função da aplicação não tem essas permissões.
 - `analytics.occupancy_{hour,day,week,month}` e `analytics.revenue_{hour,day,week,month}`, por lugar, parque, zona e tipo de viatura.
+  - Ocupação (Q12): segundos-lugar ocupados, segundos-lugar disponíveis, taxa (ocupados / disponíveis) e número de transições. Os níveis superiores somam os inferiores.
+  - Limites de dia, semana (ISO 8601, começa à segunda) e mês em UTC (Q13).
 - Concorrência otimista com a coluna `xmin` como *token*.
 - Índice único parcial para sessões abertas, por lugar e por viatura.
 - PostGIS para a geografia dos parques.
@@ -135,11 +139,15 @@ Coleção `occupancy_events` (coleção normal, para permitir `_id` único):
 
 `appendfsync always`, primário com réplica, instância sem *cluster*. Os *streams* têm comprimento máximo aproximado, configurável.
 
+Alterações de configuração de um lugar (criar, desativar, mudar o tipo de viatura ou o parque) aplicam-se com um segundo *script* Lua atómico (Q14). O *script* retira o lugar dos contadores antigos com o estado atual, grava os novos atributos em `slot:{id}` com a versão da entidade (ignora versões mais antigas) e volta a somá-lo aos contadores novos.
+
 ## 7. Fluxos
 
 ### 7.1 Ingestão (decisão: MongoDB primeiro)
 
 1. A API valida os campos mínimos. Se falhar, grava em `rejected_events` e devolve 400.
+   - Enriquece o evento com `parkId` e `zoneId` a partir de um mapa de configuração em memória (lugar → parque, zona; sensor ativo → lugar), carregado do PostgreSQL e atualizado quando a configuração muda (Q11). Não depende do Redis.
+   - Um `slotId` desconhecido, ou um sensor que não está ativo nesse lugar, vai para `rejected_events` e recebe 400 com um `code` próprio.
 2. Insere o evento no MongoDB (`w: majority`, `j: true`). Chave repetida: devolve `200` com `status: duplicate`, sem publicar.
 3. Publica em `stream:occupancy` com o `traceparent`. Uma falha do Redis não anula a aceitação.
 4. Devolve `202`.
@@ -157,11 +165,12 @@ Garantia: um evento com resposta `202` está confirmado na maioria dos nós do M
 
 1. O comando altera as entidades, escreve a entrada de auditoria e, através de `IOutbox`, a mensagem no outbox numa só transação.
 2. O publicador lê com `FOR UPDATE SKIP LOCKED`, publica em `stream:domain` e marca `published_at`.
-3. Os projetores aplicam a configuração no Redis (versão por entidade) e a receita nas tabelas analíticas (com inbox).
+3. Os projetores aplicam a configuração no Redis (versão por entidade) e a receita nas tabelas analíticas. Ambos registam no inbox.
+4. Um reconciliador periódico volta a publicar, em lotes limitados, as mensagens publicadas há mais de N segundos (configurável) sem registo no inbox de algum consumidor (Q10). Cobre a perda do Redis, o corte por `MAXLEN` e a promoção de uma réplica atrasada. O conjunto de consumidores fica definido explicitamente. O outbox só se limpa quando todos os consumidores registaram a mensagem.
 
 ### 7.3 Reconstrução do estado (H1)
 
-Se `state:ready` não existir: marcar o serviço de disponibilidade como indisponível (503), recriar os grupos de consumidores, carregar a configuração do PostgreSQL, aplicar o último evento de cada lugar a partir do MongoDB com o mesmo *script* Lua e definir `state:ready`. Um lugar sem eventos ativos fica livre. Alvo: menos de 60 s para 5 000 lugares.
+Se `state:ready` não existir: marcar o serviço de disponibilidade como indisponível (503), recriar os grupos de consumidores, carregar a configuração do PostgreSQL, aplicar o último evento de cada lugar a partir do MongoDB com o mesmo *script* Lua, correr o reconciliador do outbox (Q10) e definir `state:ready`. Um lugar sem eventos ativos fica livre. Alvo: menos de 60 s para 5 000 lugares.
 
 ### 7.4 Agregação e ciclo de vida
 
@@ -208,9 +217,13 @@ Autenticação: JWT de um emissor de teste local. Funções: `Sensor`, `Driver`,
 ## 9. Regras de negócio
 
 - A tarifa de uma sessão fica fixada na abertura (B4).
-- Cálculo proposto: `preço por hora × minutos / 60`, com minutos arredondados para cima, valor mínimo e máximo diário, arredondamento a 2 casas (ver Q3).
-- Fecho com pagamento: cálculo, pagamento, estados `Closed` e `Paid`, auditoria e outbox numa só transação (B2).
-- Fechos concorrentes: um sucesso, os restantes 409 (B3).
+- Cálculo (Q3):
+  - `preço por hora × minutos / 60`, com os minutos arredondados para cima;
+  - valor mínimo e máximo por cada período de 24 h iniciado desde `startedAt`;
+  - arredondamento final a 2 casas com `MidpointRounding.ToEven`;
+  - tempo real (`startedAt` a `endedAt`); `plannedEndAt` é indicativo e o excesso cobra-se à tarifa normal.
+- Fecho com pagamento: cálculo, pagamento, estados `Closed` e `Paid`, auditoria e outbox numa só transação (B2). O pagamento é opcional no fecho; sem ele, a sessão fica `Closed` e paga-se em `/payment` (Q2).
+- Fechos concorrentes: um sucesso, os restantes 409 (B3). O cliente não envia versão. Quem perde no *token* de concorrência recebe `stale-version`; quem encontra a sessão fechada recebe `sessions.invalid-state` (Q17).
 - Abrir uma sessão não altera o estado do sensor: a disponibilidade resulta só dos eventos.
 - Apagamento de dados pessoais: pseudonimizar utilizador e viaturas e manter os registos financeiros. Os eventos de ocupação não têm dados pessoais.
 
@@ -222,11 +235,13 @@ Autenticação: JWT de um emissor de teste local. Funções: `Sensor`, `Driver`,
 | Estado | Redis | tabela | coleção |
 | Sessões e pagamentos | PostgreSQL | PostgreSQL | transações multidocumento |
 | Projeção | assíncrona (stream) | na transação do evento (Q1) | na transação do evento (Q1) |
-| Outbox | PostgreSQL, publicado em Redis Streams | por decidir (Q1) | por decidir (Q1) |
+| Outbox | PostgreSQL, publicado em Redis Streams | `IOutbox` projeta na transação do comando (Q1) | `IOutbox` projeta na transação do comando (Q1) |
 | Geografia | Redis GEO | PostGIS | índice 2dsphere |
 | Analítica | tabelas de resumo | tabelas de resumo | coleções de resumo |
 
 As três variantes usam a mesma API, o mesmo `Domain`, os mesmos contratos e os mesmos testes funcionais. V-PG e V-MG recebem índices e configuração adequados, documentados em `docs/baselines.md` (validade da comparação).
+
+Nas monolíticas não há barramento, projetores nem outbox persistido: a implementação de `IOutbox` aplica a auditoria e a receita na transação do comando, e as interfaces da `Application` são as mesmas (Q1). O tempo «recebido até visível» fica quase nulo nestas variantes, o que se declara na comparação. G2 não se aplica.
 
 ## 11. Requisitos não funcionais e ambiente
 
@@ -234,14 +249,18 @@ As três variantes usam a mesma API, o mesmo `Domain`, os mesmos contratos e os 
 |---|---|
 | RNF-01 | P95: disponibilidade < 200 ms; evento recebido até visível < 1 s; escrita de sessão < 2 s |
 | RNF-02 | eficiência de escalonamento ≥ 0,8 com 2 e 4 consumidores |
-| RNF-03 | RTO < 60 s; zero eventos e transações confirmados perdidos |
+| RNF-03 | RTO < 60 s; zero eventos e transações confirmados perdidos. Avaliado só para a perda do Redis (H1) e a paragem de componentes assíncronos (G2); a falha dos primários PostgreSQL e MongoDB fica fora e é uma limitação declarada (Q18) |
 | RNF-04 | campos novos sem migração síncrona e com 0 s de indisponibilidade |
 | RNF-05 | armazenamento total ≥ 10 % inferior e CPU por milhão de eventos ≥ 5 % inferior, agregados exatos |
-| RNF-06 | cifragem em trânsito e em repouso, RBAC, auditoria só por acréscimo |
+| RNF-06 | cifragem em trânsito e em repouso, RBAC, auditoria só por acréscimo. Em repouso: BitLocker no disco do anfitrião e cifragem na aplicação dos dados pessoais; os motores não cifram de forma nativa, o que se declara como limitação (Q7) |
 
 Ambiente: Windows 11 Pro, Docker Desktop (VM limitada a 18 GB), Ryzen 5 3600X, 24 GB, docker compose. Variante: 6 vCPU e 12 GB. API: 2 vCPU e 2 GB. Gerador de carga: 2 vCPU e 2 GB.
 
-Repartição inicial em H: PostgreSQL 1,5 vCPU / 3 GB; MongoDB 2,5 / 5,5; Redis 0,5 / 1,5; publicador 0,5; até 4 projetores de 0,25. Os 2 GB de memória restantes são do publicador e dos projetores. O republicador, a agregação e o ciclo de vida contam para este orçamento.
+Repartição inicial em H (Q9a): PostgreSQL 1,5 vCPU / 3 GB; MongoDB 2,25 / 5,5; Redis 0,5 / 1,5; *workers* 1,75 vCPU / 2 GB no total.
+- `Parking.Workers` corre como um contentor por instância. A instância 1 (1,0 vCPU) tem o publicador, um projetor, o republicador, o reconciliador, a agregação e o ciclo de vida. As instâncias 2 a 4 (0,25 vCPU cada) só projetam.
+- A repartição final, incluindo primários e réplicas, fixa-se no ensaio formativo (Q9).
+
+Em V-PG e V-MG (Q9b), a API mantém 2 vCPU / 2 GB. Os 6 vCPU / 12 GB da variante vão para a base de dados e para os *workers* de agregação e ciclo de vida.
 
 Imagens e pacotes com versão exata, registada em `docs/versions.md`. Nenhuma versão é escrita de memória.
 
@@ -266,7 +285,7 @@ Carga: NBomber, com modelo aberto. Segundo o fornecedor, o uso académico em dis
 | E1 | 0,5× a carga média, 30 min | registo de referência |
 | E2 | 17 eventos/s, 1 h, carga mista | P95 dentro do RNF-01; 0 perdidos; atraso final ≤ 17 eventos; fila vazia em < 60 s |
 | E3 | 170 eventos/s, 15 min | igual, com atraso final ≤ 170 eventos |
-| F1 | rampa com 1, 2 e 4 consumidores | eficiência ≥ 0,8; latência dentro do RNF-01 |
+| F1 | rampa com 1, 2 e 4 consumidores (H); em V-PG, rampa da taxa de chegada com recursos fixos (Q19) | H: eficiência ≥ 0,8; latência dentro do RNF-01. V-PG: ponto de saturação e latência comparados com H |
 | G1 | carga com alterações | janela de consistência P95 < 1 s |
 | G2 | publicador parado com N mensagens e reiniciado | N publicadas; 0 perdidas |
 | G3 | entrega repetida aos projetores | estados inalterados |
@@ -274,12 +293,14 @@ Carga: NBomber, com modelo aberto. Segundo o fornecedor, o uso académico em dis
 | I1 | novo tipo de sensor à carga nominal | 0 s de indisponibilidade |
 | I2 | leitura de eventos antigos e novos | sem erros |
 | I3 | a mesma alteração em V-PG e V-MG | tempos e indisponibilidade comparados |
-| J1 | 24 h com ~120 dias de histórico, com e sem políticas, 3 pares | armazenamento ≥ 10 % e CPU ≥ 5 % inferiores; M-F3 = 0 |
+| J1 | 24 h em tempo real com ~120 dias de histórico, 3 pares; agregação ativa nos dois casos; `Lifecycle:Enabled` alterna retenção, compressão e arquivo (Q5, Q6) | armazenamento ≥ 10 % e CPU ≥ 5 % inferiores (mediana e amplitude face aos limiares); M-F3 = 0 |
 | K1 | E1 a E3 em V-PG e V-MG; rampa em H e V-PG | decisão das HP7a e HP7b |
 | L1 | consultas por raio em posições conhecidas | parques e ordem iguais à referência |
 | L2 | verificação de segurança | TLS, cifragem em repouso, RBAC, auditoria imutável, apagamento |
 
-Cada teste automatizado leva o identificador do cenário no nome ou numa *trait*. Cada cenário de desempenho corre 5 vezes por variante, com 5 min de aquecimento excluídos e sementes registadas. Análise: teste exato de Mann-Whitney bilateral, A12 e correção de Holm na HP7a.
+Cada teste automatizado leva o identificador do cenário no nome ou numa *trait*. Cada cenário de desempenho corre 5 vezes por variante, com 5 min de aquecimento excluídos e sementes registadas. Análise: teste exato de Mann-Whitney bilateral, A12 e correção de Holm na HP7a. O J1 decide-se de forma descritiva: com 3 pares, o Mann-Whitney exato bilateral tem p mínimo de 0,10 (Q6). Com 5 repetições, o p mínimo é cerca de 0,008, e a Holm na HP7a só pode ter significância com até 6 comparações.
+
+O armazenamento conta-se como uma cópia lógica de cada repositório (dados e índices no primário, mais o arquivo em NDJSON comprimido com gzip); o total com réplicas regista-se à parte (Q4).
 
 ## 13. Alterações ao relatório que resultam desta especificação
 
@@ -291,20 +312,22 @@ Cada teste automatizado leva o identificador do cenário no nome ou numa *trait*
 | R4 | 7.1.2 | indicar os componentes novos no orçamento de recursos |
 | R5 | 8.3 | alinhar a frase sobre contadores do processador com a 7.1.2 |
 | R6 | 5.9 | descrever .NET 10, bibliotecas e estrutura da solução |
+| R7 | 5.9, 7.1, 7.5 | variantes monolíticas: evento e estado na mesma transação; `IOutbox` projeta de forma síncrona (Q1) |
+| R8 | 7.1, 7.4 | J1: agregação ativa nas duas condições; só retenção, compressão e arquivo alternam (Q5) |
+| R9 | 7.1, 7.4, 7.6 | J1 com 24 h reais e 3 pares, decidido de forma descritiva face aos limiares (Q6) |
+| R10 | 7.1.2 | nova repartição de recursos e topologia dos *workers* (Q9a, Q9b) |
+| R11 | 5.3, 5.6.2 | reconciliador entre outbox e inbox; conta para o orçamento (Q10) |
+| R12 | 5.3 | enriquecimento dos eventos a partir de um mapa de configuração em memória (Q11) |
+| R13 | 7.6, 8 | âmbito do RNF-03 limitado ao H1 e ao G2; falha dos primários como limitação (Q18) |
 
 ## 14. Questões em aberto
 
-Cada uma tem uma proposta. Confirma ou altera antes de aprovar; as marcadas com (O) pedem também o acordo do orientador.
+Nenhuma. Q1 a Q19 têm resposta em `docs/decisions.md`, já integrada nesta especificação. As marcadas (O) são provisórias até o orientador responder: Q1, Q4, Q5, Q6, Q7, Q9a, Q18 e Q19.
 
-| N.º | Questão | Proposta |
+## 15. Riscos aceites na aprovação
+
+| Risco | Efeito se se concretizar | Quando rever |
 |---|---|---|
-| Q1 (O) | Como processam os eventos as variantes monolíticas? O v43 não o especifica. | Evento e estado na mesma transação, sem barramento nem projetores; auditoria e receita também na transação do comando, sem outbox |
-| Q2 | Fecho e pagamento num só pedido ou em dois? | Ambos suportados: pagamento opcional no fecho |
-| Q3 | Fórmula da tarifa | A da secção 9 |
-| Q4 (O) | Formato do armazenamento frio e como contar o armazenamento (todas as réplicas ou uma cópia) | NDJSON comprimido; contar uma cópia lógica de cada repositório |
-| Q5 (O) | O que fica desligado em «sem políticas» no J1? A agregação é necessária aos relatórios, e ligar políticas acrescenta CPU. | Agregação ativa nos dois; alternar retenção, compressão e arquivo. Alterar a redação do J1. O alvo de CPU pode não ser atingido |
-| Q6 (O) | As «24 h» do J1 são tempo real ou relógio acelerado? | Tempo real; se não couber no calendário, decidir antes de 20/12 |
-| Q7 (O) | Cifragem em repouso: o MongoDB Community não a inclui | BitLocker no disco da máquina e cifragem na aplicação dos dados pessoais; declarar a limitação |
-| Q8 | Resposta a um evento duplicado | 200 com `status: duplicate` |
-| Q9 | Repartição de vCPU entre primários e réplicas | Ajustar no ensaio formativo e fixar antes das execuções sumativas |
-| Q10 | Se o Redis se perder, as mensagens de domínio já marcadas como publicadas e ainda não consumidas perdem-se, e a receita agregada fica incompleta | Na reconstrução, voltar a publicar as mensagens do outbox sem registo no inbox |
+| A especificação foi aprovada antes de o orientador responder às questões (O) | Q1 ou Q9a alteradas obrigam a rever a F2 e a F6; Q5, Q6 ou Q19 alteradas obrigam a rever a F7 | assim que o orientador responder, e o mais tardar no ponto de controlo de 20/12 |
+| R1 a R13 não foram confrontadas com o v43 (não está no repositório) | divergências por registar entre o relatório e o protótipo | antes de enviar ao orientador e na F8 (passo 10) |
+| O calendário da F7 depende dos tempos de reposição (Q6) | o J1 pode não caber em 04/01 a 10/01 | F5 (passos 7 e 10); decisão a 20/12 |

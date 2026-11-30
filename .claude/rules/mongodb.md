@@ -33,4 +33,4 @@ The kit has no MongoDB guidance. Confirm driver APIs in the official documentati
 - **Order:** export to compressed NDJSON, verify count and hash, and only then set `expireAt`.
 - **`expireAt` uses the real system clock,** because the TTL monitor ignores the simulated clock. Never set it on insert.
 - **`Lifecycle:Enabled`** turns the policies on and off (scenario J1).
-- Archive format and storage accounting are open (spec question Q4).
+- **Archive format and storage accounting (decision Q4, provisional):** gzip-compressed NDJSON; storage counts one logical copy per repository (primary data and indexes plus archive files), with the physical total recorded separately.

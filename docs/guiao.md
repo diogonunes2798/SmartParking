@@ -100,7 +100,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   **Pronto:** sem erros.
 - [ ] **9. Confirmar a configuração:** `/advisor` mostra o Opus ativo; `/memory` mostra o `CLAUDE.md` e as 12 regras. Se `DISABLE_TELEMETRY` estiver definida, o advisor fica desligado.
   **Pronto:** ambos confirmados.
-- [ ] **10. Rever a especificação.** Colar o *prompt* e responder a Q1 a Q10:
+- [x] **10. Rever a especificação.** Colar o *prompt* e responder a Q1 a Q10:
 
   ```text
   Lê CLAUDE.md, docs/specs/001-prototipo.md e docs/guiao.md. Não escrevas código.
@@ -112,7 +112,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   **Pronto:** todas as questões com resposta ou proposta provisória.
 - [ ] **11. Enviar ao orientador** Q1, Q4 a Q7 e as alterações R1 a R4.
   **Pronto:** enviado.
-- [ ] **12. Aprovar a especificação:** atualizar com as decisões e mudar o estado para `Approved`. Se a resposta do orientador demorar, avança com as propostas e regista o risco.
+- [x] **12. Aprovar a especificação:** atualizar com as decisões e mudar o estado para `Approved`. Se a resposta do orientador demorar, avança com as propostas e regista o risco.
   **Pronto:** estado atualizado.
 - [ ] **13. Fazer o primeiro *commit*.**
   **Pronto:** `git status` limpo.
@@ -449,7 +449,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** 45 execuções com dados brutos.
 - [ ] **4. 04/01 (~15 h de máquina):** F1 (H com 1, 2 e 4 consumidores; rampa em V-PG; 5 repetições), G1 a G3, H1 e I1 a I3.
   **Pronto:** dados brutos de todos os cenários.
-- [ ] **5. 05/01 a 10/01 (144 h de máquina, mais reposições):** J1, 6 execuções de 24 h.
+- [ ] **5. 05/01 a 10/01 (144 h de máquina, mais reposições):** J1, 6 execuções de 24 h. **Calendário por fechar (Q6):** 144 h não deixam tempo para reposições. Mover o J1 para 04/01 a 10/01 só resulta se cada reposição levar no máximo 4 h, e K1 com F1 a I3 não cabem em 02/01 a 03/01 com as reposições. Medir os tempos na F5 (passos 7 e 10) e decidir a 20/12.
   **Pronto:** 6 execuções com integridade verificada.
 - [ ] **6. Fechar a fase:** confirmar que `results/` está completo e copiado para fora da máquina.
   **Pronto:** «Fase concluída» cumprida.
