@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "dependencies": {
+    "net10.0": {
+      "parking.application": {
+        "type": "Project",
+        "dependencies": {
+          "Parking.Domain": "[1.0.0, )"
+        }
+      },
+      "parking.domain": {
+        "type": "Project"
+      }
+    }
+  }
+}

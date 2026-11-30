@@ -139,7 +139,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   **Pronto:** aprovado por ti.
 - [x] **3. Criar `docs/versions.md`** com as versões exatas de imagens e pacotes.
   **Pronto:** versões confirmadas na CLI e nos registos.
-- [ ] **4. Criar a solução:** `global.json`, `.editorconfig`, `Directory.Build.props` (avisos como erros, *nullable*), `Directory.Packages.props` e os projetos da secção 4.  
+- [x] **4. Criar a solução:** `global.json`, `.editorconfig`, `Directory.Build.props` (avisos como erros, *nullable*), `Directory.Packages.props` e os projetos da secção 4.  
   **Skills:** `modern-csharp`, `configuration`  
   **Pronto:** `dotnet build` sem avisos.
 - [ ] **5. Escrever os testes de arquitetura** para as dependências.  

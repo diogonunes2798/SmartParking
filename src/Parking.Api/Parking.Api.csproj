@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <ItemGroup>
+    <ProjectReference Include="..\Parking.Domain\Parking.Domain.csproj" />
+    <ProjectReference Include="..\Parking.Application\Parking.Application.csproj" />
+    <ProjectReference Include="..\Parking.Infrastructure.Postgres\Parking.Infrastructure.Postgres.csproj" />
+    <ProjectReference Include="..\Parking.Infrastructure.Mongo\Parking.Infrastructure.Mongo.csproj" />
+    <ProjectReference Include="..\Parking.Infrastructure.Redis\Parking.Infrastructure.Redis.csproj" />
+  </ItemGroup>
+</Project>

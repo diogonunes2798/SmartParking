@@ -1,0 +1,22 @@
+<Solution>
+  <Folder Name="/load/">
+    <Project Path="load/Parking.LoadTests/Parking.LoadTests.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Parking.Api/Parking.Api.csproj" />
+    <Project Path="src/Parking.Application/Parking.Application.csproj" />
+    <Project Path="src/Parking.Domain/Parking.Domain.csproj" />
+    <Project Path="src/Parking.Infrastructure.Mongo/Parking.Infrastructure.Mongo.csproj" />
+    <Project Path="src/Parking.Infrastructure.Postgres/Parking.Infrastructure.Postgres.csproj" />
+    <Project Path="src/Parking.Infrastructure.Redis/Parking.Infrastructure.Redis.csproj" />
+    <Project Path="src/Parking.Workers/Parking.Workers.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Parking.ArchitectureTests/Parking.ArchitectureTests.csproj" />
+    <Project Path="tests/Parking.IntegrationTests/Parking.IntegrationTests.csproj" />
+    <Project Path="tests/Parking.UnitTests/Parking.UnitTests.csproj" />
+  </Folder>
+  <Folder Name="/tools/">
+    <Project Path="tools/Parking.Simulator/Parking.Simulator.csproj" />
+  </Folder>
+</Solution>
