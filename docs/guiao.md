@@ -145,7 +145,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **5. Escrever os testes de arquitetura** para as dependências.  
   **Skills:** `testing`  
   **Pronto:** `dotnet test` verde.
-- [ ] **6. Configurar a CI:** compilação, testes e formatação.  
+- [x] **6. Configurar a CI:** compilação, testes e formatação.  
   **Skills:** `ci-cd`  
   **Pronto:** primeira execução verde.
 - [ ] **7. Criar o *script* dos certificados TLS** de teste; os certificados ficam fora do Git.
