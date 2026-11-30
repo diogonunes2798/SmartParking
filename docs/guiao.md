@@ -114,7 +114,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   **Pronto:** enviado.
 - [x] **12. Aprovar a especificação:** atualizar com as decisões e mudar o estado para `Approved`. Se a resposta do orientador demorar, avança com as propostas e regista o risco.
   **Pronto:** estado atualizado.
-- [ ] **13. Fazer o primeiro *commit*.**
+- [x] **13. Fazer o primeiro *commit*.**
   **Pronto:** `git status` limpo.
 
 **Saída:** `/dotnet-agent-kit:doctor` sem erros; especificação aprovada.
