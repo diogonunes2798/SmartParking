@@ -6,7 +6,7 @@ using Parking.Domain.Slots;
 
 namespace Parking.Application.Slots;
 
-public sealed class CreateSlot(IParkRepository parks, ISlotRepository slots, ConfigurationChange change, TimeProvider clock)
+public sealed class CreateSlot(IParkRepository parks, ISlotRepository slots, AuditedCommit change, TimeProvider clock)
 {
     public async Task<Result<ParkingSlot>> HandleAsync(SlotData data, Guid? actorId, CancellationToken cancellationToken)
     {
@@ -22,6 +22,6 @@ public sealed class CreateSlot(IParkRepository parks, ISlotRepository slots, Con
         slots.Add(slot);
 
         var changed = SlotChanged.From(slot, park.ZoneId, clock.GetUtcNow());
-        return await change.CommitAsync(slot, "created", nameof(ParkingSlot), slot.Id, actorId, changed, cancellationToken);
+        return await change.CommitAsync(slot, "created", nameof(ParkingSlot), slot.Id, actorId, [changed], cancellationToken);
     }
 }

@@ -6,7 +6,7 @@ using Parking.Domain.Slots;
 
 namespace Parking.Application.Sensors;
 
-public sealed class UpdateSensor(ISlotRepository slots, ISensorRepository sensors, ConfigurationChange change, TimeProvider clock)
+public sealed class UpdateSensor(ISlotRepository slots, ISensorRepository sensors, AuditedCommit change, TimeProvider clock)
 {
     public async Task<Result<Sensor>> HandleAsync(Guid id, SensorData data, Guid? actorId, CancellationToken cancellationToken)
     {
@@ -24,6 +24,6 @@ public sealed class UpdateSensor(ISlotRepository slots, ISensorRepository sensor
 
         sensor.Update(data.SlotId, data.Model, data.Firmware, data.Status);
 
-        return await change.CommitAsync(sensor, "updated", nameof(Sensor), sensor.Id, actorId, SensorChanged.From(sensor, clock.GetUtcNow()), cancellationToken);
+        return await change.CommitAsync(sensor, "updated", nameof(Sensor), sensor.Id, actorId, [SensorChanged.From(sensor, clock.GetUtcNow())], cancellationToken);
     }
 }

@@ -46,12 +46,16 @@ internal static class OperatorApi
         zoneId = zoneId ?? Guid.CreateVersion7(),
     };
 
-    /// <summary>Type, payload and audit action count for the outbox events of one entity.</summary>
+    /// <summary>
+    /// Type and payload of the outbox events of one entity. The API clock may not move between
+    /// requests, so ties on the instant sort by the entity version (version 7 ids are not
+    /// monotonic within a millisecond).
+    /// </summary>
     public static async Task<List<(string Type, JsonElement Payload)>> OutboxForAsync(
         PostgresFixture postgres, string idProperty, Guid entityId, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand(
-            $"SELECT type, payload::text FROM messaging.outbox WHERE payload->>'{idProperty}' = $1 ORDER BY occurred_at, id");
+            $"SELECT type, payload::text FROM messaging.outbox WHERE payload->>'{idProperty}' = $1 ORDER BY occurred_at, (payload->>'version')::bigint");
         command.Parameters.AddWithValue(entityId.ToString());
         await using var reader = await command.ExecuteReaderAsync(ct);
 
@@ -67,7 +71,7 @@ internal static class OperatorApi
     public static async Task<List<string>> AuditActionsAsync(PostgresFixture postgres, Guid entityId, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand(
-            "SELECT action || ':' || entity_type || ':' || (actor_id IS NOT NULL) FROM audit.entries WHERE entity_id = $1 ORDER BY occurred_at, id");
+            "SELECT action || ':' || entity_type || ':' || (actor_id IS NOT NULL) FROM audit.entries WHERE entity_id = $1 ORDER BY occurred_at, (data->>'version')::bigint NULLS FIRST, id");
         command.Parameters.AddWithValue(entityId);
         await using var reader = await command.ExecuteReaderAsync(ct);
 

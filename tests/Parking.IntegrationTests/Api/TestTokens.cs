@@ -20,11 +20,12 @@ public sealed class TestTokens(string signingKey)
         string? key = null,
         string issuer = Issuer,
         string audience = Audience,
-        DateTimeOffset? expires = null)
+        DateTimeOffset? expires = null,
+        Guid? subject = null)
     {
         var now = DateTimeOffset.UtcNow;
         var expiry = expires ?? now.AddMinutes(10);
-        var claims = new List<Claim> { new("sub", Guid.CreateVersion7().ToString()) };
+        var claims = new List<Claim> { new("sub", (subject ?? Guid.CreateVersion7()).ToString()) };
         claims.AddRange(roles.Select(role => new Claim("role", role)));
 
         var descriptor = new SecurityTokenDescriptor

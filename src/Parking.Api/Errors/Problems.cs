@@ -29,4 +29,10 @@ internal static class Problems
     }
 
     public static ProblemHttpResult NotFound(string entity, Guid id) => From(ApplicationErrors.NotFound(entity, id));
+
+    /// <summary>403 for a caller whose token has no user id in <c>sub</c>.</summary>
+    public static ProblemHttpResult Forbidden() => TypedResults.Problem(
+        statusCode: StatusCodes.Status403Forbidden,
+        detail: "The token does not identify a user.",
+        extensions: new Dictionary<string, object?> { ["code"] = ErrorCodes.Forbidden });
 }

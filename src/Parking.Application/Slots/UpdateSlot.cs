@@ -10,7 +10,7 @@ namespace Parking.Application.Slots;
 /// Changes a slot, including moving it to another park or deactivating it. Open sessions
 /// keep their slot and tariff (decision F2-B4).
 /// </summary>
-public sealed class UpdateSlot(IParkRepository parks, ISlotRepository slots, ConfigurationChange change, TimeProvider clock)
+public sealed class UpdateSlot(IParkRepository parks, ISlotRepository slots, AuditedCommit change, TimeProvider clock)
 {
     public async Task<Result<ParkingSlot>> HandleAsync(Guid id, SlotData data, Guid? actorId, CancellationToken cancellationToken)
     {
@@ -29,6 +29,6 @@ public sealed class UpdateSlot(IParkRepository parks, ISlotRepository slots, Con
         slot.Update(data.ParkId, data.Code, data.VehicleType, data.IsActive);
 
         var changed = SlotChanged.From(slot, park.ZoneId, clock.GetUtcNow());
-        return await change.CommitAsync(slot, "updated", nameof(ParkingSlot), slot.Id, actorId, changed, cancellationToken);
+        return await change.CommitAsync(slot, "updated", nameof(ParkingSlot), slot.Id, actorId, [changed], cancellationToken);
     }
 }

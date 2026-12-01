@@ -8,7 +8,7 @@ namespace Parking.Application.Tariffs;
 /// Sets or brings forward the end of a tariff version (decision F2-TAR): the only change a
 /// version allows. Sessions keep the version fixed when they opened (B4).
 /// </summary>
-public sealed class EndTariff(ITariffRepository tariffs, ConfigurationChange change, TimeProvider clock)
+public sealed class EndTariff(ITariffRepository tariffs, AuditedCommit change, TimeProvider clock)
 {
     public async Task<Result<Tariff>> HandleAsync(Guid id, DateTimeOffset validTo, Guid? actorId, CancellationToken cancellationToken)
     {
@@ -23,6 +23,6 @@ public sealed class EndTariff(ITariffRepository tariffs, ConfigurationChange cha
             return Result.Failure<Tariff>(ended.Error!);
         }
 
-        return await change.CommitAsync(tariff, "ended", nameof(Tariff), tariff.Id, actorId, TariffChanged.From(tariff, clock.GetUtcNow()), cancellationToken);
+        return await change.CommitAsync(tariff, "ended", nameof(Tariff), tariff.Id, actorId, [TariffChanged.From(tariff, clock.GetUtcNow())], cancellationToken);
     }
 }

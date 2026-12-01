@@ -3,6 +3,7 @@ using FluentValidation;
 using Parking.Application.Common;
 using Parking.Application.Parks;
 using Parking.Application.Sensors;
+using Parking.Application.Sessions;
 using Parking.Application.Slots;
 using Parking.Application.Tariffs;
 
@@ -13,7 +14,7 @@ internal static class ApplicationComposition
     /// <summary>Use cases (scoped, like the unit of work they share), validators and JSON settings.</summary>
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
-        services.AddScoped<ConfigurationChange>();
+        services.AddScoped<AuditedCommit>();
         services.AddScoped<CreatePark>();
         services.AddScoped<UpdatePark>();
         services.AddScoped<CreateSlot>();
@@ -22,6 +23,10 @@ internal static class ApplicationComposition
         services.AddScoped<UpdateSensor>();
         services.AddScoped<CreateTariff>();
         services.AddScoped<EndTariff>();
+        services.AddScoped<OpenSession>();
+        services.AddScoped<ExtendSession>();
+        services.AddScoped<CloseSession>();
+        services.AddScoped<PaySession>();
 
         // Validators are stateless; singletons let the endpoint filter factory resolve them once.
         services.AddValidatorsFromAssemblyContaining<Program>(ServiceLifetime.Singleton, includeInternalTypes: true);

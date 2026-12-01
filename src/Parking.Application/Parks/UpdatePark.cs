@@ -4,7 +4,7 @@ using Parking.Domain.Parks;
 
 namespace Parking.Application.Parks;
 
-public sealed class UpdatePark(IParkRepository parks, ConfigurationChange change, TimeProvider clock)
+public sealed class UpdatePark(IParkRepository parks, AuditedCommit change, TimeProvider clock)
 {
     public async Task<Result<Park>> HandleAsync(Guid id, ParkData data, Guid? actorId, CancellationToken cancellationToken)
     {
@@ -17,6 +17,6 @@ public sealed class UpdatePark(IParkRepository parks, ConfigurationChange change
 
         park.Update(data.Name, new GeoLocation(data.Latitude, data.Longitude), data.Capacity, data.Type, data.OperatorId, data.ZoneId);
 
-        return await change.CommitAsync(park, "updated", nameof(Park), park.Id, actorId, ParkChanged.From(park, clock.GetUtcNow()), cancellationToken);
+        return await change.CommitAsync(park, "updated", nameof(Park), park.Id, actorId, [ParkChanged.From(park, clock.GetUtcNow())], cancellationToken);
     }
 }
