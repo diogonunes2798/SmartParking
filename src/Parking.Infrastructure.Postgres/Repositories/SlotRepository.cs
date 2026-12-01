@@ -13,5 +13,9 @@ internal sealed class SlotRepository(ParkingDbContext db) : ISlotRepository
     public Task<ParkingSlot?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
         db.Slots.FirstOrDefaultAsync(entity => entity.Id == id, cancellationToken);
 
+    // Uses uq_slots_park_code (park_id, code).
+    public async Task<IReadOnlyList<ParkingSlot>> ListByParkAsync(Guid parkId, CancellationToken cancellationToken) =>
+        await db.Slots.AsNoTracking().Where(slot => slot.ParkId == parkId).OrderBy(slot => slot.Code).ToListAsync(cancellationToken);
+
     public void Add(ParkingSlot entity) => db.Slots.Add(entity);
 }

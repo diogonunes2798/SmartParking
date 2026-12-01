@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using FluentValidation;
 using Parking.Application.Common;
 using Parking.Application.Parks;
+using Parking.Application.Slots;
 
 namespace Parking.Api.Composition;
 
@@ -13,6 +14,8 @@ internal static class ApplicationComposition
         services.AddScoped<ConfigurationChange>();
         services.AddScoped<CreatePark>();
         services.AddScoped<UpdatePark>();
+        services.AddScoped<CreateSlot>();
+        services.AddScoped<UpdateSlot>();
 
         // Validators are stateless; singletons let the endpoint filter factory resolve them once.
         services.AddValidatorsFromAssemblyContaining<Program>(ServiceLifetime.Singleton, includeInternalTypes: true);

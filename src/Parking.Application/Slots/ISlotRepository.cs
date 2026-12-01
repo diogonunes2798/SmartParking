@@ -8,5 +8,8 @@ public interface ISlotRepository
 
     Task<ParkingSlot?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken);
 
+    /// <summary>The slots of a park, without tracking, ordered by code.</summary>
+    Task<IReadOnlyList<ParkingSlot>> ListByParkAsync(Guid parkId, CancellationToken cancellationToken);
+
     void Add(ParkingSlot slot);
 }
