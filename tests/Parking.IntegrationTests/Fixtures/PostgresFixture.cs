@@ -62,11 +62,55 @@ public sealed class PostgresFixture : IAsyncLifetime
         }
 
         await ParkingDatabase.MigrateAsync(ConnectionString, CancellationToken.None);
+        await InstallFaultInjectionAsync();
 
         Services = new ServiceCollection()
             .AddLogging()
             .AddPostgresInfrastructure(AppConnectionString, readinessTag: "ready", checkTimeout: TimeSpan.FromSeconds(3))
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
+    }
+
+    /// <summary>Scenario B2: from now on, committing a payment of this session fails (test database only).</summary>
+    // Test-only schema, never in a migration (guide F2, step 10). The constraint trigger is deferred:
+    // it fires at COMMIT, after every statement of the transaction, whatever order EF Core used.
+    // SECURITY DEFINER so that parking_app needs no privilege on test_support.
+    private async Task InstallFaultInjectionAsync()
+    {
+        await using var command = DataSource.CreateCommand(
+            """
+            CREATE SCHEMA test_support;
+            CREATE TABLE test_support.failing_payment_sessions (session_id uuid PRIMARY KEY);
+
+            CREATE FUNCTION test_support.fail_listed_payment() RETURNS trigger
+            LANGUAGE plpgsql SECURITY DEFINER SET search_path = pg_catalog AS $$
+            BEGIN
+                IF EXISTS (SELECT FROM test_support.failing_payment_sessions WHERE session_id = NEW.session_id) THEN
+                    RAISE EXCEPTION 'B2 fault injection: payment of session % fails at commit', NEW.session_id;
+                END IF;
+                RETURN NULL;
+            END;
+            $$;
+
+            CREATE CONSTRAINT TRIGGER trg_test_fail_payment
+                AFTER INSERT ON core.payments
+                DEFERRABLE INITIALLY DEFERRED
+                FOR EACH ROW EXECUTE FUNCTION test_support.fail_listed_payment();
+            """);
+        await command.ExecuteNonQueryAsync();
+    }
+
+    public async Task FailPaymentsOfAsync(Guid sessionId, CancellationToken ct)
+    {
+        await using var command = DataSource.CreateCommand("INSERT INTO test_support.failing_payment_sessions (session_id) VALUES ($1)");
+        command.Parameters.AddWithValue(sessionId);
+        await command.ExecuteNonQueryAsync(ct);
+    }
+
+    public async Task StopFailingPaymentsOfAsync(Guid sessionId, CancellationToken ct)
+    {
+        await using var command = DataSource.CreateCommand("DELETE FROM test_support.failing_payment_sessions WHERE session_id = $1");
+        command.Parameters.AddWithValue(sessionId);
+        await command.ExecuteNonQueryAsync(ct);
     }
 
     public async ValueTask DisposeAsync()
