@@ -79,6 +79,7 @@ dotnet test tests/Parking.IntegrationTests --filter-trait "Scenario=A1"   # equi
 dotnet format --verify-no-changes
 docker compose -f deploy/compose.h.yml up -d --wait
 powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário)
+docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)
 dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Api
 ```
 

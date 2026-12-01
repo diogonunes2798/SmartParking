@@ -57,18 +57,36 @@ function New-RandomSecret {
 }
 
 function Initialize-EnvFile {
-    if (Test-Path $envFile) {
-        Write-Host "Using existing $envFile."
+    # UTF-8 without BOM and LF endings, as docker compose expects.
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+
+    if (-not (Test-Path $envFile)) {
+        # Every KEY=value line gets a fresh random value; comments are kept.
+        $lines = Get-Content -Path $envExample | ForEach-Object {
+            if ($_ -match '^\s*([A-Z0-9_]+)\s*=') { "$($Matches[1])=$(New-RandomSecret)" } else { $_ }
+        }
+        [System.IO.File]::WriteAllText($envFile, (($lines -join "`n") + "`n"), $utf8)
+        Write-Host "Created $envFile with random passwords."
         return
     }
 
-    # Every KEY=value line gets a fresh random value; comments are kept.
-    $lines = Get-Content -Path $envExample | ForEach-Object {
-        if ($_ -match '^\s*([A-Z0-9_]+)\s*=') { "$($Matches[1])=$(New-RandomSecret)" } else { $_ }
+    # Keys added to the example after the file was created get a random value;
+    # existing values are never changed.
+    $present = @(Get-Content -Path $envFile | ForEach-Object {
+        if ($_ -match '^\s*([A-Z0-9_]+)\s*=') { $Matches[1] }
+    })
+    $added = @(Get-Content -Path $envExample | ForEach-Object {
+        if ($_ -match '^\s*([A-Z0-9_]+)\s*=' -and $present -notcontains $Matches[1]) { $Matches[1] }
+    })
+    if ($added.Count -eq 0) {
+        Write-Host "Using existing $envFile."
+        return
     }
-    # UTF-8 without BOM and LF endings, as docker compose expects.
-    [System.IO.File]::WriteAllText($envFile, (($lines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding $false))
-    Write-Host "Created $envFile with random passwords."
+    $text = [System.IO.File]::ReadAllText($envFile)
+    if ($text.Length -gt 0 -and -not $text.EndsWith("`n")) { $text += "`n" }
+    $text += (($added | ForEach-Object { "$_=$(New-RandomSecret)" }) -join "`n") + "`n"
+    [System.IO.File]::WriteAllText($envFile, $text, $utf8)
+    Write-Host "Added to ${envFile}: $($added -join ', ')."
 }
 
 function Wait-MongoPrimary {

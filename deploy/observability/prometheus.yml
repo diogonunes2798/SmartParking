@@ -1,0 +1,16 @@
+# Prometheus configuration (decision F1-OBS).
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: cadvisor
+    static_configs:
+      - targets: ["cadvisor:8080"]
+    metric_relabel_configs:
+      # Keep the variant containers only; drops the root cgroup and the
+      # observability stack itself.
+      - source_labels: [container_label_com_docker_compose_project]
+        regex: parking-(h|vpg|vmg)
+        action: keep

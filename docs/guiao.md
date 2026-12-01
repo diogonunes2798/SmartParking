@@ -161,7 +161,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   **Pronto:** `docker compose -f deploy/compose.h.yml up -d --wait` com tudo saudável.
 - [x] **11. Criar `scripts/reset.ps1`** para repor o ambiente.
   **Pronto:** repor e voltar a arrancar sem passos manuais.
-- [ ] **12. Verificar as métricas por contentor** (cAdvisor ou `docker stats`).
+- [x] **12. Verificar as métricas por contentor** (cAdvisor ou `docker stats`).
   **Pronto:** CPU e memória recolhidas por contentor.
 - [ ] **13. Criar as *fixtures* Testcontainers** (o MongoDB como conjunto replicado).  
   **Skills:** `testing`  
