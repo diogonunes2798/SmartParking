@@ -1,6 +1,8 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Parking.Application.Ingestion;
 using Parking.Application.Messaging;
+using Parking.Infrastructure.Redis.Ingestion;
 using Parking.Infrastructure.Redis.Messaging;
 using StackExchange.Redis;
 
@@ -32,4 +34,26 @@ public static class RedisServiceCollectionExtensions
 
         return services;
     }
+
+    /// <summary>
+    /// Variant H: wraps the <see cref="IOccupancyEventStore"/> registered so far (MongoDB) so that
+    /// accepted events are then added to stream:occupancy (spec section 7.1, step 3). Call it after
+    /// the store and the Redis infrastructure are registered.
+    /// </summary>
+    public static IServiceCollection AddOccupancyStreamPublishing(this IServiceCollection services)
+    {
+        var stored = services.LastOrDefault(descriptor => descriptor.ServiceType == typeof(IOccupancyEventStore))
+            ?? throw new InvalidOperationException("Register the occupancy event store before its stream publishing.");
+        services.Remove(stored);
+        services.Add(ServiceDescriptor.Describe(
+            typeof(IOccupancyEventStore),
+            provider => ActivatorUtilities.CreateInstance<StreamPublishingOccupancyEventStore>(provider, (IOccupancyEventStore)Create(provider, stored)),
+            stored.Lifetime));
+        return services;
+    }
+
+    private static object Create(IServiceProvider provider, ServiceDescriptor descriptor) =>
+        descriptor.ImplementationInstance
+        ?? descriptor.ImplementationFactory?.Invoke(provider)
+        ?? ActivatorUtilities.CreateInstance(provider, descriptor.ImplementationType!);
 }

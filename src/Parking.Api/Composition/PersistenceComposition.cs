@@ -25,7 +25,10 @@ internal static class PersistenceComposition
                 // Registered before the infrastructure, whose TryAdd keeps the default only when none is configured.
                 services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
                 services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
+                services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
                 services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
+                // MongoDB first, then stream:occupancy (spec section 7.1).
+                services.AddOccupancyStreamPublishing();
                 // Ingestion needs the variant's event store; V-PG and V-MG wire it in F6.
                 services.AddIngestion();
                 break;
