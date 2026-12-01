@@ -22,5 +22,8 @@ internal sealed class TariffRepository(ParkingDbContext db) : ITariffRepository
                 && (tariff.ValidTo == null || instant < tariff.ValidTo))
             .FirstOrDefaultAsync(cancellationToken);
 
+    public async Task<IReadOnlyList<Tariff>> ListByZoneAsync(Guid zoneId, CancellationToken cancellationToken) =>
+        await db.Tariffs.AsNoTracking().Where(tariff => tariff.ZoneId == zoneId).OrderBy(tariff => tariff.ValidFrom).ToListAsync(cancellationToken);
+
     public void Add(Tariff tariff) => db.Tariffs.Add(tariff);
 }

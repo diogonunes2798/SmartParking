@@ -4,6 +4,7 @@ using Parking.Application.Common;
 using Parking.Application.Parks;
 using Parking.Application.Sensors;
 using Parking.Application.Slots;
+using Parking.Application.Tariffs;
 
 namespace Parking.Api.Composition;
 
@@ -19,6 +20,8 @@ internal static class ApplicationComposition
         services.AddScoped<UpdateSlot>();
         services.AddScoped<CreateSensor>();
         services.AddScoped<UpdateSensor>();
+        services.AddScoped<CreateTariff>();
+        services.AddScoped<EndTariff>();
 
         // Validators are stateless; singletons let the endpoint filter factory resolve them once.
         services.AddValidatorsFromAssemblyContaining<Program>(ServiceLifetime.Singleton, includeInternalTypes: true);
