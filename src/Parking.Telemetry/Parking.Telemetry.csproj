@@ -4,6 +4,7 @@
     <PackageReference Include="OpenTelemetry.Exporter.OpenTelemetryProtocol" />
     <PackageReference Include="OpenTelemetry.Instrumentation.Runtime" />
     <PackageReference Include="Npgsql.OpenTelemetry" />
+    <PackageReference Include="Microsoft.Extensions.Diagnostics" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Parking.Application\Parking.Application.csproj" />

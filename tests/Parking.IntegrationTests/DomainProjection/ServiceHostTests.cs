@@ -1,11 +1,8 @@
 extern alias workers;
 
-using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
 using Parking.IntegrationTests.Fixtures;
 using Parking.IntegrationTests.Redis;
-using workers::Parking.Workers.Composition;
 
 namespace Parking.IntegrationTests.DomainProjection;
 
@@ -35,7 +32,7 @@ public sealed class ServiceHostTests(PostgresFixture postgres, MongoFixture mong
         });
 
         // The host runs once and stops: the publisher is down while the commands below commit.
-        using (var first = BuildHost(world))
+        using (var first = world.BuildHost())
         {
             await first.StartAsync(Ct);
             await first.StopAsync(Ct);
@@ -56,7 +53,7 @@ public sealed class ServiceHostTests(PostgresFixture postgres, MongoFixture mong
         Assert.Equivalent(expected, await world.OutboxIdsAsync(Ct));
         Assert.Equal(0, await world.Redis.StreamLengthAsync(world.DomainStream));
 
-        using var second = BuildHost(world);
+        using var second = world.BuildHost();
         await second.StartAsync(Ct);
         try
         {
@@ -78,15 +75,6 @@ public sealed class ServiceHostTests(PostgresFixture postgres, MongoFixture mong
         }
 
         Assert.Empty(await world.OutboxIdsAsync(Ct));
-    }
-
-    private static IHost BuildHost(DomainWorld world)
-    {
-        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { Args = [], DisableDefaults = true });
-        builder.Configuration.AddConfiguration(world.Configuration);
-        builder.Services.AddLogging();
-        builder.Services.AddWorkers(builder.Configuration);
-        return builder.Build();
     }
 
     private static async Task WaitAsync(Func<Task<bool>> condition)

@@ -1,6 +1,7 @@
 extern alias workers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Time.Testing;
 using Npgsql;
 using Parking.Application.DomainProjection;
@@ -60,6 +61,16 @@ internal sealed class DomainWorld : IAsyncDisposable
 
     /// <summary>The configuration of the Workers host of this world (also used to build a real host).</summary>
     public IConfiguration Configuration => new ConfigurationBuilder().AddInMemoryCollection(Values()).Build();
+
+    /// <summary>A real Workers host (not started) on this world's databases and streams, for tests that run its services.</summary>
+    public IHost BuildHost()
+    {
+        var builder = Host.CreateApplicationBuilder(new HostApplicationBuilderSettings { Args = [], DisableDefaults = true });
+        builder.Configuration.AddConfiguration(Configuration);
+        builder.Services.AddLogging();
+        builder.Services.AddWorkers(builder.Configuration);
+        return builder.Build();
+    }
 
     public ServiceProvider Workers => workers ??= new ServiceCollection()
         .AddLogging()
@@ -141,6 +152,18 @@ internal sealed class DomainWorld : IAsyncDisposable
         }
 
         return ids;
+    }
+
+    /// <summary>The occupancy_events collection of this world's MongoDB database.</summary>
+    public MongoDB.Driver.IMongoCollection<MongoDB.Bson.BsonDocument> Events() =>
+        mongo.Client.GetDatabase(MongoDatabase).GetCollection<MongoDB.Bson.BsonDocument>("occupancy_events");
+
+    /// <summary>Outbox messages not yet published or not yet recorded by the configuration consumer.</summary>
+    public async Task<long> UndeliveredOutboxCountAsync(CancellationToken ct)
+    {
+        await using var command = Workers.GetRequiredService<NpgsqlDataSource>().CreateCommand(
+            "SELECT count(*) FROM messaging.outbox o WHERE o.published_at IS NULL OR NOT EXISTS (SELECT 1 FROM messaging.inbox i WHERE i.consumer = 'configuration' AND i.message_id = o.id)");
+        return (long)(await command.ExecuteScalarAsync(ct))!;
     }
 
     public async Task<long> StreamPendingAsync() =>

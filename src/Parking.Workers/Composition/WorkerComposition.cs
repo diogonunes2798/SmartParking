@@ -1,3 +1,4 @@
+using Parking.Application.Diagnostics;
 using Parking.Application.DomainProjection;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
@@ -78,6 +79,7 @@ internal static class WorkerComposition
 
         services.AddSingleton(settings);
         services.AddOccupancyProjectionInfrastructure();
+        services.AddSingleton<ConsistencyMetrics>();
         services.AddSingleton<OccupancyProjector>();
         services.AddHostedService<OccupancyProjectorWorker>();
         return services;

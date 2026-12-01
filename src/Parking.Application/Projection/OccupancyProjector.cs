@@ -18,6 +18,7 @@ public sealed class OccupancyProjector(
     IOccupancyStateProjection projection,
     IPendingEvents pendingEvents,
     ProjectionSettings settings,
+    ConsistencyMetrics metrics,
     TimeProvider clock)
 {
     // True at start: a restarted consumer first finishes what it had read before stopping.
@@ -67,7 +68,13 @@ public sealed class OccupancyProjector(
         foreach (var message in batch.Messages)
         {
             using var activity = ProjectionTelemetry.StartProcess(message);
-            await projection.ApplyAsync(message, cancellationToken);
+            var outcome = await projection.ApplyAsync(message, cancellationToken);
+            // The consistency window counts the first application only: a stale or repeated delivery
+            // (a redelivery, a republish) comes long after the state was already visible (F3 step 12b).
+            if (outcome is OccupancyApplyOutcome.Changed or OccupancyApplyOutcome.Applied)
+            {
+                metrics.RecordOccupancy(clock.GetUtcNow() - DateTimeOffset.FromUnixTimeMilliseconds(message.ReceivedAtMs));
+            }
         }
 
         await pendingEvents.ClearAsync([.. batch.Messages.Select(message => message.EventId).Distinct()], cancellationToken);

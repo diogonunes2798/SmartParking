@@ -83,6 +83,7 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 | OpenTelemetry.Instrumentation.AspNetCore | 1.21.0 | Api | |
 | OpenTelemetry.Instrumentation.Http | 1.21.0 | Api, Workers | |
 | OpenTelemetry.Instrumentation.Runtime | 1.21.0 | Telemetry | |
+| Microsoft.Extensions.Diagnostics | 10.0.15 | Telemetry | `AddMetrics()` (`IMeterFactory`); linha 10.0, como o resto de `Microsoft.*` |
 
 ### Testes
 

@@ -28,6 +28,9 @@ public static class TelemetryComposition
         ArgumentNullException.ThrowIfNull(configuration);
         ArgumentException.ThrowIfNullOrWhiteSpace(serviceName);
 
+        // IMeterFactory: the meters of a host are scoped to it (the consistency window).
+        services.AddMetrics();
+
         var telemetry = services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddService(serviceName, serviceInstanceId: Environment.MachineName))
             .WithTracing(tracing =>

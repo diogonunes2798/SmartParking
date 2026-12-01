@@ -32,16 +32,12 @@ internal sealed partial class RedisConfigurationProjection(RedisConnection conne
             using var document = JsonDocument.Parse(message.Payload);
             var root = document.RootElement;
             var db = (await connection.GetAsync(cancellationToken)).GetDatabase();
-            if (message.Type == ParksChanged)
-            {
-                await OccupancyScript.ApplyParkAsync(db, ReadPark(root), cancellationToken);
-            }
-            else
-            {
-                await OccupancyScript.ApplySlotAsync(db, ReadSlot(root), cancellationToken);
-            }
+            var result = message.Type == ParksChanged
+                ? await OccupancyScript.ApplyParkAsync(db, ReadPark(root), cancellationToken)
+                : await OccupancyScript.ApplySlotAsync(db, ReadSlot(root), cancellationToken);
 
-            return ConfigurationOutcome.Applied;
+            // Stale: the version is not newer than the stored one (a redelivery or a late message).
+            return result == OccupancyScriptResult.Stale ? ConfigurationOutcome.Stale : ConfigurationOutcome.Applied;
         }
         catch (Exception exception) when (exception is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
         {

@@ -1,3 +1,4 @@
+using Parking.Application.Diagnostics;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
 
@@ -21,6 +22,7 @@ public sealed class ConfigurationProjector(
     IConfigurationProjection projection,
     IInbox inbox,
     DomainProjectionSettings settings,
+    ConsistencyMetrics metrics,
     TimeProvider clock)
 {
     /// <summary>The inbox name and the consumer group of this projector.</summary>
@@ -71,7 +73,10 @@ public sealed class ConfigurationProjector(
 
         foreach (var message in batch.Messages)
         {
-            await projection.ApplyAsync(message, cancellationToken);
+            if (await projection.ApplyAsync(message, cancellationToken) == ConfigurationOutcome.Applied)
+            {
+                metrics.RecordConfiguration(clock.GetUtcNow() - message.OccurredAt);
+            }
         }
 
         await inbox.RecordAsync(ConsumerName, [.. batch.Messages.Select(message => message.MessageId).Distinct()], cancellationToken);
