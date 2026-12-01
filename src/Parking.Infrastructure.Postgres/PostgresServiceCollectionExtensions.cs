@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Parking.Application.Auditing;
+using Parking.Application.Ingestion;
 using Parking.Application.Messaging;
 using Parking.Application.Parks;
 using Parking.Application.Persistence;
@@ -10,6 +11,7 @@ using Parking.Application.Sessions;
 using Parking.Application.Slots;
 using Parking.Application.Tariffs;
 using Parking.Application.Users;
+using Parking.Infrastructure.Postgres.Ingestion;
 using Parking.Infrastructure.Postgres.Messaging;
 using Parking.Infrastructure.Postgres.Persistence;
 using Parking.Infrastructure.Postgres.Repositories;
@@ -41,6 +43,7 @@ public static class PostgresServiceCollectionExtensions
         services.AddScoped<ITariffRepository, TariffRepository>();
         services.AddScoped<ISessionRepository, SessionRepository>();
         services.AddScoped<IUserDirectory, UserDirectory>();
+        services.AddSingleton<ITopologySource, PostgresTopologySource>();
 
         services.AddHealthChecks()
             .AddCheck<PostgresHealthCheck>("postgres", failureStatus: null, tags: [readinessTag], timeout: checkTimeout);

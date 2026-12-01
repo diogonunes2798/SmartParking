@@ -30,6 +30,18 @@ internal static class Problems
 
     public static ProblemHttpResult NotFound(string entity, Guid id) => From(ApplicationErrors.NotFound(entity, id));
 
+    /// <summary>400 with a business code, for an input that is well formed but refers to the wrong thing.</summary>
+    public static ProblemHttpResult BadRequest(string code, string detail) => TypedResults.Problem(
+        statusCode: StatusCodes.Status400BadRequest,
+        detail: detail,
+        extensions: new Dictionary<string, object?> { ["code"] = code });
+
+    /// <summary>503 with a business code, when a dependency could not confirm the request.</summary>
+    public static ProblemHttpResult ServiceUnavailable(string code, string detail) => TypedResults.Problem(
+        statusCode: StatusCodes.Status503ServiceUnavailable,
+        detail: detail,
+        extensions: new Dictionary<string, object?> { ["code"] = code });
+
     /// <summary>403 for a caller whose token has no user id in <c>sub</c>.</summary>
     public static ProblemHttpResult Forbidden() => TypedResults.Problem(
         statusCode: StatusCodes.Status403Forbidden,

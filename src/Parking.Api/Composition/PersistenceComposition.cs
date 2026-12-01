@@ -22,8 +22,12 @@ internal static class PersistenceComposition
         {
             case PersistenceVariant.H:
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                // Registered before the infrastructure, whose TryAdd keeps the default only when none is configured.
+                services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
                 services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
                 services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
+                // Ingestion needs the variant's event store; V-PG and V-MG wire it in F6.
+                services.AddIngestion();
                 break;
             case PersistenceVariant.VPG:
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
