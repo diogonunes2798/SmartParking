@@ -7,4 +7,10 @@
     <ProjectReference Include="..\Parking.Domain\Parking.Domain.csproj" />
     <ProjectReference Include="..\Parking.Application\Parking.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Occupancy/occupancy.lua" LogicalName="Parking.Infrastructure.Redis.Occupancy.occupancy.lua" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Parking.IntegrationTests" />
+  </ItemGroup>
 </Project>

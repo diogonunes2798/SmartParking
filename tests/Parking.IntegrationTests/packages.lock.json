@@ -753,6 +753,12 @@
           "StackExchange.Redis": "[3.4.35, )"
         }
       },
+      "parking.simulator": {
+        "type": "Project",
+        "dependencies": {
+          "System.CommandLine": "[3.0.0, )"
+        }
+      },
       "parking.workers": {
         "type": "Project",
         "dependencies": {
@@ -868,6 +874,12 @@
         "requested": "[3.4.0, )",
         "resolved": "3.4.0",
         "contentHash": "sX6lXjCKAxC7wxrXXIhWL8CpJlSmmZJ1cq6MZhaEoyYHEsCPfquBbdpBRh2basS/KTWrZfoai1A4q4eIgCJ3Mw=="
+      },
+      "System.CommandLine": {
+        "type": "CentralTransitive",
+        "requested": "[3.0.0, )",
+        "resolved": "3.0.0",
+        "contentHash": "swNpSTl0iYJeBuvYYfaY+VxzZ5YC8wklwkqDCNOq2aTQqJzjauJfh/O3Zw93nwxspWrxvZTjT45f8VPR0ParEA=="
       },
       "Testcontainers": {
         "type": "CentralTransitive",

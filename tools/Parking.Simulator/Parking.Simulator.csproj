@@ -7,5 +7,6 @@
   </ItemGroup>
   <ItemGroup>
     <InternalsVisibleTo Include="Parking.UnitTests" />
+    <InternalsVisibleTo Include="Parking.IntegrationTests" />
   </ItemGroup>
 </Project>

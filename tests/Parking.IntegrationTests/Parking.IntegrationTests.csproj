@@ -19,5 +19,7 @@
     <ProjectReference Include="..\..\src\Parking.Api\Parking.Api.csproj" />
     <!-- Aliased: both hosts have a top-level Program; the global one stays the API's (ApiFactory). -->
     <ProjectReference Include="..\..\src\Parking.Workers\Parking.Workers.csproj" Aliases="workers" />
+    <!-- Aliased for the same reason: the simulator has a top-level Program too. -->
+    <ProjectReference Include="..\..\tools\Parking.Simulator\Parking.Simulator.csproj" Aliases="simulator" />
   </ItemGroup>
 </Project>
