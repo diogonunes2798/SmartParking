@@ -262,7 +262,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **5. Escrita no MongoDB** com índices; duplicado devolve 200.  
   **Skills:** `tdd`  
   **Pronto:** testes de persistência e de duplicado verdes.
-- [ ] **6. Publicação no *stream*** com `traceparent`.  
+- [x] **6. Publicação no *stream*** com `traceparent`.  
   **Skills:** `opentelemetry`  
   **Pronto:** a mensagem aparece em `stream:occupancy`.
 - [ ] **7. *Script* Lua** com testes próprios (ordem, empate, repetição, estado repetido).  
