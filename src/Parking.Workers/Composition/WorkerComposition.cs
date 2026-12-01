@@ -1,5 +1,6 @@
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
+using Parking.Application.Republishing;
 using Parking.Infrastructure.Mongo;
 using Parking.Infrastructure.Postgres;
 using Parking.Infrastructure.Redis;
@@ -33,6 +34,7 @@ internal static class WorkerComposition
                 services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
                 services.AddOutboxPublishing(configuration);
                 services.AddOccupancyProjection(configuration);
+                services.AddOccupancyRepublishing(configuration);
                 break;
             case "VPG":
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
@@ -73,6 +75,20 @@ internal static class WorkerComposition
         services.AddOccupancyProjectionInfrastructure();
         services.AddSingleton<OccupancyProjector>();
         services.AddHostedService<OccupancyProjectorWorker>();
+        return services;
+    }
+
+    private static IServiceCollection AddOccupancyRepublishing(this IServiceCollection services, IConfiguration configuration)
+    {
+        var settings = configuration.GetSection(RepublisherSettings.SectionName).Get<RepublisherSettings>() ?? new RepublisherSettings();
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.Interval, TimeSpan.Zero, "Republisher:Interval");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.Age, TimeSpan.Zero, "Republisher:Age");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.BatchSize, "Republisher:BatchSize");
+        ArgumentOutOfRangeException.ThrowIfNegative(settings.MaxBacklog, "Republisher:MaxBacklog");
+
+        services.AddSingleton(settings);
+        services.AddSingleton<OccupancyRepublisher>();
+        services.AddHostedService<OccupancyRepublisherWorker>();
         return services;
     }
 

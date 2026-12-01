@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Parking.Application.Ingestion;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
+using Parking.Application.Republishing;
 using Parking.Infrastructure.Redis.Ingestion;
 using Parking.Infrastructure.Redis.Messaging;
 using Parking.Infrastructure.Redis.Occupancy;
@@ -31,6 +32,7 @@ public static class RedisServiceCollectionExtensions
         services.AddHostedService<RedisWarmUp>();
         services.TryAddSingleton(new RedisStreamSettings());
         services.TryAddSingleton<IEventBus, RedisEventBus>();
+        services.TryAddSingleton<IOccupancyStreamPublisher, RedisOccupancyStreamPublisher>();
         services.AddHealthChecks()
             .AddCheck<RedisHealthCheck>("redis", failureStatus: null, tags: [readinessTag], timeout: checkTimeout);
 
@@ -49,7 +51,7 @@ public static class RedisServiceCollectionExtensions
         services.Remove(stored);
         services.Add(ServiceDescriptor.Describe(
             typeof(IOccupancyEventStore),
-            provider => ActivatorUtilities.CreateInstance<StreamPublishingOccupancyEventStore>(provider, (IOccupancyEventStore)Create(provider, stored)),
+            provider => new StreamPublishingOccupancyEventStore((IOccupancyEventStore)Create(provider, stored), provider.GetRequiredService<IOccupancyStreamPublisher>()),
             stored.Lifetime));
         return services;
     }
@@ -62,6 +64,7 @@ public static class RedisServiceCollectionExtensions
     {
         services.AddSingleton<IOccupancyStreamConsumer, RedisOccupancyStreamConsumer>();
         services.AddSingleton<IOccupancyStateProjection, RedisOccupancyStateProjection>();
+        services.AddSingleton<IProjectionBacklog, RedisProjectionBacklog>();
         return services;
     }
 

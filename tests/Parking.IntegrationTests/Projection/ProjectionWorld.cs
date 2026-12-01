@@ -4,9 +4,11 @@ using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Time.Testing;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Parking.Application.Projection;
+using Parking.Application.Republishing;
 using Parking.Infrastructure.Redis.Occupancy;
 using Parking.IntegrationTests.Api;
 using Parking.IntegrationTests.Api.Ingestion;
@@ -17,8 +19,8 @@ using workers::Parking.Workers.Composition;
 namespace Parking.IntegrationTests.Projection;
 
 /// <summary>
-/// The API and the projector of the Workers host on a stream key and consumer group of their
-/// own, so tests that run in parallel never consume each other's events. The projector runs only
+/// The API and the workers on a stream key, consumer group and MongoDB database of their own, so
+/// tests that run in parallel never consume or republish each other's events. The projector runs only
 /// when a test calls it (its hosted service is not started).
 /// </summary>
 internal sealed class ProjectionWorld : IAsyncDisposable
@@ -26,20 +28,36 @@ internal sealed class ProjectionWorld : IAsyncDisposable
     private readonly ApiFactory factory;
     private readonly PostgresFixture postgres;
     private readonly MongoFixture mongo;
-    private readonly RedisFixture redis;
+    private readonly string redisConnectionString;
+    private readonly IConnectionMultiplexer redisConnection;
     private readonly List<ServiceProvider> projectors = [];
     private int sequence;
 
     public ProjectionWorld(PostgresFixture postgres, MongoFixture mongo, RedisFixture redis)
+        : this(postgres, mongo, redis, redis.ConnectionString, redis.Connection)
     {
-        (this.postgres, this.mongo, this.redis) = (postgres, mongo, redis);
-        factory = new ApiFactory(postgres, mongo, redis);
-        Api = factory.WithWebHostBuilder(builder => builder.UseSetting("Redis:Streams:OccupancyStreamKey", StreamKey));
     }
+
+    /// <summary>A world on another Redis (a container a test may pause), for the API, the seeding and the workers.</summary>
+    public ProjectionWorld(PostgresFixture postgres, MongoFixture mongo, RedisFixture redis, string redisConnectionString, IConnectionMultiplexer redisConnection)
+    {
+        (this.postgres, this.mongo, this.redisConnectionString, this.redisConnection) = (postgres, mongo, redisConnectionString, redisConnection);
+        factory = new ApiFactory(postgres, mongo, redis);
+        Api = factory.WithWebHostBuilder(builder => builder
+            .UseSetting("Redis:Streams:OccupancyStreamKey", StreamKey)
+            .UseSetting("Mongo:Database", Database)
+            .UseSetting("ConnectionStrings:Redis", redisConnectionString));
+    }
+
+    /// <summary>The workers' clock; it starts at the real time, like the API's, which stamps receivedAt.</summary>
+    public FakeTimeProvider WorkerClock { get; } = new(DateTimeOffset.UtcNow);
 
     public string StreamKey { get; } = $"stream:occupancy:test:{Guid.CreateVersion7():N}";
 
     public string Group { get; } = $"projectors-{Guid.CreateVersion7():N}";
+
+    /// <summary>A MongoDB database of its own: the republisher scans every pending event of its database.</summary>
+    public string Database { get; } = $"projection_{Guid.CreateVersion7():N}";
 
     public WebApplicationFactory<Program> Api { get; }
 
@@ -48,9 +66,9 @@ internal sealed class ProjectionWorld : IAsyncDisposable
     /// <summary>The active sensor of each slot a test created.</summary>
     public Dictionary<Guid, Guid> Sensors { get; } = [];
 
-    public IDatabase Redis => redis.Connection.GetDatabase();
+    public IDatabase Redis => redisConnection.GetDatabase();
 
-    public IMongoCollection<BsonDocument> Events => IngestionApi.Collection(mongo, "occupancy_events");
+    public IMongoCollection<BsonDocument> Events => mongo.Client.GetDatabase(Database).GetCollection<BsonDocument>("occupancy_events");
 
     public int NextSequence() => Interlocked.Increment(ref sequence);
 
@@ -69,24 +87,47 @@ internal sealed class ProjectionWorld : IAsyncDisposable
     }
 
     /// <summary>A projector of the Workers host; each call builds a separate instance (a separate process).</summary>
-    public OccupancyProjector Projector(string consumer = "projector-1", string? mongoConnection = null, TimeSpan? claimMinIdle = null)
+    public OccupancyProjector Projector(string consumer = "projector-1", string? mongoConnection = null, TimeSpan? claimMinIdle = null) =>
+        WorkerServices(
+            new()
+            {
+                ["Projection:ConsumerName"] = consumer,
+                ["Projection:ClaimMinIdle"] = (claimMinIdle ?? TimeSpan.FromSeconds(30)).ToString("c"),
+            },
+            mongoConnection).GetRequiredService<OccupancyProjector>();
+
+    /// <summary>The republisher of a Workers host on the world's stream and group, with <see cref="WorkerClock"/>.</summary>
+    public OccupancyRepublisher Republisher(int batchSize = 100, long maxBacklog = 1000) =>
+        WorkerServices(new()
+        {
+            ["Republisher:BatchSize"] = batchSize.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            ["Republisher:MaxBacklog"] = maxBacklog.ToString(System.Globalization.CultureInfo.InvariantCulture),
+        }).GetRequiredService<OccupancyRepublisher>();
+
+    private ServiceProvider WorkerServices(Dictionary<string, string?> settings, string? mongoConnection = null)
     {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        var values = new Dictionary<string, string?>
         {
             ["Persistence:Variant"] = "H",
             ["ConnectionStrings:Postgres"] = postgres.AppConnectionString,
             ["ConnectionStrings:Mongo"] = mongoConnection ?? mongo.ConnectionString,
-            ["ConnectionStrings:Redis"] = redis.ConnectionString,
+            ["ConnectionStrings:Redis"] = redisConnectionString,
             ["Redis:Streams:OccupancyStreamKey"] = StreamKey,
+            ["Mongo:Database"] = Database,
             ["Projection:GroupName"] = Group,
-            ["Projection:ConsumerName"] = consumer,
-            ["Projection:ClaimMinIdle"] = (claimMinIdle ?? TimeSpan.FromSeconds(30)).ToString("c"),
             ["Projection:ClaimInterval"] = "00:00:00",
-        }).Build();
+        };
+        foreach (var (key, value) in settings)
+        {
+            values[key] = value;
+        }
 
-        var services = new ServiceCollection().AddLogging().AddWorkers(configuration).BuildServiceProvider();
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
+
+        // Registered after AddWorkers: the last registration of TimeProvider wins.
+        var services = new ServiceCollection().AddLogging().AddWorkers(configuration).AddSingleton<TimeProvider>(WorkerClock).BuildServiceProvider();
         projectors.Add(services);
-        return services.GetRequiredService<OccupancyProjector>();
+        return services;
     }
 
     /// <summary>Runs passes until one reads nothing.</summary>
@@ -114,7 +155,7 @@ internal sealed class ProjectionWorld : IAsyncDisposable
 
     public async Task<bool> IsPendingAsync(Guid eventId, CancellationToken ct)
     {
-        var stored = await IngestionApi.StoredEventAsync(mongo, eventId, ct);
+        var stored = await Events.Find(new BsonDocument("_id", new BsonBinaryData(eventId, GuidRepresentation.Standard))).FirstOrDefaultAsync(ct);
         Assert.NotNull(stored);
         return stored.TryGetValue("pending", out var pending) && pending.AsBoolean;
     }
