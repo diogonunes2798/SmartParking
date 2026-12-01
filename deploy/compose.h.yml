@@ -16,6 +16,28 @@ x-postgres: &postgres
   stop_grace_period: 30s
   networks: [parking]
 
+x-mongo: &mongo
+  image: mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f
+  entrypoint: ["bash", "/opt/parking/entrypoint.sh"]
+  # tini reaps the background init process started by the wrapper entrypoint.
+  init: true
+  cpus: 0.75
+  # 3 x 1877 MiB stays within MongoDB's 5.5 GiB share.
+  mem_limit: 1877m
+  memswap_limit: 1877m
+  stop_grace_period: 30s
+  networks: [parking]
+
+# Healthy only as a member of rs0 in PRIMARY or SECONDARY state. hello needs no
+# credentials; mongosh is a Node.js process, so steady-state probes are sparse.
+x-mongo-healthcheck: &mongo-healthcheck
+  test: ["CMD-SHELL", "mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt --host localhost --eval 'const h = db.hello(); quit(h.setName === \"rs0\" && (h.isWritablePrimary || h.secondary) ? 0 : 1)'"]
+  interval: 15s
+  timeout: 10s
+  retries: 6
+  start_period: 120s
+  start_interval: 3s
+
 services:
   postgres-primary:
     <<: *postgres
@@ -74,6 +96,50 @@ services:
       start_period: 120s
       start_interval: 2s
 
+  mongo1:
+    <<: *mongo
+    hostname: mongo1
+    environment:
+      # Only mongo1 initialises the replica set (decision F1-MONGO).
+      PARKING_MONGO_INIT: "true"
+      MONGO_ROOT_PASSWORD: ${MONGO_ROOT_PASSWORD:?set MONGO_ROOT_PASSWORD in deploy/.env}
+      MONGO_APP_PASSWORD: ${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD in deploy/.env}
+    volumes:
+      - mongo1-data:/data/db
+      - mongo1-config:/data/configdb
+      - ./certs:/tls-src:ro
+      - ./mongo/mongod.conf:/etc/mongo/conf/mongod.conf:ro
+      - ./mongo/entrypoint.sh:/opt/parking/entrypoint.sh:ro
+      - ./mongo/init-replica-set.sh:/opt/parking/init-replica-set.sh:ro
+    ports:
+      - "127.0.0.1:27017:27017"
+    healthcheck:
+      <<: *mongo-healthcheck
+      # Also requires the init marker, so up --wait returns only once the users exist.
+      test: ["CMD-SHELL", "test -f /data/db/.parking-init-complete && mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt --host localhost --eval 'const h = db.hello(); quit(h.setName === \"rs0\" && (h.isWritablePrimary || h.secondary) ? 0 : 1)'"]
+
+  mongo2:
+    <<: *mongo
+    hostname: mongo2
+    volumes:
+      - mongo2-data:/data/db
+      - mongo2-config:/data/configdb
+      - ./certs:/tls-src:ro
+      - ./mongo/mongod.conf:/etc/mongo/conf/mongod.conf:ro
+      - ./mongo/entrypoint.sh:/opt/parking/entrypoint.sh:ro
+    healthcheck: *mongo-healthcheck
+
+  mongo3:
+    <<: *mongo
+    hostname: mongo3
+    volumes:
+      - mongo3-data:/data/db
+      - mongo3-config:/data/configdb
+      - ./certs:/tls-src:ro
+      - ./mongo/mongod.conf:/etc/mongo/conf/mongod.conf:ro
+      - ./mongo/entrypoint.sh:/opt/parking/entrypoint.sh:ro
+    healthcheck: *mongo-healthcheck
+
 networks:
   parking:
     name: parking-h
@@ -81,3 +147,9 @@ networks:
 volumes:
   pg-primary-data:
   pg-replica-data:
+  mongo1-data:
+  mongo1-config:
+  mongo2-data:
+  mongo2-config:
+  mongo3-data:
+  mongo3-config:
