@@ -45,4 +45,8 @@
   <ItemGroup Label="Load">
     <PackageVersion Include="NBomber" Version="6.7.1" />
   </ItemGroup>
+
+  <ItemGroup Label="Tools">
+    <PackageVersion Include="System.CommandLine" Version="3.0.0" />
+  </ItemGroup>
 </Project>

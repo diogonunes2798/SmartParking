@@ -102,6 +102,12 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 |---|---|---|
 | NBomber | 6.7.1 | alvo `netstandard2.1`; licença em ficheiro, a confirmar na F5 (especificação, secção 11); ver a decisão V4 |
 
+### Ferramentas
+
+| Pacote | Versão | Notas |
+|---|---|---|
+| System.CommandLine | 3.0.0 | MIT; alvo `net10.0`; versão estável mais recente, resolvida com a CLI a 01/12/2026 (a linha 2.0.x vai até à 2.0.15, para `net8.0`). Usado só em `tools/Parking.Simulator` (F3-SIM) |
+
 ## Decisões
 
 Aprovadas pelo autor a 30/11/2026 e registadas em `docs/decisions.md`.
