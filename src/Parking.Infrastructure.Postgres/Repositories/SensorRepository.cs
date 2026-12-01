@@ -13,5 +13,9 @@ internal sealed class SensorRepository(ParkingDbContext db) : ISensorRepository
     public Task<Sensor?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
         db.Sensors.FirstOrDefaultAsync(entity => entity.Id == id, cancellationToken);
 
+    // Uses ix_sensors_slot_id; version 7 ids order by creation.
+    public async Task<IReadOnlyList<Sensor>> ListBySlotAsync(Guid slotId, CancellationToken cancellationToken) =>
+        await db.Sensors.AsNoTracking().Where(sensor => sensor.SlotId == slotId).OrderBy(sensor => sensor.Id).ToListAsync(cancellationToken);
+
     public void Add(Sensor entity) => db.Sensors.Add(entity);
 }
