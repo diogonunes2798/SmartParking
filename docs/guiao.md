@@ -182,7 +182,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 
 **Antes de começar:** F1 concluída.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [x] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F2 do guião. Segue os passos 3 a 13 por ordem. Em cada funcionalidade,
@@ -192,44 +192,44 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   ```
 
   **Pronto:** plano apresentado.
-- [] **2. Rever e aprovar o plano.**
+- [x] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
-- [] **3. Domínio:** entidades, regras de estado e cálculo de tarifas, com testes unitários primeiro.  
+- [x] **3. Domínio:** entidades, regras de estado e cálculo de tarifas, com testes unitários primeiro.  
   **Skills:** `tdd`, `modern-csharp`  
   **Pronto:** testes unitários verdes.
-- [] **4. Base de dados:** `DbContext`, configurações, migrações, índices parciais, PostGIS.  
+- [x] **4. Base de dados:** `DbContext`, configurações, migrações, índices parciais, PostGIS.  
   **Skills:** `ef-core`, `migrate`  
   **Pronto:** migração aplicada num contentor de teste.
-- [] **5. Repositórios:** interfaces em `Application` e implementações.  
+- [x] **5. Repositórios:** interfaces em `Application` e implementações.  
   **Skills:** `ef-core`, `dependency-injection`  
   **Pronto:** testes de integração e de arquitetura verdes.
-- [] **6. Auditoria só por acréscimo.**  
+- [x] **6. Auditoria só por acréscimo.**  
   **Skills:** `tdd`, `ef-core`  
   **Pronto:** teste que prova que a auditoria rejeita alterações.
-- [] **7. `IOutbox` em PostgreSQL,** na mesma transação da alteração e da auditoria.  
+- [x] **7. `IOutbox` em PostgreSQL,** na mesma transação da alteração e da auditoria.  
   **Skills:** `tdd`, `ef-core`, `messaging`  
   **Pronto:** teste que confirma que as três gravações ficam ou falham juntas.
-- [] **8. CRUD de parques, lugares, sensores e tarifários** (RF-06).  
+- [x] **8. CRUD de parques, lugares, sensores e tarifários** (RF-06).  
   **Skills:** `tdd`, `minimal-api`, `error-handling`, `openapi`  
   **Pronto:** testes dos *endpoints* verdes.
-- [] **9. Sessões** (RF-02): teste B1 a falhar, depois abrir, prolongar, fechar e pagar.  
+- [x] **9. Sessões** (RF-02): teste B1 a falhar, depois abrir, prolongar, fechar e pagar.  
   **Skills:** `tdd`, `minimal-api`, `error-handling`  
   **Pronto:** B1 verde.
-- [ ] **10. Atomicidade:** teste B2 com falha injetada.  
+- [x] **10. Atomicidade:** teste B2 com falha injetada.  
   **Skills:** `tdd`  
   **Pronto:** B2 verde.
-- [ ] **11. Concorrência:** teste B3 com 100 repetições.  
+- [x] **11. Concorrência:** teste B3 com 100 repetições.  
   **Skills:** `tdd`, `ef-core`  
   **Pronto:** B3 verde.
-- [ ] **12. Alterações com sessões abertas:** teste B4.  
+- [x] **12. Alterações com sessões abertas:** teste B4.  
   **Skills:** `tdd`  
   **Pronto:** B4 verde.
-- [ ] **13. Publicador do outbox** atrás de `IEventBus`, com Redis Streams.  
+- [x] **13. Publicador do outbox** atrás de `IEventBus`, com Redis Streams.  
   **Skills:** `messaging`, `resilience`  
   **Pronto:** teste de publicação verde.
-- [ ] **14. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [x] **14. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [ ] **15. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (lógica de negócio) e `/dotnet-agent-kit:wrap-up`.
+- [x] **15. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (lógica de negócio) e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** B1 a B4 verdes; teste que prova que a auditoria rejeita alterações.
@@ -240,7 +240,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 
 **Antes de começar:** F2 concluída.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F3 do guião. Implementa a secção 7 da especificação seguindo os passos
@@ -274,18 +274,18 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [] **9. Republicador** com limite de lote: primeiro o teste que para o Redis durante a ingestão.  
   **Skills:** `tdd`, `resilience`  
   **Pronto:** nenhum evento aceite se perde.
-- [ ] **10. Projetores dos eventos de domínio** com inbox.  
+- [] **10. Projetores dos eventos de domínio** com inbox.  
   **Skills:** `tdd`, `messaging`  
   **Pronto:** G2 verde.
-- [ ] **11. Consulta de disponibilidade.**  
+- [] **11. Consulta de disponibilidade.**  
   **Skills:** `tdd`, `minimal-api`  
   **Pronto:** C1 verde.
-- [ ] **12. Rastreio de ponta a ponta** e janela de consistência.  
+- [] **12. Rastreio de ponta a ponta** e janela de consistência.  
   **Skills:** `tdd`, `opentelemetry`  
   **Pronto:** um evento visível no rastreio da API até ao Redis; G1 verde.
-- [ ] **13. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [] **13. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [ ] **14. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (persistência híbrida e ingestão), revisão de 5.3 e Figura 8 (R1, R2) e `/dotnet-agent-kit:wrap-up`.
+- [] **14. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (persistência híbrida e ingestão), revisão de 5.3 e Figura 8 (R1, R2) e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** A1 a A4, C1 e G1 a G3 verdes; um evento visível no rastreio da API até ao Redis.
@@ -294,9 +294,9 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 
 ## Ponto de controlo (20/12)
 
-- [ ] **1.** Um evento e uma sessão funcionam de ponta a ponta em H.
-- [ ] **2.** A1 a A4 e B1 a B4 estão verdes.
-- [ ] **3.** Consegues cumprir as 144 h restantes (F4 a F8), incluindo as 88 h até 01/01.
+- [] **1.** Um evento e uma sessão funcionam de ponta a ponta em H.
+- [] **2.** A1 a A4 e B1 a B4 estão verdes.
+- [] **3.** Consegues cumprir as 144 h restantes (F4 a F8), incluindo as 88 h até 01/01.
 
 Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fala com o orientador: (a) pedir o adiamento; ou (b) cortar a V-MG, o que obriga a rever HP7c, I3, K1 e OE7, e depois, se necessário, J1 e F1. Mantém as 5 repetições nos cenários com teste estatístico.
 
@@ -306,7 +306,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Antes de começar:** ponto de controlo decidido.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F4 do guião. Segue os passos 3 a 10 por ordem, com o teste antes da
@@ -339,11 +339,11 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [] **9. Segurança:** RBAC, cifragem dos dados pessoais e apagamento.  
   **Skills:** `tdd`, `authentication`  
   **Pronto:** L2 verde.
-- [ ] **10. Ensaio curto do J1** (1 h) para medir armazenamento e CPU.
+- [] **10. Ensaio curto do J1** (1 h) para medir armazenamento e CPU.
   **Pronto:** valores gravados em `results/`.
-- [ ] **11. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [] **11. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [ ] **12. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9, início do Capítulo 6 e `/dotnet-agent-kit:wrap-up`.
+- [] **12. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9, início do Capítulo 6 e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** D1, H1, I1, I2, L1 e L2 verdes.
@@ -354,7 +354,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Antes de começar:** F4 concluída.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F5 do guião. Segue os passos 3 a 11 por ordem. Quero que cada execução
@@ -381,13 +381,13 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [] **9. Observabilidade:** Prometheus, Grafana, cAdvisor, `pg_stat_statements` e *profiler*.  
   **Skills:** `opentelemetry`, `docker`  
   **Pronto:** métricas visíveis durante um ensaio.
-- [ ] **10. `scripts/run-scenario.ps1`:** repor, carregar, aquecer 5 min, medir, recolher, verificar integridade e gravar em `results/raw/<cenário>/<variante>/<repetição>/` com versões, semente e *hash* do commit.
+- [] **10. `scripts/run-scenario.ps1`:** repor, carregar, aquecer 5 min, medir, recolher, verificar integridade e gravar em `results/raw/<cenário>/<variante>/<repetição>/` com versões, semente e *hash* do commit.
   **Pronto:** uma execução completa de E2 produzida só pelo *script*.
-- [ ] **11. Confirmar a capacidade da máquina:** variante, API, gerador e observabilidade dentro dos 18 GB.
+- [] **11. Confirmar a capacidade da máquina:** variante, API, gerador e observabilidade dentro dos 18 GB.
   **Pronto:** sem trocas de memória nem CPU do gerador saturada.
-- [ ] **12. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [] **12. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [ ] **13. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e `/dotnet-agent-kit:wrap-up`.
+- [] **13. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** uma execução completa de E2 produzida só pelo *script*; E1, E3 e F1 executáveis.
@@ -398,7 +398,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Antes de começar:** F5 concluída e Q1 decidida.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F6 do guião. Implementa primeiro a variante V-PG, apenas atrás das
@@ -428,7 +428,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** repartição registada e aplicada.
 - [] **9. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e pedir ao advisor que procure desigualdades de tratamento entre variantes.
   **Pronto:** sem falhas por resolver.
-- [ ] **10. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e etiqueta `eval-v1`.
+- [] **10. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e etiqueta `eval-v1`.
   **Pronto:** etiqueta criada.
 
 **Saída:** testes comuns verdes nas três variantes; etiqueta `eval-v1`.
@@ -441,7 +441,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Em todas as execuções:** verificar a integridade no fim, anotar anomalias e copiar `results/` para fora da máquina todos os dias. Uma correção ao código exige nova etiqueta, razão registada e repetição das execuções afetadas.
 
-- [ ] **1. Preparar a máquina:** suspensão desligada, atualizações do Windows em pausa, sem outras aplicações, espaço em disco verificado.
+- [] **1. Preparar a máquina:** suspensão desligada, atualizações do Windows em pausa, sem outras aplicações, espaço em disco verificado.
   **Pronto:** máquina preparada.
 - [] **2. Cenários funcionais** A a D e L sobre `eval-v1`.
   **Pronto:** relatório guardado.
@@ -464,7 +464,7 @@ Não há folga para repetir o J1. Se o código ficar pronto antes, antecipa tudo
 
 **Antes de começar:** F7 concluída.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F8 do guião, passos 2 e 3. Lê apenas results/raw. Gera o script de análise,
@@ -490,15 +490,15 @@ Não há folga para repetir o J1. Se o código ficar pronto antes, antecipa tudo
   **Pronto:** capítulo completo.
 - [] **9. Capítulo 8:** contributos, QI1 a QI3, comunicação, limitações.
   **Pronto:** capítulo completo.
-- [ ] **10. Aplicar R1 a R6** e confirmar a secção 5.9.
+- [] **10. Aplicar R1 a R6** e confirmar a secção 5.9.
   **Pronto:** alterações feitas.
-- [ ] **11. Resumo, *abstract*** e declaração de uso de IA, segundo as regras da instituição.
+- [] **11. Resumo, *abstract*** e declaração de uso de IA, segundo as regras da instituição.
   **Pronto:** textos incluídos.
-- [ ] **12. Conferir cada número do texto** com os ficheiros de resultados.
+- [] **12. Conferir cada número do texto** com os ficheiros de resultados.
   **Pronto:** sem divergências.
-- [ ] **13. Publicar o repositório** com instruções de reprodução, sem segredos nem certificados.
+- [] **13. Publicar o repositório** com instruções de reprodução, sem segredos nem certificados.
   **Pronto:** repositório acessível.
-- [ ] **14. Entregar o relatório.**
+- [] **14. Entregar o relatório.**
   **Pronto:** entregue até 18/01.
 
 **Saída:** relatório entregue.
