@@ -271,7 +271,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **8. Projetor** com grupo de consumidores, `XAUTOCLAIM` e `XACK` no fim.  
   **Skills:** `tdd`, `messaging`  
   **Pronto:** A1, A2, A3 e G3 verdes.
-- [ ] **9. Republicador** com limite de lote: primeiro o teste que para o Redis durante a ingestão.  
+- [x] **9. Republicador** com limite de lote: primeiro o teste que para o Redis durante a ingestão.  
   **Skills:** `tdd`, `resilience`  
   **Pronto:** nenhum evento aceite se perde.
 - [ ] **10. Projetores dos eventos de domínio** com inbox.  
