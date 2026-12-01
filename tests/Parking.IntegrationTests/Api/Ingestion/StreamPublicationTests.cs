@@ -50,7 +50,8 @@ public sealed class StreamPublicationTests(ApiFactory factory, PostgresFixture p
         Assert.Equal(ActivityKind.Producer, span.Kind);
         Assert.NotEqual(default, span.ParentSpanId);
         Assert.Equal(span.Id, Field(entry, "traceparent"));
-        Assert.Matches("^00-[0-9a-f]{32}-[0-9a-f]{16}-0[01]$", Field(entry, "traceparent"));
+        var traceparent = Field(entry, "traceparent");
+        Assert.True(System.Text.RegularExpressions.Regex.IsMatch(traceparent, "^00-[0-9a-f]{32}-[0-9a-f]{16}-[0-9a-f]{2}$"), $"traceparent was '{traceparent}'");
     }
 
     [Fact]

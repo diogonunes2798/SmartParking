@@ -69,7 +69,7 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 | Microsoft.EntityFrameworkCore | 10.0.15 | Infrastructure.Postgres | 11.0.0 exige `net11.0` |
 | Microsoft.EntityFrameworkCore.Design | 10.0.15 | Infrastructure.Postgres (migrações) | |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Infrastructure.Postgres | |
-| Npgsql.OpenTelemetry | 10.0.4 | Infrastructure.Postgres | |
+| Npgsql.OpenTelemetry | 10.0.4 | Telemetry | `AddNpgsql()`; o rastreio do Npgsql vem do próprio Npgsql |
 | MongoDB.Driver | 3.14.1 | Infrastructure.Mongo | ver a decisão V2 |
 | StackExchange.Redis | 3.4.35 | Infrastructure.Redis | MIT; tem alvo `net10.0` |
 | FluentValidation | 12.2.0 | Application, Api | Apache-2.0; alvo `net8.0` |
@@ -78,11 +78,11 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 | Microsoft.AspNetCore.OpenApi | 10.0.15 | Api | |
 | Scalar.AspNetCore | 3.4.0 | Api | MIT; alvo `net10.0` |
 | Microsoft.Extensions.Hosting | 10.0.15 | Workers, Simulator | |
-| OpenTelemetry.Extensions.Hosting | 1.21.0 | Api, Workers | Apache-2.0 |
-| OpenTelemetry.Exporter.OpenTelemetryProtocol | 1.21.0 | Api, Workers | |
+| OpenTelemetry.Extensions.Hosting | 1.21.0 | Telemetry | Apache-2.0 |
+| OpenTelemetry.Exporter.OpenTelemetryProtocol | 1.21.0 | Telemetry | `UseOtlpExporter()`, só com `OTEL_EXPORTER_OTLP_ENDPOINT` |
 | OpenTelemetry.Instrumentation.AspNetCore | 1.21.0 | Api | |
 | OpenTelemetry.Instrumentation.Http | 1.21.0 | Api, Workers | |
-| OpenTelemetry.Instrumentation.Runtime | 1.21.0 | Api, Workers | |
+| OpenTelemetry.Instrumentation.Runtime | 1.21.0 | Telemetry | |
 
 ### Testes
 
@@ -95,6 +95,7 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 | Testcontainers.PostgreSql | 4.17.0 | |
 | Testcontainers.MongoDb | 4.17.0 | API do conjunto replicado a confirmar no passo 13 |
 | Testcontainers.Redis | 4.17.0 | |
+| OpenTelemetry.Exporter.InMemory | 1.21.0 | resolvida com a CLI a 01/12/2026; os testes do rastreio passam pelo registo real do OpenTelemetry de cada *host* (F3 passo 12a) |
 
 ### Carga
 

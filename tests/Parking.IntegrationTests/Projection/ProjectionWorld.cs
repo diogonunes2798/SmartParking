@@ -115,7 +115,10 @@ internal sealed class ProjectionWorld : IAsyncDisposable
             ["Republisher:MaxBacklog"] = maxBacklog.ToString(System.Globalization.CultureInfo.InvariantCulture),
         }).GetRequiredService<OccupancyRepublisher>();
 
-    private ServiceProvider WorkerServices(Dictionary<string, string?> settings, string? mongoConnection = null)
+    /// <summary>Lets a test add services to the Workers host (an exporter for the real telemetry registration).</summary>
+    public Action<IServiceCollection>? ConfigureWorkers { get; set; }
+
+    public ServiceProvider WorkerServices(Dictionary<string, string?> settings, string? mongoConnection = null)
     {
         var values = new Dictionary<string, string?>
         {
@@ -136,7 +139,9 @@ internal sealed class ProjectionWorld : IAsyncDisposable
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         // Registered after AddWorkers: the last registration of TimeProvider wins.
-        var services = new ServiceCollection().AddLogging().AddWorkers(configuration).AddSingleton<TimeProvider>(WorkerClock).BuildServiceProvider();
+        var collection = new ServiceCollection().AddLogging().AddWorkers(configuration).AddSingleton<TimeProvider>(WorkerClock);
+        ConfigureWorkers?.Invoke(collection);
+        var services = collection.BuildServiceProvider();
         projectors.Add(services);
         return services;
     }

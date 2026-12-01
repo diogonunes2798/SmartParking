@@ -1,3 +1,5 @@
+using Parking.Application.Diagnostics;
+
 namespace Parking.Application.Projection;
 
 /// <summary>
@@ -64,6 +66,7 @@ public sealed class OccupancyProjector(
 
         foreach (var message in batch.Messages)
         {
+            using var activity = ProjectionTelemetry.StartProcess(message);
             await projection.ApplyAsync(message, cancellationToken);
         }
 

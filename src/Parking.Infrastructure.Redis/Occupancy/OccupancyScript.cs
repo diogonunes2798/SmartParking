@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using StackExchange.Redis;
 
@@ -54,6 +55,12 @@ internal static class OccupancyScript
     private static async Task<OccupancyScriptResult> RunAsync(IDatabaseAsync database, RedisValue[] arguments, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(database);
+
+        // Named after the script and its operation (event, slot, park); a child of the caller's span.
+        using var activity = RedisTelemetry.Source.StartActivity($"occupancy.lua {arguments[0]}", ActivityKind.Client);
+        activity?.SetTag("db.system.name", "redis");
+        activity?.SetTag("db.operation.name", "EVALSHA");
+        activity?.SetTag("parking.script.operation", (string?)arguments[0]);
 
         var reply = await database.ScriptEvaluateAsync(Source, keys: null, values: arguments).WaitAsync(cancellationToken);
         return (string?)reply switch

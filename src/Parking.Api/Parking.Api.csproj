@@ -3,6 +3,7 @@
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" />
     <PackageReference Include="Scalar.AspNetCore" />
+    <PackageReference Include="OpenTelemetry.Instrumentation.AspNetCore" />
     <PackageReference Include="FluentValidation" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
   </ItemGroup>
@@ -12,6 +13,7 @@
     <ProjectReference Include="..\Parking.Infrastructure.Postgres\Parking.Infrastructure.Postgres.csproj" />
     <ProjectReference Include="..\Parking.Infrastructure.Mongo\Parking.Infrastructure.Mongo.csproj" />
     <ProjectReference Include="..\Parking.Infrastructure.Redis\Parking.Infrastructure.Redis.csproj" />
+    <ProjectReference Include="..\Parking.Telemetry\Parking.Telemetry.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Lets integration tests register probe endpoints through the real pipeline. -->

@@ -12,9 +12,10 @@ internal static class Layers
     public const string Redis = "Parking.Infrastructure.Redis";
     public const string Api = "Parking.Api";
     public const string Workers = "Parking.Workers";
+    public const string Telemetry = "Parking.Telemetry";
 
     public static IReadOnlyList<string> SourceProjects { get; } =
-        [Domain, Application, Postgres, Mongo, Redis, Api, Workers];
+        [Domain, Application, Postgres, Mongo, Redis, Telemetry, Api, Workers];
 
     /// <summary>Solution projects each source project may reference.</summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> AllowedProjectReferences { get; } =
@@ -25,8 +26,10 @@ internal static class Layers
             [Postgres] = [Domain, Application],
             [Mongo] = [Domain, Application],
             [Redis] = [Domain, Application],
-            [Api] = [Domain, Application, Postgres, Mongo, Redis],
-            [Workers] = [Domain, Application, Postgres, Mongo, Redis],
+            // Only the hosts reference it (F3 step 12a); it needs only the names of the sources.
+            [Telemetry] = [Application],
+            [Api] = [Domain, Application, Postgres, Mongo, Redis, Telemetry],
+            [Workers] = [Domain, Application, Postgres, Mongo, Redis, Telemetry],
         };
 
     /// <summary>Package and assembly name prefixes that Domain and Application must not use.</summary>
