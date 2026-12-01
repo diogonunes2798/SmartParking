@@ -120,7 +120,7 @@ Coleção `occupancy_events` (coleção normal, para permitir `_id` único):
 ```
 
 - Índices: `{parkId, occurredAt}`, `{slotId, occurredAt desc}`, `{receivedAt}`, parcial `{pending, receivedAt}` com filtro `pending: true`, TTL em `expireAt`.
-- Coleção `rejected_events` para mensagens inválidas (A4).
+- Coleção `rejected_events` para mensagens inválidas (A4), com TTL de 30 dias pelo relógio real (F3-D8).
 - Conjunto replicado de três nós, escrita com `w: majority` e `j: true`, leituras no primário.
 
 ### 6.3 Redis
@@ -130,7 +130,8 @@ Coleção `occupancy_events` (coleção normal, para permitir `_id` único):
 | `slot:{slotId}` | hash | estado, occurredAt, eventId, parkId, zoneId, tipo |
 | `free:park:{parkId}` | hash | lugares livres por tipo de viatura |
 | `free:zone:{zoneId}` | hash | lugares livres por tipo de viatura |
-| `park:{parkId}` | hash | nome, zona, operador, capacidade |
+| `park:{parkId}` | hash | nome, zona, operador, capacidade, versão; a zona efetiva dos lugares lê-se daqui (F3-D6) |
+| `slots:park:{parkId}` | set | lugares do parque, para aplicar a mudança de zona (F3-D6) |
 | `geo:parks` | geo | posição dos parques |
 | `occupancy.changed` | canal pub/sub | notificação de alteração |
 | `stream:occupancy` | stream | eventos de sensores a projetar |
@@ -159,7 +160,7 @@ Alterações de configuração de um lugar (criar, desativar, mudar o tipo de vi
 6. O projetor remove `pending` no MongoDB e só depois faz `XACK`.
 7. O republicador volta a publicar eventos com `pending: true` há mais de 30 s (valor configurável), em lotes limitados. Mensagens pendentes de consumidores parados são recuperadas com `XAUTOCLAIM`.
 
-Garantia: um evento com resposta `202` está confirmado na maioria dos nós do MongoDB. A entrega à projeção é «pelo menos uma vez».
+Garantia: um evento com resposta `202` está confirmado na maioria dos nós do MongoDB. A entrega à projeção é «pelo menos uma vez». Limitação (F3-D4, junto da Q18): a escrita do *script* no primário do Redis pode perder-se numa promoção da réplica depois de `pending` limpo. Os casos de falha entre os passos estão em `docs/decisions.md` (F3-PLAN).
 
 ### 7.2 Comandos e outbox
 
@@ -186,7 +187,7 @@ Prefixo `/api/v1`. Erros em *ProblemDetails* com `code` estável.
 
 | Método e rota | Função | Requisito | Respostas |
 |---|---|---|---|
-| `POST /occupancy-events` | Sensor | RF-01 | 202, 200 (duplicado), 400 |
+| `POST /occupancy-events` | Sensor | RF-01 | 202, 200 (duplicado), 400, 503 |
 | `POST /sessions` | Driver | RF-02 | 201, 400, 404, 409 |
 | `POST /sessions/{id}/extend` | Driver | RF-02 | 200, 400, 404, 409 |
 | `POST /sessions/{id}/close` (pagamento opcional) | Driver | RF-02 | 200, 400, 404, 409 |
@@ -213,6 +214,8 @@ Obrigatórios: `eventId`, `sensorId`, `slotId`, `type`, `occurredAt`.
 Códigos de erro mínimos: `validation-failed`, `not-found`, `sessions.slot-already-occupied`, `sessions.invalid-state`, `stale-version`, `tariffs.overlap`, `availability.rebuilding`.
 
 Códigos acrescentados na F2 (registados em `docs/decisions.md`, F2-CODES-OK): `sessions.vehicle-already-parked`, `sessions.no-tariff`, `sessions.invalid-extension`, `sessions.slot-inactive`, `slots.duplicate-code`, `sensors.slot-has-active-sensor` e `tariffs.invalid-validity`. Um corpo ou parâmetro inválido responde `400 validation-failed` em todas as rotas, incluindo as de sessões.
+
+Códigos da ingestão (F3-D1): `400 ingestion.unknown-slot`, `400 ingestion.sensor-not-active` e `503 ingestion.unavailable`; por isso `POST /occupancy-events` também responde 503.
 
 Autenticação: JWT de um emissor de teste local. Funções: `Sensor`, `Driver`, `ParkOperator`, `MunicipalManager`, `Admin`.
 

@@ -240,7 +240,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 
 **Antes de começar:** F2 concluída.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [x] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F3 do guião. Implementa a secção 7 da especificação seguindo os passos
@@ -251,7 +251,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   ```
 
   **Pronto:** plano e tabela de falhas apresentados.
-- [ ] **2. Rever e aprovar o plano.**
+- [x] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
 - [ ] **3. Simulador mínimo:** sementes fixas e estado esperado.  
   **Skills:** `console-cli`  
