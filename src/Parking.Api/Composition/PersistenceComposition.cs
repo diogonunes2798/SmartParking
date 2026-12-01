@@ -40,9 +40,10 @@ internal static class PersistenceComposition
 
     private static PersistenceVariant ReadVariant(IConfiguration configuration)
     {
+        // Names only: Enum.TryParse would also accept numbers such as "1".
         var value = configuration["Persistence:Variant"];
-        return Enum.TryParse<PersistenceVariant>(value, ignoreCase: false, out var variant) && Enum.IsDefined(variant)
-            ? variant
+        return Enum.GetNames<PersistenceVariant>().Contains(value, StringComparer.Ordinal)
+            ? Enum.Parse<PersistenceVariant>(value!)
             : throw new InvalidOperationException(
                 $"Persistence:Variant must be one of {string.Join(", ", Enum.GetNames<PersistenceVariant>())}; got '{value}'.");
     }
