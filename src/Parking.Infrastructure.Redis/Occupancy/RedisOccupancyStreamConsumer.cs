@@ -6,14 +6,10 @@ using StackExchange.Redis;
 namespace Parking.Infrastructure.Redis.Occupancy;
 
 /// <summary>
-/// One consumer of the projectors' group on stream:occupancy (F3-PROJ). The group is created
-/// with MKSTREAM from id 0, so a group created after events were added still sees them; an
-/// existing group (BUSYGROUP) is fine. When Redis answers NOGROUP (the group was lost with the
-/// Redis data, H1, or destroyed), the group is recreated and the read repeated once; the
-/// rebuild of F5 relies on this. XAUTOCLAIM keeps its cursor between passes; ids it reports as
-/// deleted (trimmed by MAXLEN) leave the pending list, and their events stay <c>pending</c> in
-/// MongoDB for the republisher (failure case 8). Reads poll: a blocking XREADGROUP on the shared
-/// multiplexer would hold up every other command (advisor point 6).
+/// One consumer of the projectors' group on stream:occupancy (F3-PROJ): the group handling is in
+/// <see cref="RedisStreamGroupReader"/>; this class reads the entries written by the ingestion
+/// (F3-STREAM). An entry that does not read as an event, or whose payload was trimmed, is reported
+/// as malformed.
 /// </summary>
 internal sealed partial class RedisOccupancyStreamConsumer(
     RedisConnection connection,
@@ -21,79 +17,25 @@ internal sealed partial class RedisOccupancyStreamConsumer(
     ProjectionSettings settings,
     ILogger<RedisOccupancyStreamConsumer> logger) : IOccupancyStreamConsumer
 {
-    private readonly string consumer = string.IsNullOrWhiteSpace(settings.ConsumerName) ? Environment.MachineName : settings.ConsumerName;
-    private RedisValue claimCursor = "0-0";
-    private bool groupReady;
+    private readonly RedisStreamGroupReader reader = new(
+        connection,
+        streams.OccupancyStreamKey,
+        settings.GroupName,
+        string.IsNullOrWhiteSpace(settings.ConsumerName) ? Environment.MachineName : settings.ConsumerName,
+        settings.ClaimMinIdle,
+        logger);
 
-    public Task<OccupancyBatch> ReadOwnPendingAsync(int count, CancellationToken cancellationToken) =>
-        WithGroupAsync(async db => Parse(await db.StreamReadGroupAsync(streams.OccupancyStreamKey, settings.GroupName, consumer, "0", count)), cancellationToken);
+    public async Task<OccupancyBatch> ReadOwnPendingAsync(int count, CancellationToken cancellationToken) =>
+        Parse(await reader.ReadOwnPendingAsync(count, cancellationToken));
 
-    public Task<OccupancyBatch> ReadNewAsync(int count, CancellationToken cancellationToken) =>
-        WithGroupAsync(async db => Parse(await db.StreamReadGroupAsync(streams.OccupancyStreamKey, settings.GroupName, consumer, ">", count)), cancellationToken);
+    public async Task<OccupancyBatch> ReadNewAsync(int count, CancellationToken cancellationToken) =>
+        Parse(await reader.ReadNewAsync(count, cancellationToken));
 
-    public Task<OccupancyBatch> ClaimIdleAsync(int count, CancellationToken cancellationToken) =>
-        WithGroupAsync(
-            async db =>
-            {
-                var claimed = await db.StreamAutoClaimAsync(
-                    streams.OccupancyStreamKey, settings.GroupName, consumer, (long)settings.ClaimMinIdle.TotalMilliseconds, claimCursor, count);
-                claimCursor = claimed.NextStartId;
-                if (claimed.DeletedIds is { Length: > 0 } deleted)
-                {
-                    LogTrimmedWhilePending(logger, deleted.Length);
-                }
+    public async Task<OccupancyBatch> ClaimIdleAsync(int count, CancellationToken cancellationToken) =>
+        Parse(await reader.ClaimIdleAsync(count, cancellationToken));
 
-                return Parse(claimed.ClaimedEntries ?? []);
-            },
-            cancellationToken);
-
-    public async Task AcknowledgeAsync(IReadOnlyCollection<string> messageIds, CancellationToken cancellationToken)
-    {
-        ArgumentNullException.ThrowIfNull(messageIds);
-        if (messageIds.Count == 0)
-        {
-            return;
-        }
-
-        var db = (await connection.GetAsync(cancellationToken)).GetDatabase();
-        await db.StreamAcknowledgeAsync(streams.OccupancyStreamKey, settings.GroupName, [.. messageIds.Select(id => (RedisValue)id)])
-            .WaitAsync(cancellationToken);
-    }
-
-    private async Task<OccupancyBatch> WithGroupAsync(Func<IDatabase, Task<OccupancyBatch>> read, CancellationToken cancellationToken)
-    {
-        var db = (await connection.GetAsync(cancellationToken)).GetDatabase();
-        if (!groupReady)
-        {
-            await EnsureGroupAsync(db, cancellationToken);
-        }
-
-        try
-        {
-            return await read(db).WaitAsync(cancellationToken);
-        }
-        catch (RedisServerException exception) when (exception.Message.StartsWith("NOGROUP", StringComparison.Ordinal))
-        {
-            LogGroupRecreated(logger, settings.GroupName);
-            claimCursor = "0-0";
-            await EnsureGroupAsync(db, cancellationToken);
-            return await read(db).WaitAsync(cancellationToken);
-        }
-    }
-
-    private async Task EnsureGroupAsync(IDatabase db, CancellationToken cancellationToken)
-    {
-        try
-        {
-            await db.StreamCreateConsumerGroupAsync(streams.OccupancyStreamKey, settings.GroupName, "0", createStream: true).WaitAsync(cancellationToken);
-        }
-        catch (RedisServerException exception) when (exception.Message.StartsWith("BUSYGROUP", StringComparison.Ordinal))
-        {
-            // The group already exists.
-        }
-
-        groupReady = true;
-    }
+    public Task AcknowledgeAsync(IReadOnlyCollection<string> messageIds, CancellationToken cancellationToken) =>
+        reader.AcknowledgeAsync(messageIds, cancellationToken);
 
     private OccupancyBatch Parse(StreamEntry[] entries)
     {
@@ -135,10 +77,4 @@ internal sealed partial class RedisOccupancyStreamConsumer(
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Malformed occupancy stream entry {MessageId} acknowledged; its event, if stored, stays pending for the republisher")]
     private static partial void LogMalformed(ILogger logger, string messageId);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "Consumer group {Group} was missing and has been recreated from the start of the stream")]
-    private static partial void LogGroupRecreated(ILogger logger, string group);
-
-    [LoggerMessage(Level = LogLevel.Warning, Message = "{Count} pending stream entries were trimmed before they were processed; the republisher covers their events")]
-    private static partial void LogTrimmedWhilePending(ILogger logger, int count);
 }
