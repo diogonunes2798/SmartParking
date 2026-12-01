@@ -169,9 +169,9 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **14. API base:** `/health`, *ProblemDetails*, autenticação de teste e funções.  
   **Skills:** `minimal-api`, `error-handling`, `authentication`, `logging`, `openapi`  
   **Pronto:** testes de saúde, 401 e 403 verdes.
-- [ ] **15. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [x] **15. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [ ] **16. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (ambiente e ferramentas) e `/dotnet-agent-kit:wrap-up`.
+- [x] **16. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (ambiente e ferramentas) e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** `docker compose up -d --wait` com tudo saudável; `dotnet build` e `dotnet test` verdes.
