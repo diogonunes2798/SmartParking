@@ -1,0 +1,64 @@
+using Parking.Application.Messaging;
+using Parking.Infrastructure.Mongo;
+using Parking.Infrastructure.Postgres;
+using Parking.Infrastructure.Redis;
+using Parking.Workers.Outbox;
+
+namespace Parking.Workers.Composition;
+
+/// <summary>
+/// The Workers host's only variant switch (architecture.md). In H, the outbox publisher sends
+/// messaging.outbox to stream:domain. V-PG and V-MG have no bus and no publisher (Q1). The
+/// per-instance topology of Q9a (publisher on instance 1 only) is configured in F3.
+/// </summary>
+internal static class WorkerComposition
+{
+    private const string ReadinessTag = "ready";
+    private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(3);
+
+    public static IServiceCollection AddWorkers(this IServiceCollection services, IConfiguration configuration)
+    {
+        services.AddSingleton(TimeProvider.System);
+
+        switch (configuration["Persistence:Variant"])
+        {
+            case "H":
+                services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
+                services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
+                services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
+                services.AddOutboxPublishing(configuration);
+                break;
+            case "VPG":
+                services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                break;
+            case "VMG":
+                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
+                break;
+            case var other:
+                throw new InvalidOperationException($"Persistence:Variant must be one of H, VPG, VMG; got '{other}'.");
+        }
+
+        return services;
+    }
+
+    private static IServiceCollection AddOutboxPublishing(this IServiceCollection services, IConfiguration configuration)
+    {
+        var settings = configuration.GetSection(OutboxPublisherSettings.SectionName).Get<OutboxPublisherSettings>() ?? new OutboxPublisherSettings();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.BatchSize, "Outbox:BatchSize");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.PollInterval, TimeSpan.Zero, "Outbox:PollInterval");
+
+        services.AddSingleton(settings);
+        services.AddScoped<OutboxPublisher>();
+        services.AddHostedService<OutboxPublisherWorker>();
+        return services;
+    }
+
+    private static string Required(IConfiguration configuration, string name)
+    {
+        var value = configuration.GetConnectionString(name);
+        return string.IsNullOrWhiteSpace(value)
+            ? throw new InvalidOperationException($"ConnectionStrings:{name} is required by the configured persistence variant.")
+            : value;
+    }
+}

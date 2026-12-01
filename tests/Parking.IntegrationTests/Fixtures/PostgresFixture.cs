@@ -70,6 +70,24 @@ public sealed class PostgresFixture : IAsyncLifetime
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
+    /// <summary>
+    /// A separate database in the same container, migrated as the owner, for tests that must
+    /// own the whole outbox (the publisher). Returns its application-role connection string.
+    /// </summary>
+    public async Task<string> CreateMigratedDatabaseAsync(string name, CancellationToken ct)
+    {
+        await using (var command = DataSource.CreateCommand($"CREATE DATABASE {name}"))
+        {
+            await command.ExecuteNonQueryAsync(ct);
+        }
+
+        await ParkingDatabase.MigrateAsync(new NpgsqlConnectionStringBuilder(ConnectionString) { Database = name }.ConnectionString, ct);
+        return new NpgsqlConnectionStringBuilder(AppConnectionString) { Database = name }.ConnectionString;
+    }
+
+    public string OwnerConnectionStringFor(string database) =>
+        new NpgsqlConnectionStringBuilder(ConnectionString) { Database = database }.ConnectionString;
+
     /// <summary>Scenario B2: from now on, committing a payment of this session fails (test database only).</summary>
     // Test-only schema, never in a migration (guide F2, step 10). The constraint trigger is deferred:
     // it fires at COMMIT, after every statement of the transaction, whatever order EF Core used.

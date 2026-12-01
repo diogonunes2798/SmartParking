@@ -17,5 +17,7 @@
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Parking.Api\Parking.Api.csproj" />
+    <!-- Aliased: both hosts have a top-level Program; the global one stays the API's (ApiFactory). -->
+    <ProjectReference Include="..\..\src\Parking.Workers\Parking.Workers.csproj" Aliases="workers" />
   </ItemGroup>
 </Project>

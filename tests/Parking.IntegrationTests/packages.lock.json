@@ -753,6 +753,17 @@
           "StackExchange.Redis": "[3.4.35, )"
         }
       },
+      "parking.workers": {
+        "type": "Project",
+        "dependencies": {
+          "Microsoft.Extensions.Hosting": "[10.0.15, )",
+          "Parking.Application": "[1.0.0, )",
+          "Parking.Domain": "[1.0.0, )",
+          "Parking.Infrastructure.Mongo": "[1.0.0, )",
+          "Parking.Infrastructure.Postgres": "[1.0.0, )",
+          "Parking.Infrastructure.Redis": "[1.0.0, )"
+        }
+      },
       "FluentValidation": {
         "type": "CentralTransitive",
         "requested": "[12.2.0, )",

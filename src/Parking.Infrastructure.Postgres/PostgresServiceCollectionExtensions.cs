@@ -10,6 +10,7 @@ using Parking.Application.Sessions;
 using Parking.Application.Slots;
 using Parking.Application.Tariffs;
 using Parking.Application.Users;
+using Parking.Infrastructure.Postgres.Messaging;
 using Parking.Infrastructure.Postgres.Persistence;
 using Parking.Infrastructure.Postgres.Repositories;
 
@@ -33,6 +34,7 @@ public static class PostgresServiceCollectionExtensions
         services.AddScoped<IUnitOfWork, PostgresUnitOfWork>();
         services.AddScoped<IAuditLog, PostgresAuditLog>();
         services.AddScoped<IOutbox, PostgresOutbox>();
+        services.AddScoped<IOutboxStore, PostgresOutboxStore>();
         services.AddScoped<IParkRepository, ParkRepository>();
         services.AddScoped<ISlotRepository, SlotRepository>();
         services.AddScoped<ISensorRepository, SensorRepository>();

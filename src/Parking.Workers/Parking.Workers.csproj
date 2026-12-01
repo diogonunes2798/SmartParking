@@ -9,4 +9,7 @@
     <ProjectReference Include="..\Parking.Infrastructure.Mongo\Parking.Infrastructure.Mongo.csproj" />
     <ProjectReference Include="..\Parking.Infrastructure.Redis\Parking.Infrastructure.Redis.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Parking.IntegrationTests" />
+  </ItemGroup>
 </Project>
