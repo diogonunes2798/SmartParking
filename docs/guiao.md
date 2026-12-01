@@ -240,7 +240,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 
 **Antes de começar:** F2 concluída.
 
-- [] **1. Abrir sessão e colar o *prompt*:**
+- [ ] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F3 do guião. Implementa a secção 7 da especificação seguindo os passos
@@ -251,41 +251,41 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   ```
 
   **Pronto:** plano e tabela de falhas apresentados.
-- [] **2. Rever e aprovar o plano.**
+- [ ] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
-- [] **3. Simulador mínimo:** sementes fixas e estado esperado.  
+- [ ] **3. Simulador mínimo:** sementes fixas e estado esperado.  
   **Skills:** `console-cli`  
   **Pronto:** a mesma semente produz os mesmos eventos.
-- [] **4. Validação e `rejected_events`.**  
+- [ ] **4. Validação e `rejected_events`.**  
   **Skills:** `tdd`, `minimal-api`, `error-handling`  
   **Pronto:** A4 verde.
-- [] **5. Escrita no MongoDB** com índices; duplicado devolve 200.  
+- [ ] **5. Escrita no MongoDB** com índices; duplicado devolve 200.  
   **Skills:** `tdd`  
   **Pronto:** testes de persistência e de duplicado verdes.
-- [] **6. Publicação no *stream*** com `traceparent`.  
+- [ ] **6. Publicação no *stream*** com `traceparent`.  
   **Skills:** `opentelemetry`  
   **Pronto:** a mensagem aparece em `stream:occupancy`.
-- [] **7. *Script* Lua** com testes próprios (ordem, empate, repetição, estado repetido).  
+- [ ] **7. *Script* Lua** com testes próprios (ordem, empate, repetição, estado repetido).  
   **Skills:** `tdd`  
   **Pronto:** testes do *script* verdes.
-- [] **8. Projetor** com grupo de consumidores, `XAUTOCLAIM` e `XACK` no fim.  
+- [ ] **8. Projetor** com grupo de consumidores, `XAUTOCLAIM` e `XACK` no fim.  
   **Skills:** `tdd`, `messaging`  
   **Pronto:** A1, A2, A3 e G3 verdes.
-- [] **9. Republicador** com limite de lote: primeiro o teste que para o Redis durante a ingestão.  
+- [ ] **9. Republicador** com limite de lote: primeiro o teste que para o Redis durante a ingestão.  
   **Skills:** `tdd`, `resilience`  
   **Pronto:** nenhum evento aceite se perde.
-- [] **10. Projetores dos eventos de domínio** com inbox.  
+- [ ] **10. Projetores dos eventos de domínio** com inbox.  
   **Skills:** `tdd`, `messaging`  
   **Pronto:** G2 verde.
-- [] **11. Consulta de disponibilidade.**  
+- [ ] **11. Consulta de disponibilidade.**  
   **Skills:** `tdd`, `minimal-api`  
   **Pronto:** C1 verde.
-- [] **12. Rastreio de ponta a ponta** e janela de consistência.  
+- [ ] **12. Rastreio de ponta a ponta** e janela de consistência.  
   **Skills:** `tdd`, `opentelemetry`  
   **Pronto:** um evento visível no rastreio da API até ao Redis; G1 verde.
-- [] **13. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [ ] **13. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [] **14. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (persistência híbrida e ingestão), revisão de 5.3 e Figura 8 (R1, R2) e `/dotnet-agent-kit:wrap-up`.
+- [ ] **14. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (persistência híbrida e ingestão), revisão de 5.3 e Figura 8 (R1, R2) e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** A1 a A4, C1 e G1 a G3 verdes; um evento visível no rastreio da API até ao Redis.
@@ -294,9 +294,9 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 
 ## Ponto de controlo (20/12)
 
-- [] **1.** Um evento e uma sessão funcionam de ponta a ponta em H.
-- [] **2.** A1 a A4 e B1 a B4 estão verdes.
-- [] **3.** Consegues cumprir as 144 h restantes (F4 a F8), incluindo as 88 h até 01/01.
+- [ ] **1.** Um evento e uma sessão funcionam de ponta a ponta em H.
+- [ ] **2.** A1 a A4 e B1 a B4 estão verdes.
+- [ ] **3.** Consegues cumprir as 144 h restantes (F4 a F8), incluindo as 88 h até 01/01.
 
 Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fala com o orientador: (a) pedir o adiamento; ou (b) cortar a V-MG, o que obriga a rever HP7c, I3, K1 e OE7, e depois, se necessário, J1 e F1. Mantém as 5 repetições nos cenários com teste estatístico.
 
@@ -306,7 +306,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Antes de começar:** ponto de controlo decidido.
 
-- [] **1. Abrir sessão e colar o *prompt*:**
+- [ ] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F4 do guião. Segue os passos 3 a 10 por ordem, com o teste antes da
@@ -316,34 +316,34 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   ```
 
   **Pronto:** plano apresentado.
-- [] **2. Rever e aprovar o plano.**
+- [ ] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
-- [] **3. Agregação** idempotente e tabelas de resumo.  
+- [ ] **3. Agregação** idempotente e tabelas de resumo.  
   **Skills:** `tdd`, `ef-core`  
   **Pronto:** D1 verde.
-- [] **4. Relatórios e exportação CSV** (RF-05).  
+- [ ] **4. Relatórios e exportação CSV** (RF-05).  
   **Skills:** `tdd`, `minimal-api`, `openapi`  
   **Pronto:** testes dos *endpoints* verdes.
-- [] **5. Ciclo de vida:** arquivo, verificação, `expireAt`, interruptor, relógio simulado.  
+- [ ] **5. Ciclo de vida:** arquivo, verificação, `expireAt`, interruptor, relógio simulado.  
   **Skills:** `tdd`, `configuration`  
   **Pronto:** teste que prova que nada expira sem arquivo verificado.
-- [] **6. Reconstrução do estado** e `scripts/fault-redis.ps1`, incluindo as mensagens de domínio por consumir (Q10).  
+- [ ] **6. Reconstrução do estado** e `scripts/fault-redis.ps1`, incluindo as mensagens de domínio por consumir (Q10).  
   **Skills:** `tdd`, `resilience`  
   **Pronto:** H1 verde.
-- [] **7. Evolução do esquema:** campos novos em `metadata`, novo tipo de sensor e sonda de 100 ms.  
+- [ ] **7. Evolução do esquema:** campos novos em `metadata`, novo tipo de sensor e sonda de 100 ms.  
   **Skills:** `tdd`  
   **Pronto:** I1 e I2 verdes.
-- [] **8. Pesquisa por raio.**  
+- [ ] **8. Pesquisa por raio.**  
   **Skills:** `tdd`, `minimal-api`  
   **Pronto:** L1 verde.
-- [] **9. Segurança:** RBAC, cifragem dos dados pessoais e apagamento.  
+- [ ] **9. Segurança:** RBAC, cifragem dos dados pessoais e apagamento.  
   **Skills:** `tdd`, `authentication`  
   **Pronto:** L2 verde.
-- [] **10. Ensaio curto do J1** (1 h) para medir armazenamento e CPU.
+- [ ] **10. Ensaio curto do J1** (1 h) para medir armazenamento e CPU.
   **Pronto:** valores gravados em `results/`.
-- [] **11. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [ ] **11. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [] **12. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9, início do Capítulo 6 e `/dotnet-agent-kit:wrap-up`.
+- [ ] **12. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9, início do Capítulo 6 e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** D1, H1, I1, I2, L1 e L2 verdes.
@@ -354,7 +354,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Antes de começar:** F4 concluída.
 
-- [] **1. Abrir sessão e colar o *prompt*:**
+- [ ] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F5 do guião. Segue os passos 3 a 11 por ordem. Quero que cada execução
@@ -364,30 +364,30 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   ```
 
   **Pronto:** plano apresentado.
-- [] **2. Rever e aprovar o plano.**
+- [ ] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
-- [] **3. Perfis** diários e semanais por zona, com picos de grandes eventos.
+- [ ] **3. Perfis** diários e semanais por zona, com picos de grandes eventos.
   **Pronto:** perfis gerados a partir de uma semente.
-- [] **4. Anomalias:** 1 % de duplicados, 0,5 % fora de ordem, inválidos, novo sensor.
+- [ ] **4. Anomalias:** 1 % de duplicados, 0,5 % fora de ordem, inválidos, novo sensor.
   **Pronto:** proporções confirmadas por contagem.
-- [] **5. Agregados esperados,** calculados sem usar código do protótipo.
+- [ ] **5. Agregados esperados,** calculados sem usar código do protótipo.
   **Pronto:** coincidem com os do protótipo num conjunto pequeno.
-- [] **6. Verificar o realismo dos dados** (7.1.3).
+- [ ] **6. Verificar o realismo dos dados** (7.1.3).
   **Pronto:** verificação registada.
-- [] **7. Histórico** de ~120 dias a 10 % da densidade e cópias de segurança do histórico de 1 dia.
+- [ ] **7. Histórico** de ~120 dias a 10 % da densidade e cópias de segurança do histórico de 1 dia.
   **Pronto:** histórico carregado e reposto a partir da cópia.
-- [] **8. NBomber** com modelo aberto: E1, E2, E3 e rampa F1. Confirmar a licença.
+- [ ] **8. NBomber** com modelo aberto: E1, E2, E3 e rampa F1. Confirmar a licença.
   **Pronto:** cada cenário arranca num ensaio curto.
-- [] **9. Observabilidade:** Prometheus, Grafana, cAdvisor, `pg_stat_statements` e *profiler*.  
+- [ ] **9. Observabilidade:** Prometheus, Grafana, cAdvisor, `pg_stat_statements` e *profiler*.  
   **Skills:** `opentelemetry`, `docker`  
   **Pronto:** métricas visíveis durante um ensaio.
-- [] **10. `scripts/run-scenario.ps1`:** repor, carregar, aquecer 5 min, medir, recolher, verificar integridade e gravar em `results/raw/<cenário>/<variante>/<repetição>/` com versões, semente e *hash* do commit.
+- [ ] **10. `scripts/run-scenario.ps1`:** repor, carregar, aquecer 5 min, medir, recolher, verificar integridade e gravar em `results/raw/<cenário>/<variante>/<repetição>/` com versões, semente e *hash* do commit.
   **Pronto:** uma execução completa de E2 produzida só pelo *script*.
-- [] **11. Confirmar a capacidade da máquina:** variante, API, gerador e observabilidade dentro dos 18 GB.
+- [ ] **11. Confirmar a capacidade da máquina:** variante, API, gerador e observabilidade dentro dos 18 GB.
   **Pronto:** sem trocas de memória nem CPU do gerador saturada.
-- [] **12. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [ ] **12. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [] **13. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e `/dotnet-agent-kit:wrap-up`.
+- [ ] **13. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** uma execução completa de E2 produzida só pelo *script*; E1, E3 e F1 executáveis.
@@ -398,7 +398,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Antes de começar:** F5 concluída e Q1 decidida.
 
-- [] **1. Abrir sessão e colar o *prompt*:**
+- [ ] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F6 do guião. Implementa primeiro a variante V-PG, apenas atrás das
@@ -408,27 +408,27 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   ```
 
   **Pronto:** plano apresentado.
-- [] **2. Rever e aprovar o plano.**
+- [ ] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
-- [] **3. V-PG:** implementações dos repositórios, índices e `compose.vpg.yml`.  
+- [ ] **3. V-PG:** implementações dos repositórios, índices e `compose.vpg.yml`.  
   **Skills:** `ef-core`, `docker`  
   **Pronto:** a variante arranca saudável.
-- [] **4. Parametrizar os testes funcionais** pelas variantes.  
+- [ ] **4. Parametrizar os testes funcionais** pelas variantes.  
   **Skills:** `testing`  
   **Pronto:** testes verdes em H e V-PG.
-- [] **5. V-MG:** pedir «Agora a V-MG, nas mesmas condições». Implementações, transações, 2dsphere e `compose.vmg.yml`.  
+- [ ] **5. V-MG:** pedir «Agora a V-MG, nas mesmas condições». Implementações, transações, 2dsphere e `compose.vmg.yml`.  
   **Skills:** `docker`  
   **Pronto:** os mesmos testes verdes nas três variantes.
-- [] **6. Teste I3.**  
+- [ ] **6. Teste I3.**  
   **Skills:** `testing`  
   **Pronto:** tempos e indisponibilidade registados nas duas variantes.
-- [] **7. `docs/baselines.md`:** índices e configuração, com justificação.
+- [ ] **7. `docs/baselines.md`:** índices e configuração, com justificação.
   **Pronto:** documento completo.
-- [] **8. Ensaio formativo de carga;** fixar a repartição de recursos (Q9).
+- [ ] **8. Ensaio formativo de carga;** fixar a repartição de recursos (Q9).
   **Pronto:** repartição registada e aplicada.
-- [] **9. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e pedir ao advisor que procure desigualdades de tratamento entre variantes.
+- [ ] **9. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e pedir ao advisor que procure desigualdades de tratamento entre variantes.
   **Pronto:** sem falhas por resolver.
-- [] **10. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e etiqueta `eval-v1`.
+- [ ] **10. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e etiqueta `eval-v1`.
   **Pronto:** etiqueta criada.
 
 **Saída:** testes comuns verdes nas três variantes; etiqueta `eval-v1`.
@@ -441,17 +441,17 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Em todas as execuções:** verificar a integridade no fim, anotar anomalias e copiar `results/` para fora da máquina todos os dias. Uma correção ao código exige nova etiqueta, razão registada e repetição das execuções afetadas.
 
-- [] **1. Preparar a máquina:** suspensão desligada, atualizações do Windows em pausa, sem outras aplicações, espaço em disco verificado.
+- [ ] **1. Preparar a máquina:** suspensão desligada, atualizações do Windows em pausa, sem outras aplicações, espaço em disco verificado.
   **Pronto:** máquina preparada.
-- [] **2. Cenários funcionais** A a D e L sobre `eval-v1`.
+- [ ] **2. Cenários funcionais** A a D e L sobre `eval-v1`.
   **Pronto:** relatório guardado.
-- [] **3. 02/01 a 03/01 (~30 h de máquina):** K1 com E1 a E3, 5 repetições nas 3 variantes.
+- [ ] **3. 02/01 a 03/01 (~30 h de máquina):** K1 com E1 a E3, 5 repetições nas 3 variantes.
   **Pronto:** 45 execuções com dados brutos.
-- [] **4. 04/01 (~15 h de máquina):** F1 (H com 1, 2 e 4 consumidores; rampa em V-PG; 5 repetições), G1 a G3, H1 e I1 a I3.
+- [ ] **4. 04/01 (~15 h de máquina):** F1 (H com 1, 2 e 4 consumidores; rampa em V-PG; 5 repetições), G1 a G3, H1 e I1 a I3.
   **Pronto:** dados brutos de todos os cenários.
-- [] **5. 05/01 a 10/01 (144 h de máquina, mais reposições):** J1, 6 execuções de 24 h. **Calendário por fechar (Q6):** 144 h não deixam tempo para reposições. Mover o J1 para 04/01 a 10/01 só resulta se cada reposição levar no máximo 4 h, e K1 com F1 a I3 não cabem em 02/01 a 03/01 com as reposições. Medir os tempos na F5 (passos 7 e 10) e decidir a 20/12.
+- [ ] **5. 05/01 a 10/01 (144 h de máquina, mais reposições):** J1, 6 execuções de 24 h. **Calendário por fechar (Q6):** 144 h não deixam tempo para reposições. Mover o J1 para 04/01 a 10/01 só resulta se cada reposição levar no máximo 4 h, e K1 com F1 a I3 não cabem em 02/01 a 03/01 com as reposições. Medir os tempos na F5 (passos 7 e 10) e decidir a 20/12.
   **Pronto:** 6 execuções com integridade verificada.
-- [] **6. Fechar a fase:** confirmar que `results/` está completo e copiado para fora da máquina.
+- [ ] **6. Fechar a fase:** confirmar que `results/` está completo e copiado para fora da máquina.
   **Pronto:** «Fase concluída» cumprida.
 
 Não há folga para repetir o J1. Se o código ficar pronto antes, antecipa tudo. Se o calendário derrapar, reduz primeiro o âmbito com o orientador; não encurtes execuções sem o declarar.
@@ -464,7 +464,7 @@ Não há folga para repetir o J1. Se o código ficar pronto antes, antecipa tudo
 
 **Antes de começar:** F7 concluída.
 
-- [] **1. Abrir sessão e colar o *prompt*:**
+- [ ] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F8 do guião, passos 2 e 3. Lê apenas results/raw. Gera o script de análise,
@@ -474,31 +474,31 @@ Não há folga para repetir o J1. Se o código ficar pronto antes, antecipa tudo
   ```
 
   **Pronto:** plano apresentado.
-- [] **2. *Script* de análise:** mediana, amplitude, percentis, Mann-Whitney, A12, Holm.
+- [ ] **2. *Script* de análise:** mediana, amplitude, percentis, Mann-Whitney, A12, Holm.
   **Pronto:** tabelas geradas a partir dos dados brutos.
-- [] **3. Gráficos:** CDF das latências, débito contra latência, *speedup*.
+- [ ] **3. Gráficos:** CDF das latências, débito contra latência, *speedup*.
   **Pronto:** gráficos gerados por *script*.
-- [] **4. Secções 7.2 a 7.4:** resultados, volume elevado, evolução do esquema.
+- [ ] **4. Secções 7.2 a 7.4:** resultados, volume elevado, evolução do esquema.
   **Pronto:** texto escrito.
-- [] **5. Secção 7.5:** comparação com as monolíticas.
+- [ ] **5. Secção 7.5:** comparação com as monolíticas.
   **Pronto:** texto escrito.
-- [] **6. Secção 7.6:** tabela de requisitos e objetivos; decidir HP1 a HP7.
+- [ ] **6. Secção 7.6:** tabela de requisitos e objetivos; decidir HP1 a HP7.
   **Pronto:** cada hipótese com decisão justificada.
-- [] **7. Secções 7.7 a 7.9:** compromissos, iterações e síntese (substituir a síntese provisória).
+- [ ] **7. Secções 7.7 a 7.9:** compromissos, iterações e síntese (substituir a síntese provisória).
   **Pronto:** texto escrito.
-- [] **8. Capítulo 6:** cenário, ambiente, execução dos UC-01 a UC-05.
+- [ ] **8. Capítulo 6:** cenário, ambiente, execução dos UC-01 a UC-05.
   **Pronto:** capítulo completo.
-- [] **9. Capítulo 8:** contributos, QI1 a QI3, comunicação, limitações.
+- [ ] **9. Capítulo 8:** contributos, QI1 a QI3, comunicação, limitações.
   **Pronto:** capítulo completo.
-- [] **10. Aplicar R1 a R6** e confirmar a secção 5.9.
+- [ ] **10. Aplicar R1 a R6** e confirmar a secção 5.9.
   **Pronto:** alterações feitas.
-- [] **11. Resumo, *abstract*** e declaração de uso de IA, segundo as regras da instituição.
+- [ ] **11. Resumo, *abstract*** e declaração de uso de IA, segundo as regras da instituição.
   **Pronto:** textos incluídos.
-- [] **12. Conferir cada número do texto** com os ficheiros de resultados.
+- [ ] **12. Conferir cada número do texto** com os ficheiros de resultados.
   **Pronto:** sem divergências.
-- [] **13. Publicar o repositório** com instruções de reprodução, sem segredos nem certificados.
+- [ ] **13. Publicar o repositório** com instruções de reprodução, sem segredos nem certificados.
   **Pronto:** repositório acessível.
-- [] **14. Entregar o relatório.**
+- [ ] **14. Entregar o relatório.**
   **Pronto:** entregue até 18/01.
 
 **Saída:** relatório entregue.
