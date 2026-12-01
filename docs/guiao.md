@@ -256,7 +256,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **3. Simulador mínimo:** sementes fixas e estado esperado.  
   **Skills:** `console-cli`  
   **Pronto:** a mesma semente produz os mesmos eventos.
-- [ ] **4. Validação e `rejected_events`.**  
+- [x] **4. Validação e `rejected_events`.**  
   **Skills:** `tdd`, `minimal-api`, `error-handling`  
   **Pronto:** A4 verde.
 - [ ] **5. Escrita no MongoDB** com índices; duplicado devolve 200.  
