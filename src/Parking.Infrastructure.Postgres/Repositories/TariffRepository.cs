@@ -1,0 +1,26 @@
+using Microsoft.EntityFrameworkCore;
+using Parking.Application.Tariffs;
+using Parking.Domain.Tariffs;
+using Parking.Infrastructure.Postgres.Persistence;
+
+namespace Parking.Infrastructure.Postgres.Repositories;
+
+internal sealed class TariffRepository(ParkingDbContext db) : ITariffRepository
+{
+    public Task<Tariff?> GetAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Tariffs.AsNoTracking().FirstOrDefaultAsync(tariff => tariff.Id == id, cancellationToken);
+
+    public Task<Tariff?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
+        db.Tariffs.FirstOrDefaultAsync(tariff => tariff.Id == id, cancellationToken);
+
+    // Same half-open period as Tariff.IsValidAt and the exclusion constraint's tstzrange.
+    // The constraint guarantees at most one match.
+    public Task<Tariff?> FindValidAtAsync(Guid zoneId, DateTimeOffset instant, CancellationToken cancellationToken) =>
+        db.Tariffs.AsNoTracking()
+            .Where(tariff => tariff.ZoneId == zoneId
+                && tariff.ValidFrom <= instant
+                && (tariff.ValidTo == null || instant < tariff.ValidTo))
+            .FirstOrDefaultAsync(cancellationToken);
+
+    public void Add(Tariff tariff) => db.Tariffs.Add(tariff);
+}

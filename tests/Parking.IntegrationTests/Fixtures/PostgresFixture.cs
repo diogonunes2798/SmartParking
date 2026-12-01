@@ -1,4 +1,5 @@
 using System.Security.Cryptography;
+using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using Parking.Infrastructure.Postgres;
 using Testcontainers.PostgreSql;
@@ -34,6 +35,14 @@ public sealed class PostgresFixture : IAsyncLifetime
         Password = appPassword,
     }.ConnectionString;
 
+    /// <summary>
+    /// The PostgreSQL infrastructure as the API registers it. Each <see cref="CreateScope"/>
+    /// is one unit of work, like one request.
+    /// </summary>
+    public ServiceProvider Services { get; private set; } = null!;
+
+    public AsyncServiceScope CreateScope() => Services.CreateAsyncScope();
+
     public async ValueTask InitializeAsync()
     {
         await container.StartAsync();
@@ -45,10 +54,20 @@ public sealed class PostgresFixture : IAsyncLifetime
         }
 
         await ParkingDatabase.MigrateAsync(ConnectionString, CancellationToken.None);
+
+        Services = new ServiceCollection()
+            .AddLogging()
+            .AddPostgresInfrastructure(ConnectionString, readinessTag: "ready", checkTimeout: TimeSpan.FromSeconds(3))
+            .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
     public async ValueTask DisposeAsync()
     {
+        if (Services is not null)
+        {
+            await Services.DisposeAsync();
+        }
+
         if (DataSource is not null)
         {
             await DataSource.DisposeAsync();
