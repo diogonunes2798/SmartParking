@@ -1,9 +1,11 @@
+using Parking.Application.DomainProjection;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
 using Parking.Infrastructure.Mongo;
 using Parking.Infrastructure.Postgres;
 using Parking.Infrastructure.Redis;
+using Parking.Workers.DomainProjection;
 using Parking.Workers.Outbox;
 using Parking.Workers.Projection;
 
@@ -35,6 +37,7 @@ internal static class WorkerComposition
                 services.AddOutboxPublishing(configuration);
                 services.AddOccupancyProjection(configuration);
                 services.AddOccupancyRepublishing(configuration);
+                services.AddDomainProjection(configuration);
                 break;
             case "VPG":
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
@@ -89,6 +92,29 @@ internal static class WorkerComposition
         services.AddSingleton(settings);
         services.AddSingleton<OccupancyRepublisher>();
         services.AddHostedService<OccupancyRepublisherWorker>();
+        return services;
+    }
+
+    private static IServiceCollection AddDomainProjection(this IServiceCollection services, IConfiguration configuration)
+    {
+        var projection = configuration.GetSection(DomainProjectionSettings.SectionName).Get<DomainProjectionSettings>() ?? new DomainProjectionSettings();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projection.BatchSize, "DomainProjection:BatchSize");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(projection.PollInterval, TimeSpan.Zero, "DomainProjection:PollInterval");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(projection.ClaimMinIdle, TimeSpan.Zero, "DomainProjection:ClaimMinIdle");
+        ArgumentOutOfRangeException.ThrowIfLessThan(projection.ClaimInterval, TimeSpan.Zero, "DomainProjection:ClaimInterval");
+        var reconciler = configuration.GetSection(OutboxReconcilerSettings.SectionName).Get<OutboxReconcilerSettings>() ?? new OutboxReconcilerSettings();
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(reconciler.Interval, TimeSpan.Zero, "OutboxReconciler:Interval");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(reconciler.Age, TimeSpan.Zero, "OutboxReconciler:Age");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(reconciler.BatchSize, "OutboxReconciler:BatchSize");
+        ArgumentOutOfRangeException.ThrowIfNegative(reconciler.MaxBacklog, "OutboxReconciler:MaxBacklog");
+
+        services.AddSingleton(projection);
+        services.AddSingleton(reconciler);
+        services.AddDomainProjectionInfrastructure();
+        services.AddSingleton<ConfigurationProjector>();
+        services.AddSingleton<OutboxReconciler>();
+        services.AddHostedService<ConfigurationProjectorWorker>();
+        services.AddHostedService<OutboxReconcilerWorker>();
         return services;
     }
 

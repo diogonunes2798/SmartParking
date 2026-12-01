@@ -1,9 +1,11 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Parking.Application.DomainProjection;
 using Parking.Application.Ingestion;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
+using Parking.Infrastructure.Redis.DomainProjection;
 using Parking.Infrastructure.Redis.Ingestion;
 using Parking.Infrastructure.Redis.Messaging;
 using Parking.Infrastructure.Redis.Occupancy;
@@ -65,6 +67,19 @@ public static class RedisServiceCollectionExtensions
         services.AddSingleton<IOccupancyStreamConsumer, RedisOccupancyStreamConsumer>();
         services.AddSingleton<IOccupancyStateProjection, RedisOccupancyStateProjection>();
         services.AddSingleton<IProjectionBacklog, RedisProjectionBacklog>();
+        return services;
+    }
+
+    /// <summary>
+    /// Variant H, Workers host: the stream:domain consumer of the configuration projector, its Lua
+    /// projection and the group backlog the reconciler checks (spec section 7.2, steps 3 and 4).
+    /// Needs <see cref="Parking.Application.DomainProjection.DomainProjectionSettings"/>.
+    /// </summary>
+    public static IServiceCollection AddDomainProjectionInfrastructure(this IServiceCollection services)
+    {
+        services.AddSingleton<IDomainStreamConsumer, RedisDomainStreamConsumer>();
+        services.AddSingleton<IConfigurationProjection, RedisConfigurationProjection>();
+        services.AddSingleton<IDomainBacklog, RedisDomainBacklog>();
         return services;
     }
 

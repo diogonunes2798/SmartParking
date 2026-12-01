@@ -3,17 +3,20 @@ extern alias workers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Parking.Application.DomainProjection;
+using Parking.Application.Messaging;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
 using Parking.IntegrationTests.Api;
 using Parking.IntegrationTests.Fixtures;
 using workers::Parking.Workers.Composition;
+using workers::Parking.Workers.DomainProjection;
 using workers::Parking.Workers.Projection;
 
 namespace Parking.IntegrationTests.Projection;
 
 /// <summary>
-/// The occupancy projector and republisher run in the Workers host and only in variant H: V-PG and V-MG project
+/// The occupancy and configuration projectors, the republisher and the outbox reconciler run in the Workers host and only in variant H: V-PG and V-MG project
 /// in the event's transaction (Q1); the API never projects.
 /// </summary>
 [Trait("Category", "Integration")]
@@ -21,7 +24,7 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
     : IClassFixture<ApiFactory>
 {
     [Fact]
-    public void AddWorkers_VariantH_RegistersProjectorAndRepublisherThatResolve()
+    public void AddWorkers_VariantH_RegistersTheProjectionServicesThatResolve()
     {
         using var services = WorkerServices("H");
 
@@ -29,10 +32,14 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         Assert.NotNull(services.GetRequiredService<OccupancyProjector>());
         Assert.Single(services.GetServices<IHostedService>().OfType<OccupancyRepublisherWorker>());
         Assert.NotNull(services.GetRequiredService<OccupancyRepublisher>());
+        Assert.Single(services.GetServices<IHostedService>().OfType<ConfigurationProjectorWorker>());
+        Assert.NotNull(services.GetRequiredService<ConfigurationProjector>());
+        Assert.Single(services.GetServices<IHostedService>().OfType<OutboxReconcilerWorker>());
+        Assert.NotNull(services.GetRequiredService<OutboxReconciler>());
     }
 
     [Fact]
-    public void AddWorkers_VariantVpg_HasNoProjectorOrRepublisher()
+    public void AddWorkers_VariantVpg_HasNoProjectionServices()
     {
         using var services = WorkerServices("VPG");
 
@@ -40,6 +47,10 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         Assert.Null(services.GetService<OccupancyProjector>());
         Assert.Empty(services.GetServices<IHostedService>().OfType<OccupancyRepublisherWorker>());
         Assert.Null(services.GetService<OccupancyRepublisher>());
+        Assert.Empty(services.GetServices<IHostedService>().OfType<ConfigurationProjectorWorker>());
+        Assert.Null(services.GetService<ConfigurationProjector>());
+        Assert.Empty(services.GetServices<IHostedService>().OfType<OutboxReconcilerWorker>());
+        Assert.Null(services.GetService<OutboxReconciler>());
     }
 
     [Fact]

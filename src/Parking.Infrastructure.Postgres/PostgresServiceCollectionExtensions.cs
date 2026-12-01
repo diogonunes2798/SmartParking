@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using Parking.Application.Auditing;
 using Parking.Application.Ingestion;
@@ -30,6 +31,8 @@ public static class PostgresServiceCollectionExtensions
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
         services.AddSingleton(_ => NpgsqlDataSource.Create(connectionString));
+        // The inbox stamps processed_at; a host that registered its own clock (tests) keeps it.
+        services.TryAddSingleton(TimeProvider.System);
         services.AddDbContext<ParkingDbContext>((provider, options) =>
             ParkingDbContextOptions.Build(options, provider.GetRequiredService<NpgsqlDataSource>()));
 
@@ -44,6 +47,8 @@ public static class PostgresServiceCollectionExtensions
         services.AddScoped<ISessionRepository, SessionRepository>();
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddSingleton<ITopologySource, PostgresTopologySource>();
+        services.AddSingleton<IInbox, PostgresInbox>();
+        services.AddSingleton<IOutboxReconciliationStore, PostgresOutboxReconciliationStore>();
 
         services.AddHealthChecks()
             .AddCheck<PostgresHealthCheck>("postgres", failureStatus: null, tags: [readinessTag], timeout: checkTimeout);
