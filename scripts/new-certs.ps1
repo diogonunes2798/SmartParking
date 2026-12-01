@@ -55,6 +55,10 @@ function Get-OpenSslPath {
 function Invoke-OpenSsl {
     param([Parameter(Mandatory)] [string[]] $Arguments)
 
+    # openssl reports progress on stderr; with 'Stop', Windows PowerShell turns
+    # that into a terminating error when the caller redirects output. The exit
+    # code is the failure signal.
+    $ErrorActionPreference = 'Continue'
     & $script:openssl @Arguments
     if ($LASTEXITCODE -ne 0) {
         throw "openssl $($Arguments[0]) failed with exit code $LASTEXITCODE."
@@ -71,7 +75,12 @@ $script:openssl = Get-OpenSslPath
 $OutputDirectory = [System.IO.Path]::GetFullPath($OutputDirectory)
 $caCert = Join-Path $OutputDirectory 'ca.crt'
 
-if ((Test-Path $caCert) -and -not $Force) {
+# Regenerate everything unless the complete set is present: an interrupted run
+# must not leave a partial set that later runs accept.
+$expected = @('ca.crt', 'mongo.pem', 'mongo-keyfile') +
+    @($servers | ForEach-Object { "$($_.Name).crt"; "$($_.Name).key" })
+$missing = @($expected | Where-Object { -not (Test-Path (Join-Path $OutputDirectory $_)) })
+if ($missing.Count -eq 0 -and -not $Force) {
     Write-Host "Certificates already exist in $OutputDirectory (use -Force to regenerate)."
     return
 }
