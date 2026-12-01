@@ -1,0 +1,57 @@
+using Parking.Infrastructure.Mongo;
+using Parking.Infrastructure.Postgres;
+using Parking.Infrastructure.Redis;
+
+namespace Parking.Api.Composition;
+
+/// <summary>
+/// The only place where <c>Persistence:Variant</c> selects infrastructure
+/// (.claude/rules/architecture.md).
+/// </summary>
+internal static class PersistenceComposition
+{
+    public const string ReadinessTag = "ready";
+
+    private static readonly TimeSpan CheckTimeout = TimeSpan.FromSeconds(3);
+
+    public static IServiceCollection AddPersistence(this IServiceCollection services, IConfiguration configuration)
+    {
+        var variant = ReadVariant(configuration);
+
+        switch (variant)
+        {
+            case PersistenceVariant.H:
+                services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
+                services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
+                break;
+            case PersistenceVariant.VPG:
+                services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                break;
+            case PersistenceVariant.VMG:
+                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
+                break;
+            default:
+                throw new InvalidOperationException($"Unsupported persistence variant '{variant}'.");
+        }
+
+        return services;
+    }
+
+    private static PersistenceVariant ReadVariant(IConfiguration configuration)
+    {
+        var value = configuration["Persistence:Variant"];
+        return Enum.TryParse<PersistenceVariant>(value, ignoreCase: false, out var variant) && Enum.IsDefined(variant)
+            ? variant
+            : throw new InvalidOperationException(
+                $"Persistence:Variant must be one of {string.Join(", ", Enum.GetNames<PersistenceVariant>())}; got '{value}'.");
+    }
+
+    private static string Required(IConfiguration configuration, string name)
+    {
+        var value = configuration.GetConnectionString(name);
+        return string.IsNullOrWhiteSpace(value)
+            ? throw new InvalidOperationException($"ConnectionStrings:{name} is required by the configured persistence variant.")
+            : value;
+    }
+}
