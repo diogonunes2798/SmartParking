@@ -2,8 +2,10 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Parking.Application.Ingestion;
 using Parking.Application.Messaging;
+using Parking.Application.Projection;
 using Parking.Infrastructure.Redis.Ingestion;
 using Parking.Infrastructure.Redis.Messaging;
+using Parking.Infrastructure.Redis.Occupancy;
 using StackExchange.Redis;
 
 namespace Parking.Infrastructure.Redis;
@@ -49,6 +51,17 @@ public static class RedisServiceCollectionExtensions
             typeof(IOccupancyEventStore),
             provider => ActivatorUtilities.CreateInstance<StreamPublishingOccupancyEventStore>(provider, (IOccupancyEventStore)Create(provider, stored)),
             stored.Lifetime));
+        return services;
+    }
+
+    /// <summary>
+    /// Variant H, Workers host: the occupancy stream consumer and the Lua projection used by the
+    /// projector (spec section 7.1, steps 5 to 7). Needs <see cref="Parking.Application.Projection.ProjectionSettings"/>.
+    /// </summary>
+    public static IServiceCollection AddOccupancyProjectionInfrastructure(this IServiceCollection services)
+    {
+        services.AddSingleton<IOccupancyStreamConsumer, RedisOccupancyStreamConsumer>();
+        services.AddSingleton<IOccupancyStateProjection, RedisOccupancyStateProjection>();
         return services;
     }
 

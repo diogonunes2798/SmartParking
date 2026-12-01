@@ -1,8 +1,10 @@
 using Parking.Application.Messaging;
+using Parking.Application.Projection;
 using Parking.Infrastructure.Mongo;
 using Parking.Infrastructure.Postgres;
 using Parking.Infrastructure.Redis;
 using Parking.Workers.Outbox;
+using Parking.Workers.Projection;
 
 namespace Parking.Workers.Composition;
 
@@ -30,6 +32,7 @@ internal static class WorkerComposition
                 services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
                 services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
                 services.AddOutboxPublishing(configuration);
+                services.AddOccupancyProjection(configuration);
                 break;
             case "VPG":
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
@@ -54,6 +57,22 @@ internal static class WorkerComposition
         services.AddSingleton(settings);
         services.AddScoped<OutboxPublisher>();
         services.AddHostedService<OutboxPublisherWorker>();
+        return services;
+    }
+
+    private static IServiceCollection AddOccupancyProjection(this IServiceCollection services, IConfiguration configuration)
+    {
+        var settings = configuration.GetSection(ProjectionSettings.SectionName).Get<ProjectionSettings>() ?? new ProjectionSettings();
+        ArgumentException.ThrowIfNullOrWhiteSpace(settings.GroupName, "Projection:GroupName");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.BatchSize, "Projection:BatchSize");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.PollInterval, TimeSpan.Zero, "Projection:PollInterval");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.ClaimMinIdle, TimeSpan.Zero, "Projection:ClaimMinIdle");
+        ArgumentOutOfRangeException.ThrowIfLessThan(settings.ClaimInterval, TimeSpan.Zero, "Projection:ClaimInterval");
+
+        services.AddSingleton(settings);
+        services.AddOccupancyProjectionInfrastructure();
+        services.AddSingleton<OccupancyProjector>();
+        services.AddHostedService<OccupancyProjectorWorker>();
         return services;
     }
 
