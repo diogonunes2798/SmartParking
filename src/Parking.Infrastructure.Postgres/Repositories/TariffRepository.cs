@@ -10,8 +10,9 @@ internal sealed class TariffRepository(ParkingDbContext db) : ITariffRepository
     public Task<Tariff?> GetAsync(Guid id, CancellationToken cancellationToken) =>
         db.Tariffs.AsNoTracking().FirstOrDefaultAsync(tariff => tariff.Id == id, cancellationToken);
 
+    // Tracked on purpose: the commit checks the xmin concurrency token.
     public Task<Tariff?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
-        db.Tariffs.FirstOrDefaultAsync(tariff => tariff.Id == id, cancellationToken);
+        db.Tariffs.FirstOrDefaultAsync(tariff => tariff.Id == id, cancellationToken); // cwm:ignore AP010
 
     // Same half-open period as Tariff.IsValidAt and the exclusion constraint's tstzrange.
     // The constraint guarantees at most one match.

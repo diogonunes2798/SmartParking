@@ -10,8 +10,9 @@ internal sealed class SessionRepository(ParkingDbContext db) : ISessionRepositor
     public Task<ParkingSession?> GetAsync(Guid id, CancellationToken cancellationToken) =>
         db.Sessions.AsNoTracking().FirstOrDefaultAsync(session => session.Id == id, cancellationToken);
 
+    // Tracked on purpose: the commit checks the xmin concurrency token.
     public Task<ParkingSession?> GetForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
-        db.Sessions.FirstOrDefaultAsync(session => session.Id == id, cancellationToken);
+        db.Sessions.FirstOrDefaultAsync(session => session.Id == id, cancellationToken); // cwm:ignore AP010
 
     public void Add(ParkingSession session) => db.Sessions.Add(session);
 
