@@ -46,6 +46,7 @@ internal sealed class ProjectionWorld : IAsyncDisposable
         Api = factory.WithWebHostBuilder(builder => builder
             .UseSetting("Redis:Streams:OccupancyStreamKey", StreamKey)
             .UseSetting("Mongo:Database", Database)
+            .UseSetting("Redis:Availability:ReadyKey", ReadyKey)
             .UseSetting("ConnectionStrings:Redis", redisConnectionString));
     }
 
@@ -53,6 +54,9 @@ internal sealed class ProjectionWorld : IAsyncDisposable
     public FakeTimeProvider WorkerClock { get; } = new(DateTimeOffset.UtcNow);
 
     public string StreamKey { get; } = $"stream:occupancy:test:{Guid.CreateVersion7():N}";
+
+    /// <summary>The <c>state:ready</c> marker of this world, which a test sets as the rebuild (F5) will.</summary>
+    public string ReadyKey { get; } = $"state:ready:test:{Guid.CreateVersion7():N}";
 
     public string Group { get; } = $"projectors-{Guid.CreateVersion7():N}";
 
@@ -71,6 +75,13 @@ internal sealed class ProjectionWorld : IAsyncDisposable
     public IMongoCollection<BsonDocument> Events => mongo.Client.GetDatabase(Database).GetCollection<BsonDocument>("occupancy_events");
 
     public int NextSequence() => Interlocked.Increment(ref sequence);
+
+    public HttpClient DriverClient()
+    {
+        var client = Api.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new("Bearer", factory.Tokens.Create(["Driver"]));
+        return client;
+    }
 
     public HttpClient SensorClient()
     {

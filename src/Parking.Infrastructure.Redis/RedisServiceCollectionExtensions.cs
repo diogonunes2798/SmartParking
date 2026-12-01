@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
+using Parking.Application.Availability;
 using Parking.Application.DomainProjection;
 using Parking.Application.Ingestion;
 using Parking.Application.Messaging;
@@ -35,6 +36,8 @@ public static class RedisServiceCollectionExtensions
         services.TryAddSingleton(new RedisStreamSettings());
         services.TryAddSingleton<IEventBus, RedisEventBus>();
         services.TryAddSingleton<IOccupancyStreamPublisher, RedisOccupancyStreamPublisher>();
+        services.TryAddSingleton(new RedisAvailabilitySettings());
+        services.TryAddSingleton<IAvailabilityReadModel, RedisAvailabilityReadModel>();
         services.AddHealthChecks()
             .AddCheck<RedisHealthCheck>("redis", failureStatus: null, tags: [readinessTag], timeout: checkTimeout);
 

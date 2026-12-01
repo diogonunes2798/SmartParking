@@ -26,6 +26,7 @@ internal static class PersistenceComposition
                 services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
                 services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
                 services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
+                services.AddSingleton(configuration.GetSection(RedisAvailabilitySettings.SectionName).Get<RedisAvailabilitySettings>() ?? new RedisAvailabilitySettings());
                 services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
                 // MongoDB first, then stream:occupancy (spec section 7.1).
                 services.AddOccupancyStreamPublishing();
