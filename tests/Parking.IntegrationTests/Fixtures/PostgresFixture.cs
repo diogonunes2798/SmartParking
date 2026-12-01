@@ -10,11 +10,13 @@ namespace Parking.IntegrationTests.Fixtures;
 /// One PostgreSQL + PostGIS container per test assembly. Single node, no TLS
 /// (decision F1-TC): replication and TLS are proved on the compose environment.
 /// The migrations run once, as the owner role (decision F2-MIG); <c>parking_app</c> is
-/// created as in <c>deploy/postgres/initdb/20-roles.sh</c>.
+/// created as in <c>deploy/postgres/initdb/20-roles.sh</c>, and the code under test connects as it.
 /// </summary>
 public sealed class PostgresFixture : IAsyncLifetime
 {
     public const string AppRole = "parking_app";
+
+    public const string AppPrivilegesRole = "parking_app_rw";
 
     private readonly string appPassword = Convert.ToHexString(RandomNumberGenerator.GetBytes(16));
 
@@ -36,7 +38,7 @@ public sealed class PostgresFixture : IAsyncLifetime
     }.ConnectionString;
 
     /// <summary>
-    /// The PostgreSQL infrastructure as the API registers it. Each <see cref="CreateScope"/>
+    /// The PostgreSQL infrastructure as the API registers it, connected as the application role. Each <see cref="CreateScope"/>
     /// is one unit of work, like one request.
     /// </summary>
     public ServiceProvider Services { get; private set; } = null!;
@@ -48,7 +50,13 @@ public sealed class PostgresFixture : IAsyncLifetime
         await container.StartAsync();
         DataSource = NpgsqlDataSource.Create(container.GetConnectionString());
 
-        await using (var command = DataSource.CreateCommand($"CREATE ROLE {AppRole} WITH LOGIN PASSWORD '{appPassword}'"))
+        // As deploy/postgres/initdb/20-roles.sh: the privileges come from the migration (F2-AUDIT).
+        await using (var command = DataSource.CreateCommand(
+            $"""
+            CREATE ROLE {AppPrivilegesRole} NOLOGIN;
+            CREATE ROLE {AppRole} WITH LOGIN PASSWORD '{appPassword}';
+            GRANT {AppPrivilegesRole} TO {AppRole};
+            """))
         {
             await command.ExecuteNonQueryAsync();
         }
@@ -57,7 +65,7 @@ public sealed class PostgresFixture : IAsyncLifetime
 
         Services = new ServiceCollection()
             .AddLogging()
-            .AddPostgresInfrastructure(ConnectionString, readinessTag: "ready", checkTimeout: TimeSpan.FromSeconds(3))
+            .AddPostgresInfrastructure(AppConnectionString, readinessTag: "ready", checkTimeout: TimeSpan.FromSeconds(3))
             .BuildServiceProvider(new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
     }
 
