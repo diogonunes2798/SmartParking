@@ -1,6 +1,8 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Parking.Application.Auditing;
+using Parking.Application.Messaging;
 using Parking.Application.Parks;
 using Parking.Application.Persistence;
 using Parking.Application.Sensors;
@@ -29,6 +31,8 @@ public static class PostgresServiceCollectionExtensions
             ParkingDbContextOptions.Build(options, provider.GetRequiredService<NpgsqlDataSource>()));
 
         services.AddScoped<IUnitOfWork, PostgresUnitOfWork>();
+        services.AddScoped<IAuditLog, PostgresAuditLog>();
+        services.AddScoped<IOutbox, PostgresOutbox>();
         services.AddScoped<IParkRepository, ParkRepository>();
         services.AddScoped<ISlotRepository, SlotRepository>();
         services.AddScoped<ISensorRepository, SensorRepository>();
