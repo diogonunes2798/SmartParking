@@ -38,6 +38,12 @@ x-mongo-healthcheck: &mongo-healthcheck
   start_period: 120s
   start_interval: 3s
 
+x-redis: &redis
+  image: redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
+  entrypoint: ["bash", "/opt/parking/entrypoint.sh"]
+  stop_grace_period: 30s
+  networks: [parking]
+
 services:
   postgres-primary:
     <<: *postgres
@@ -140,6 +146,60 @@ services:
       - ./mongo/entrypoint.sh:/opt/parking/entrypoint.sh:ro
     healthcheck: *mongo-healthcheck
 
+  redis-primary:
+    <<: *redis
+    hostname: redis-primary
+    cpus: 0.35
+    mem_limit: 1g
+    memswap_limit: 1g
+    environment:
+      PARKING_REDIS_ROLE: primary
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/.env}
+      # Read by redis-cli, so the healthcheck carries no password.
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/.env}
+    volumes:
+      - redis-primary-data:/data
+      - ./certs:/tls-src:ro
+      - ./redis/redis.conf:/etc/redis/conf/redis.conf:ro
+      - ./redis/entrypoint.sh:/opt/parking/entrypoint.sh:ro
+    ports:
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      # PONG only once the AOF is loaded (LOADING before).
+      test: ["CMD-SHELL", "redis-cli --tls --cacert /etc/redis/tls/ca.crt -h localhost ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+      start_interval: 2s
+
+  redis-replica:
+    <<: *redis
+    hostname: redis-replica
+    cpus: 0.15
+    mem_limit: 512m
+    memswap_limit: 512m
+    environment:
+      PARKING_REDIS_ROLE: replica
+      REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/.env}
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/.env}
+    volumes:
+      - redis-replica-data:/data
+      - ./certs:/tls-src:ro
+      - ./redis/redis.conf:/etc/redis/conf/redis.conf:ro
+      - ./redis/entrypoint.sh:/opt/parking/entrypoint.sh:ro
+    depends_on:
+      redis-primary:
+        condition: service_healthy
+    healthcheck:
+      # Healthy only with the link to the primary up and no sync in progress.
+      test: ["CMD-SHELL", "redis-cli --tls --cacert /etc/redis/tls/ca.crt -h localhost info replication | tr -d '\\r' > /tmp/repl && grep -qx master_link_status:up /tmp/repl && grep -qx master_sync_in_progress:0 /tmp/repl"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+      start_interval: 2s
+
 networks:
   parking:
     name: parking-h
@@ -153,3 +213,5 @@ volumes:
   mongo2-config:
   mongo3-data:
   mongo3-config:
+  redis-primary-data:
+  redis-replica-data:

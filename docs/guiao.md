@@ -156,7 +156,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **9. `deploy/compose.h.yml`, MongoDB:** 3 nós, TLS, quotas, *healthcheck*.  
   **Skills:** `docker`  
   **Pronto:** saudável, com um primário e dois secundários.
-- [ ] **10. `deploy/compose.h.yml`, Redis:** primário e réplica, `appendfsync always`, TLS, quotas, *healthcheck*.  
+- [x] **10. `deploy/compose.h.yml`, Redis:** primário e réplica, `appendfsync always`, TLS, quotas, *healthcheck*.  
   **Skills:** `docker`  
   **Pronto:** `docker compose -f deploy/compose.h.yml up -d --wait` com tudo saudável.
 - [ ] **11. Criar `scripts/reset.ps1`** para repor o ambiente.
