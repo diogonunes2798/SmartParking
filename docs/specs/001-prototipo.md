@@ -187,10 +187,10 @@ Prefixo `/api/v1`. Erros em *ProblemDetails* com `code` estável.
 | Método e rota | Função | Requisito | Respostas |
 |---|---|---|---|
 | `POST /occupancy-events` | Sensor | RF-01 | 202, 200 (duplicado), 400 |
-| `POST /sessions` | Driver | RF-02 | 201, 404, 409 |
-| `POST /sessions/{id}/extend` | Driver | RF-02 | 200, 404, 409 |
-| `POST /sessions/{id}/close` (pagamento opcional) | Driver | RF-02 | 200, 404, 409 |
-| `POST /sessions/{id}/payment` | Driver | RF-02 | 200, 404, 409 |
+| `POST /sessions` | Driver | RF-02 | 201, 400, 404, 409 |
+| `POST /sessions/{id}/extend` | Driver | RF-02 | 200, 400, 404, 409 |
+| `POST /sessions/{id}/close` (pagamento opcional) | Driver | RF-02 | 200, 400, 404, 409 |
+| `POST /sessions/{id}/payment` | Driver | RF-02 | 200, 400, 404, 409 |
 | `GET /sessions/{id}` | Driver | RF-02 | 200, 404 |
 | `GET /availability?parkId&zoneId&operatorId&vehicleType` | Driver | RF-03 | 200, 503 |
 | `GET /parks/nearby?lat&lon&radiusM&sort=distance\|availability` | Driver | RF-04 | 200, 400 |
@@ -211,6 +211,8 @@ Evento de ocupação:
 Obrigatórios: `eventId`, `sensorId`, `slotId`, `type`, `occurredAt`.
 
 Códigos de erro mínimos: `validation-failed`, `not-found`, `sessions.slot-already-occupied`, `sessions.invalid-state`, `stale-version`, `tariffs.overlap`, `availability.rebuilding`.
+
+Códigos acrescentados na F2 (registados em `docs/decisions.md`, F2-CODES-OK): `sessions.vehicle-already-parked`, `sessions.no-tariff`, `sessions.invalid-extension`, `sessions.slot-inactive`, `slots.duplicate-code`, `sensors.slot-has-active-sensor` e `tariffs.invalid-validity`. Um corpo ou parâmetro inválido responde `400 validation-failed` em todas as rotas, incluindo as de sessões.
 
 Autenticação: JWT de um emissor de teste local. Funções: `Sensor`, `Driver`, `ParkOperator`, `MunicipalManager`, `Admin`.
 
