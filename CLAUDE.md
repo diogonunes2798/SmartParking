@@ -80,11 +80,13 @@ dotnet format --verify-no-changes
 docker compose -f deploy/compose.h.yml up -d --wait
 powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário)
 docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)
-dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Api
+dotnet tool restore                   # dotnet-ef 10.0.15, ferramenta local (dotnet-tools.json)
+dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output-dir Persistence/Migrations
+dotnet ef migrations script --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output <ficheiro>.sql
 ```
 
 - Um filtro que não encontre testes sai com o código 8 (falha na MTP): os filtros `Scenario=…` só passam depois de existir o primeiro teste do cenário.
-- `dotnet ef migrations add` só funciona a partir da F2, com o EF Core e a ferramenta `dotnet-ef` instalados.
+- As migrações usam o `ParkingDbContextFactory` (não arrancam a API) e aplicam-se com a função dona do esquema (`ParkingDatabase.MigrateAsync`), nunca com `parking_app` (F2-MIG). Rever o SQL gerado antes do *commit*.
 
 ## Advisor
 
