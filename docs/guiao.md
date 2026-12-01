@@ -274,7 +274,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **9. Republicador** com limite de lote: primeiro o teste que para o Redis durante a ingestão.  
   **Skills:** `tdd`, `resilience`  
   **Pronto:** nenhum evento aceite se perde.
-- [ ] **10. Projetores dos eventos de domínio** com inbox.  
+- [x] **10. Projetores dos eventos de domínio** com inbox.  
   **Skills:** `tdd`, `messaging`  
   **Pronto:** G2 verde.
 - [ ] **11. Consulta de disponibilidade.**  
