@@ -1,5 +1,4 @@
 extern alias workers;
-
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
@@ -11,6 +10,7 @@ using Parking.IntegrationTests.Api;
 using Parking.IntegrationTests.Fixtures;
 using workers::Parking.Workers.Composition;
 using workers::Parking.Workers.DomainProjection;
+using workers::Parking.Workers.Outbox;
 using workers::Parking.Workers.Projection;
 
 namespace Parking.IntegrationTests.Projection;
@@ -54,13 +54,37 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
     }
 
     [Fact]
+    public void AddWorkers_SingletonsOff_KeepsOnlyTheProjectors()
+    {
+        using var services = WorkerServices("H", singletons: false);
+
+        var hosted = services.GetServices<IHostedService>();
+        Assert.Single(hosted.OfType<OccupancyProjectorWorker>());
+        Assert.Single(hosted.OfType<ConfigurationProjectorWorker>());
+        Assert.Empty(hosted.OfType<OutboxPublisherWorker>());
+        Assert.Empty(hosted.OfType<OccupancyRepublisherWorker>());
+        Assert.Empty(hosted.OfType<OutboxReconcilerWorker>());
+    }
+
+    [Fact]
+    public void AddWorkers_DefaultSingletons_RunsThePublisherRepublisherAndReconciler()
+    {
+        using var services = WorkerServices("H");
+
+        var hosted = services.GetServices<IHostedService>();
+        Assert.Single(hosted.OfType<OutboxPublisherWorker>());
+        Assert.Single(hosted.OfType<OccupancyRepublisherWorker>());
+        Assert.Single(hosted.OfType<OutboxReconcilerWorker>());
+    }
+
+    [Fact]
     public void ApiHost_VariantH_DoesNotProject()
     {
         Assert.DoesNotContain(api.Services.GetServices<IHostedService>(), service => service.GetType().Name.Contains("Projector", StringComparison.Ordinal));
         Assert.Null(api.Services.GetService<OccupancyProjector>());
     }
 
-    private ServiceProvider WorkerServices(string variant)
+    private ServiceProvider WorkerServices(string variant, bool? singletons = null)
     {
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
         {
@@ -68,6 +92,7 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
             ["ConnectionStrings:Postgres"] = postgres.AppConnectionString,
             ["ConnectionStrings:Mongo"] = mongo.ConnectionString,
             ["ConnectionStrings:Redis"] = redis.ConnectionString,
+            ["Workers:Singletons"] = singletons?.ToString(),
         }).Build();
 
         return new ServiceCollection()

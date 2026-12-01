@@ -53,6 +53,7 @@ src/
   Parking.Api/                     endpoints, ingestão, autenticação
   Parking.Workers/                 publicador, projetores, republicador, agregação, ciclo de vida
 tools/Parking.Simulator/           gerador determinístico e resultado de referência
+tools/Parking.Migrator/            aplica as migrações como dono do esquema (serviço de execução única do compose)
 load/Parking.LoadTests/            cenários NBomber
 tests/
   Parking.UnitTests/

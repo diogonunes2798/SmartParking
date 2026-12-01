@@ -46,7 +46,8 @@ Qualquer alteração depois da etiqueta `eval-v1` exige uma razão registada em 
 | Métricas por contentor | `ghcr.io/google/cadvisor:v0.61.1` | `sha256:4929b70e82079d001d0028b85d6a4dd25ad4666b719455c9542b983489963916` |
 | Prometheus | `prom/prometheus:v3.16.0` | `sha256:e04987641b57704f408e31f6373ba4138ecf27cb4a165d24aabb6c38fddd0f06` |
 | Grafana | `grafana/grafana:13.3.2` | `sha256:81556409ba48b2b922e0adb69a2511337d8ba7578f11962eefa6149a2d815101` |
-| *Runtime* da API e dos *workers* | `mcr.microsoft.com/dotnet/aspnet:10.0.15` | a fixar no passo em que se criar a imagem (F3) |
+| *Runtime* da API (imagem `parking-api`) | `mcr.microsoft.com/dotnet/aspnet:10.0.15` | `sha256:aac50ceef10391e78a899e3d2ccd00bbafa2dcb56ccf4586cbccf00edb84fc21` |
+| *Runtime* dos *workers* e da ferramenta de migração (imagens `parking-workers` e `parking-migrator`) | `mcr.microsoft.com/dotnet/runtime:10.0.15` | `sha256:0a0e20d12b84b081fb737fddb92d8d205edce9ac2dc62796d2aab30f03804498` |
 
 Alternativas consideradas e postas de lado:
 

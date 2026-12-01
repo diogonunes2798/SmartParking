@@ -37,4 +37,6 @@ internal static class Layers
         ["Microsoft.EntityFrameworkCore", "Npgsql", "MongoDB", "StackExchange.Redis", "Microsoft.AspNetCore"];
 
     public static IReadOnlyList<string> CoreProjects { get; } = [Domain, Application];
+
+    public static TheoryData<string> SourceProjectNames => [.. SourceProjects];
 }

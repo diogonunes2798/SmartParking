@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Parking.Application.Diagnostics;
 using Parking.Application.DomainProjection;
 using Parking.Application.Messaging;
@@ -8,6 +9,7 @@ using Parking.Infrastructure.Postgres;
 using Parking.Infrastructure.Redis;
 using Parking.Telemetry;
 using Parking.Workers.DomainProjection;
+using Parking.Workers.Health;
 using Parking.Workers.Outbox;
 using Parking.Workers.Projection;
 
@@ -16,7 +18,7 @@ namespace Parking.Workers.Composition;
 /// <summary>
 /// The Workers host's only variant switch (architecture.md). In H, the outbox publisher sends
 /// messaging.outbox to stream:domain. V-PG and V-MG have no bus and no publisher (Q1). The
-/// per-instance topology of Q9a (publisher on instance 1 only) is configured in F3.
+/// per-instance topology of Q9a is the Workers:Singletons setting (F3 step 12c).
 /// </summary>
 internal static class WorkerComposition
 {
@@ -37,10 +39,12 @@ internal static class WorkerComposition
                 // Registered before the infrastructure, whose TryAdd keeps the default only when none is configured.
                 services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
                 services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
-                services.AddOutboxPublishing(configuration);
+                // Q9a: instance 1 also runs the services that must have one instance; the others only project.
+                var singletons = configuration.GetValue("Workers:Singletons", true);
+                services.AddOutboxPublishing(configuration, singletons);
                 services.AddOccupancyProjection(configuration);
-                services.AddOccupancyRepublishing(configuration);
-                services.AddDomainProjection(configuration);
+                services.AddOccupancyRepublishing(configuration, singletons);
+                services.AddDomainProjection(configuration, singletons);
                 break;
             case "VPG":
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
@@ -53,10 +57,22 @@ internal static class WorkerComposition
                 throw new InvalidOperationException($"Persistence:Variant must be one of H, VPG, VMG; got '{other}'.");
         }
 
+        // A Workers container has no port: its healthcheck reads this file (F3 step 12c).
+        if (configuration["Workers:HealthFile"] is { Length: > 0 } healthFile)
+        {
+            services.AddSingleton<IHealthCheckPublisher>(new HeartbeatHealthPublisher(healthFile));
+            services.Configure<HealthCheckPublisherOptions>(options =>
+            {
+                options.Delay = TimeSpan.FromSeconds(2);
+                options.Period = TimeSpan.FromSeconds(10);
+                options.Predicate = registration => registration.Tags.Contains(ReadinessTag);
+            });
+        }
+
         return services;
     }
 
-    private static IServiceCollection AddOutboxPublishing(this IServiceCollection services, IConfiguration configuration)
+    private static IServiceCollection AddOutboxPublishing(this IServiceCollection services, IConfiguration configuration, bool runWorker)
     {
         var settings = configuration.GetSection(OutboxPublisherSettings.SectionName).Get<OutboxPublisherSettings>() ?? new OutboxPublisherSettings();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.BatchSize, "Outbox:BatchSize");
@@ -64,7 +80,11 @@ internal static class WorkerComposition
 
         services.AddSingleton(settings);
         services.AddScoped<OutboxPublisher>();
-        services.AddHostedService<OutboxPublisherWorker>();
+        if (runWorker)
+        {
+            services.AddHostedService<OutboxPublisherWorker>();
+        }
+
         return services;
     }
 
@@ -85,7 +105,7 @@ internal static class WorkerComposition
         return services;
     }
 
-    private static IServiceCollection AddOccupancyRepublishing(this IServiceCollection services, IConfiguration configuration)
+    private static IServiceCollection AddOccupancyRepublishing(this IServiceCollection services, IConfiguration configuration, bool runWorker)
     {
         var settings = configuration.GetSection(RepublisherSettings.SectionName).Get<RepublisherSettings>() ?? new RepublisherSettings();
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.Interval, TimeSpan.Zero, "Republisher:Interval");
@@ -95,11 +115,15 @@ internal static class WorkerComposition
 
         services.AddSingleton(settings);
         services.AddSingleton<OccupancyRepublisher>();
-        services.AddHostedService<OccupancyRepublisherWorker>();
+        if (runWorker)
+        {
+            services.AddHostedService<OccupancyRepublisherWorker>();
+        }
+
         return services;
     }
 
-    private static IServiceCollection AddDomainProjection(this IServiceCollection services, IConfiguration configuration)
+    private static IServiceCollection AddDomainProjection(this IServiceCollection services, IConfiguration configuration, bool runReconciler)
     {
         var projection = configuration.GetSection(DomainProjectionSettings.SectionName).Get<DomainProjectionSettings>() ?? new DomainProjectionSettings();
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(projection.BatchSize, "DomainProjection:BatchSize");
@@ -118,7 +142,11 @@ internal static class WorkerComposition
         services.AddSingleton<ConfigurationProjector>();
         services.AddSingleton<OutboxReconciler>();
         services.AddHostedService<ConfigurationProjectorWorker>();
-        services.AddHostedService<OutboxReconcilerWorker>();
+        if (runReconciler)
+        {
+            services.AddHostedService<OutboxReconcilerWorker>();
+        }
+
         return services;
     }
 

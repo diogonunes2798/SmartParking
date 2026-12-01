@@ -38,6 +38,12 @@ x-mongo-healthcheck: &mongo-healthcheck
   start_period: 120s
   start_interval: 3s
 
+x-app-environment: &app-environment
+  Persistence__Variant: H
+  ConnectionStrings__Postgres: "Host=postgres-primary;Port=5432;Database=parking;Username=parking_app;Password=${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in deploy/.env};SSL Mode=VerifyFull;Root Certificate=/tls/ca.crt"
+  ConnectionStrings__Mongo: "mongodb://parking_app:${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD in deploy/.env}@mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=rs0&tls=true&tlsCAFile=/tls/ca.crt&authSource=admin"
+  Redis__TlsCaFile: /tls/ca.crt
+
 x-redis: &redis
   image: redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
   entrypoint: ["bash", "/opt/parking/entrypoint.sh"]
@@ -199,6 +205,124 @@ services:
       retries: 12
       start_period: 60s
       start_interval: 2s
+
+  # ---------------------------------------------------------------------------
+  # The application (F3 step 12c). Images: powershell -File scripts/build-images.ps1.
+  # Each service gets only the credentials it needs: the migration tool the owner's,
+  # the API and the workers their own login roles and their own Redis users; none
+  # of them sees REDIS_PASSWORD (default user: healthchecks and replication) or the
+  # certificate keys (only the CA is mounted).
+  # ---------------------------------------------------------------------------
+
+  migrator:
+    # One-shot: applies the EF Core migrations as the owner (decision F2-MIG) and exits.
+    # The API and the workers wait for it to complete. Exception to "every container has
+    # a healthcheck": a job that exits has nothing to probe; its result is its exit code.
+    image: parking-migrator:local
+    hostname: migrator
+    cpus: 0.25
+    mem_limit: 256m
+    memswap_limit: 256m
+    restart: "no"
+    networks: [parking]
+    environment:
+      ConnectionStrings__Postgres: "Host=postgres-primary;Port=5432;Database=parking;Username=postgres;Password=${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in deploy/.env};SSL Mode=VerifyFull;Root Certificate=/tls/ca.crt"
+    volumes:
+      - ./certs/ca.crt:/tls/ca.crt:ro
+    depends_on:
+      postgres-primary:
+        condition: service_healthy
+
+  api:
+    image: parking-api:local
+    hostname: api
+    cpus: 2.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    networks: [parking]
+    environment:
+      <<: *app-environment
+      ConnectionStrings__Redis: "redis-primary:6379,ssl=true,user=parking_api,password=${REDIS_API_PASSWORD:?set REDIS_API_PASSWORD in deploy/.env},abortConnect=false"
+      Authentication__Jwt__SigningKey: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in deploy/.env}
+      ASPNETCORE_HTTP_PORTS: "8080"
+    volumes:
+      - ./certs/ca.crt:/tls/ca.crt:ro
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on: &app-depends-on
+      migrator:
+        condition: service_completed_successfully
+      postgres-primary:
+        condition: service_healthy
+      mongo1:
+        condition: service_healthy
+      redis-primary:
+        condition: service_healthy
+    healthcheck:
+      # The runtime image has no curl: a GET on the liveness endpoint through bash's /dev/tcp.
+      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/live HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 60s
+      start_interval: 2s
+
+  # Workers (decision Q9a): 1.75 vCPU and 2 GB in total. Instance 1 also runs the services that
+  # must have one instance (outbox publisher, republisher, reconciler; later aggregation and
+  # lifecycle); instances 2 to 4 only project. Each container is a consumer of the groups.
+  workers-1: &workers
+    image: parking-workers:local
+    hostname: workers-1
+    cpus: 1.0
+    mem_limit: 1024m
+    memswap_limit: 1024m
+    networks: [parking]
+    environment: &workers-environment
+      <<: *app-environment
+      ConnectionStrings__Redis: "redis-primary:6379,ssl=true,user=parking_workers,password=${REDIS_WORKERS_PASSWORD:?set REDIS_WORKERS_PASSWORD in deploy/.env},abortConnect=false"
+      Workers__HealthFile: /tmp/healthy
+      Workers__Singletons: "true"
+    volumes:
+      - ./certs/ca.crt:/tls/ca.crt:ro
+    depends_on: *app-depends-on
+    healthcheck:
+      # No port: the host rewrites /tmp/healthy while its readiness checks pass.
+      test: ["CMD-SHELL", "test -n \"$$(find /tmp/healthy -mmin -1 2>/dev/null)\""]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+      start_interval: 5s
+
+  workers-2:
+    <<: *workers
+    hostname: workers-2
+    cpus: 0.25
+    mem_limit: 336m
+    memswap_limit: 336m
+    environment:
+      <<: *workers-environment
+      Workers__Singletons: "false"
+
+  workers-3:
+    <<: *workers
+    hostname: workers-3
+    cpus: 0.25
+    mem_limit: 336m
+    memswap_limit: 336m
+    environment:
+      <<: *workers-environment
+      Workers__Singletons: "false"
+
+  workers-4:
+    <<: *workers
+    hostname: workers-4
+    cpus: 0.25
+    mem_limit: 336m
+    memswap_limit: 336m
+    environment:
+      <<: *workers-environment
+      Workers__Singletons: "false"
 
 networks:
   parking:

@@ -22,5 +22,7 @@
     <ProjectReference Include="..\..\src\Parking.Workers\Parking.Workers.csproj" Aliases="workers" />
     <!-- Aliased for the same reason: the simulator has a top-level Program too. -->
     <ProjectReference Include="..\..\tools\Parking.Simulator\Parking.Simulator.csproj" Aliases="simulator" />
+    <!-- Aliased for the same reason: the migration tool has a top-level Program too. -->
+    <ProjectReference Include="..\..\tools\Parking.Migrator\Parking.Migrator.csproj" Aliases="migrator" />
   </ItemGroup>
 </Project>
