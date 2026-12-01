@@ -1,0 +1,101 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+    Resets a variant's docker compose environment to a clean, healthy state.
+
+.DESCRIPTION
+    Steps, all idempotent and with no manual intervention:
+      1. Create deploy/.env from deploy/.env.example with random passwords, if missing.
+      2. Generate the test TLS material (scripts/new-certs.ps1), if missing.
+      3. docker compose down -v: removes the containers and every volume (all data).
+      4. docker compose up -d --wait: every container healthy.
+      5. Wait for the deterministic topology the measurements assume: mongo1 as
+         PRIMARY (priority takeover can lag behind the healthchecks after a restart).
+
+    Volumes hold generated test data only.
+
+.EXAMPLE
+    .\scripts\reset.ps1
+    .\scripts\reset.ps1 -RegenerateCertificates
+#>
+[CmdletBinding()]
+param(
+    [ValidateSet('H')]
+    [string] $Variant = 'H',
+    [switch] $RegenerateCertificates,
+    [ValidateRange(10, 600)]
+    [int] $PrimaryTimeoutSeconds = 120
+)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+$root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$deploy = Join-Path $root 'deploy'
+$composeFile = Join-Path $deploy "compose.$($Variant.ToLowerInvariant()).yml"
+$envFile = Join-Path $deploy '.env'
+$envExample = Join-Path $deploy '.env.example'
+
+function Invoke-Compose {
+    param([Parameter(Mandatory)] [string[]] $Arguments)
+
+    # docker compose reports progress on stderr; with 'Stop', Windows PowerShell
+    # turns that into a terminating error when output is redirected. The exit
+    # code is the failure signal.
+    $ErrorActionPreference = 'Continue'
+    & docker compose -f $composeFile @Arguments 2>&1 | ForEach-Object { Write-Host "$_" }
+    if ($LASTEXITCODE -ne 0) {
+        throw "docker compose $($Arguments[0]) failed with exit code $LASTEXITCODE."
+    }
+}
+
+function New-RandomSecret {
+    $bytes = New-Object byte[] 24
+    $rng = [System.Security.Cryptography.RandomNumberGenerator]::Create()
+    try { $rng.GetBytes($bytes) } finally { $rng.Dispose() }
+    return -join ($bytes | ForEach-Object { $_.ToString('x2') })
+}
+
+function Initialize-EnvFile {
+    if (Test-Path $envFile) {
+        Write-Host "Using existing $envFile."
+        return
+    }
+
+    # Every KEY=value line gets a fresh random value; comments are kept.
+    $lines = Get-Content -Path $envExample | ForEach-Object {
+        if ($_ -match '^\s*([A-Z0-9_]+)\s*=') { "$($Matches[1])=$(New-RandomSecret)" } else { $_ }
+    }
+    # UTF-8 without BOM and LF endings, as docker compose expects.
+    [System.IO.File]::WriteAllText($envFile, (($lines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding $false))
+    Write-Host "Created $envFile with random passwords."
+}
+
+function Wait-MongoPrimary {
+    $ErrorActionPreference = 'Continue'   # see Invoke-Compose
+    $deadline = (Get-Date).AddSeconds($PrimaryTimeoutSeconds)
+    $probe = 'quit(db.hello().isWritablePrimary ? 0 : 1)'
+    while ((Get-Date) -lt $deadline) {
+        & docker compose -f $composeFile exec -T mongo1 mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt --host localhost --eval $probe | Out-Null
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host 'mongo1 is PRIMARY.'
+            return
+        }
+        Start-Sleep -Seconds 2
+    }
+    throw "mongo1 did not become PRIMARY within $PrimaryTimeoutSeconds s."
+}
+
+if (-not (Test-Path $composeFile)) { throw "Compose file not found: $composeFile" }
+
+$started = Get-Date
+
+Initialize-EnvFile
+& (Join-Path $PSScriptRoot 'new-certs.ps1') -Force:$RegenerateCertificates
+
+Invoke-Compose @('down', '--volumes', '--remove-orphans')
+Invoke-Compose @('up', '--detach', '--wait')
+if ($Variant -eq 'H') { Wait-MongoPrimary }
+
+Invoke-Compose @('ps', '--format', 'table {{.Name}}\t{{.Status}}')
+Write-Host ("Variant {0} reset in {1:N0} s." -f $Variant, ((Get-Date) - $started).TotalSeconds)
