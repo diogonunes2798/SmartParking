@@ -24,6 +24,7 @@ internal static class WorkerComposition
         {
             case "H":
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
                 services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
                 // Registered before the infrastructure, whose TryAdd keeps the default only when none is configured.
                 services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
@@ -34,6 +35,7 @@ internal static class WorkerComposition
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
                 break;
             case "VMG":
+                services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
                 services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
                 break;
             case var other:

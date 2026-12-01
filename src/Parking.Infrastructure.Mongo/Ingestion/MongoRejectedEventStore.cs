@@ -15,9 +15,8 @@ internal sealed partial class MongoRejectedEventStore(IMongoDatabase database, I
 {
     private static readonly TimeSpan Retention = TimeSpan.FromDays(30);
 
-    private readonly IMongoCollection<BsonDocument> collection = database
-        .GetCollection<BsonDocument>(MongoCollections.RejectedEvents)
-        .WithWriteConcern(MongoWriteConcerns.MajorityJournaled);
+    // Write concern from the database settings (MongoSettings).
+    private readonly IMongoCollection<BsonDocument> collection = database.GetCollection<BsonDocument>(MongoCollections.RejectedEvents);
 
     public async Task<bool> TryRecordAsync(RejectedEvent rejected, CancellationToken cancellationToken)
     {

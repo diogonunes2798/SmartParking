@@ -10,7 +10,7 @@ using Parking.Application.Ingestion;
 namespace Parking.Api.Features.Occupancy;
 
 /// <summary>
-/// RF-01, spec section 7.1 steps 1, 2 and 4. The body is read as bytes and deserialized here,
+/// RF-01, spec section 7.1 steps 1, 2 and 4 (Q8: a repeated eventId gets 200 duplicate). The body is read as bytes and deserialized here,
 /// not bound by the framework, so malformed JSON and wrong types are recorded in rejected_events
 /// like any other invalid event (A4).
 /// </summary>
@@ -23,9 +23,9 @@ internal sealed class SubmitOccupancyEventEndpoint : IEndpoint
             .RequireAuthorization(Roles.Sensor)
             .Accepts<OccupancyEventRequest>("application/json")
             .WithName("SubmitOccupancyEvent")
-            .WithSummary("Accepts a sensor event (RF-01): 202 once stored on a majority of MongoDB nodes; 400 rejected and recorded.");
+            .WithSummary("Accepts a sensor event (RF-01): 202 once stored on a majority of MongoDB nodes; 200 duplicate; 400 rejected and recorded; 503 not confirmed, retry.");
 
-    private static async Task<Results<Accepted<OccupancyEventAccepted>, ValidationProblem, ProblemHttpResult>> HandleAsync(
+    private static async Task<Results<Accepted<OccupancyEventReceipt>, Ok<OccupancyEventReceipt>, ValidationProblem, ProblemHttpResult>> HandleAsync(
         HttpRequest request,
         [FromServices] IngestOccupancyEvent ingest,
         IValidator<OccupancyEventRequest> validator,
@@ -79,7 +79,8 @@ internal sealed class SubmitOccupancyEventEndpoint : IEndpoint
 
         return await ingest.HandleAsync(input, raw, cancellationToken) switch
         {
-            IngestionStatus.Accepted => TypedResults.Accepted((string?)null, new OccupancyEventAccepted(input.EventId, "accepted")),
+            IngestionStatus.Accepted => TypedResults.Accepted((string?)null, OccupancyEventReceipt.Accepted(input.EventId)),
+            IngestionStatus.Duplicate => TypedResults.Ok(OccupancyEventReceipt.Duplicate(input.EventId)),
             IngestionStatus.UnknownSlot => Problems.BadRequest(IngestionErrors.UnknownSlot, "The slot is unknown."),
             IngestionStatus.SensorNotActive => Problems.BadRequest(IngestionErrors.SensorNotActive, "The sensor is not the active sensor of the slot."),
             IngestionStatus.Unavailable => Problems.ServiceUnavailable(IngestionErrors.Unavailable, "The event could not be stored; retry later."),

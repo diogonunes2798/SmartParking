@@ -6,4 +6,6 @@ public sealed record MongoSettings
     public const string SectionName = "Mongo";
 
     public string Database { get; init; } = "parking";
+
+    public MongoWriteConcernSettings WriteConcern { get; init; } = new();
 }

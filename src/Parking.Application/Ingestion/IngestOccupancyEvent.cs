@@ -40,6 +40,8 @@ public sealed class IngestOccupancyEvent(IngestionTopology topology, IOccupancyE
         return await events.AppendAsync(occupancyEvent, cancellationToken) switch
         {
             AppendOutcome.Accepted => IngestionStatus.Accepted,
+            AppendOutcome.Duplicate => IngestionStatus.Duplicate,
+            AppendOutcome.Unavailable => IngestionStatus.Unavailable,
             var other => throw new InvalidOperationException($"Unexpected append outcome {other}."),
         };
     }

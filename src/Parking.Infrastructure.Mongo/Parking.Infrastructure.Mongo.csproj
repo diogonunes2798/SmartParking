@@ -7,4 +7,7 @@
     <ProjectReference Include="..\Parking.Domain\Parking.Domain.csproj" />
     <ProjectReference Include="..\Parking.Application\Parking.Application.csproj" />
   </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Parking.IntegrationTests" />
+  </ItemGroup>
 </Project>
