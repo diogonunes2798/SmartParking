@@ -253,7 +253,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   **Pronto:** plano e tabela de falhas apresentados.
 - [x] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
-- [ ] **3. Simulador mínimo:** sementes fixas e estado esperado.  
+- [x] **3. Simulador mínimo:** sementes fixas e estado esperado.  
   **Skills:** `console-cli`  
   **Pronto:** a mesma semente produz os mesmos eventos.
 - [ ] **4. Validação e `rejected_events`.**  
