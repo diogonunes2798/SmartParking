@@ -69,11 +69,11 @@ Os cenários A1 a L2 (secção 12 da especificação) são os critérios de acei
 - Nome: `Method_Scenario_ExpectedResult`.
 - Nunca desativar nem enfraquecer um teste para o fazer passar.
 
-## Comandos (confirmar na Fase 1)
+## Comandos (confirmados na F1, 01/12/2026)
 
 ```bash
-dotnet build
-dotnet test
+dotnet build                          # na raiz (Parking.slnx)
+dotnet test                           # na raiz; corre a solução pela MTP (global.json)
 dotnet test tests/Parking.IntegrationTests --filter "Scenario=A1"
 dotnet test tests/Parking.IntegrationTests --filter-trait "Scenario=A1"   # equivalente (xUnit na MTP)
 dotnet format --verify-no-changes
@@ -82,6 +82,9 @@ powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, 
 docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)
 dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Api
 ```
+
+- Um filtro que não encontre testes sai com o código 8 (falha na MTP): os filtros `Scenario=…` só passam depois de existir o primeiro teste do cenário.
+- `dotnet ef migrations add` só funciona a partir da F2, com o EF Core e a ferramenta `dotnet-ef` instalados.
 
 ## Advisor
 
