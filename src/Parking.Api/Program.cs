@@ -12,6 +12,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddParkingProblemDetails();
 builder.Services.AddParkingAuthentication();
 builder.Services.AddPersistence(builder.Configuration);
+builder.Services.AddApplication();
 builder.Services.AddEndpoints();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 

@@ -1,3 +1,5 @@
+using Parking.Api.Validation;
+
 namespace Parking.Api.Endpoints;
 
 internal static class EndpointComposition
@@ -25,7 +27,9 @@ internal static class EndpointComposition
     /// </summary>
     public static IEndpointRouteBuilder MapEndpoints(this IEndpointRouteBuilder app)
     {
-        var api = app.MapGroup(ApiPrefix);
+        var api = app.MapGroup(ApiPrefix)
+            .AddEndpointFilterFactory(RequestValidation.Create)
+            .ProducesValidationProblem();
 
         foreach (var endpoint in app.ServiceProvider.GetServices<IEndpoint>())
         {

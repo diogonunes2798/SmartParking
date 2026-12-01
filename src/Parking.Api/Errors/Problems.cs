@@ -1,0 +1,32 @@
+using Microsoft.AspNetCore.Http.HttpResults;
+using Parking.Application.Common;
+using Parking.Domain.Common;
+
+namespace Parking.Api.Errors;
+
+/// <summary>
+/// Turns a use case's <see cref="DomainError"/> into ProblemDetails with its stable code:
+/// <c>not-found</c> is 404, <c>validation-failed</c> 400, and every other rule or conflict 409
+/// (spec section 8).
+/// </summary>
+internal static class Problems
+{
+    public static ProblemHttpResult From(DomainError error)
+    {
+        ArgumentNullException.ThrowIfNull(error);
+
+        var status = error.Code switch
+        {
+            ApplicationErrors.NotFoundCode => StatusCodes.Status404NotFound,
+            Domain.Common.ErrorCodes.ValidationFailed => StatusCodes.Status400BadRequest,
+            _ => StatusCodes.Status409Conflict,
+        };
+
+        return TypedResults.Problem(
+            statusCode: status,
+            detail: error.Detail,
+            extensions: new Dictionary<string, object?> { ["code"] = error.Code });
+    }
+
+    public static ProblemHttpResult NotFound(string entity, Guid id) => From(ApplicationErrors.NotFound(entity, id));
+}
