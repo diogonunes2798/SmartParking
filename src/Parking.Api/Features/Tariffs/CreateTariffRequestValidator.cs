@@ -8,7 +8,7 @@ internal sealed class CreateTariffRequestValidator : AbstractValidator<CreateTar
     public CreateTariffRequestValidator()
     {
         RuleFor(request => request.ZoneId).NotEmpty();
-        RuleFor(request => request.ValidFrom).MustBeUtc();
+        RuleFor(request => request.ValidFrom).IsSet().MustBeUtc();
         RuleFor(request => request.ValidTo!.Value).MustBeUtc().GreaterThan(request => request.ValidFrom)
             .OverridePropertyName(nameof(CreateTariffRequest.ValidTo))
             .When(request => request.ValidTo is not null);

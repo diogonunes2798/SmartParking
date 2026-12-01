@@ -22,7 +22,8 @@ public static class RedisServiceCollectionExtensions
         var options = ConfigurationOptions.Parse(connectionString);
         options.AbortOnConnectFail = false;
 
-        services.AddSingleton(new RedisConnection(options));
+        // A factory registration, so the container disposes the connection at shutdown.
+        services.AddSingleton(_ => new RedisConnection(options));
         services.AddHostedService<RedisWarmUp>();
         services.TryAddSingleton(new RedisStreamSettings());
         services.TryAddSingleton<IEventBus, RedisEventBus>();

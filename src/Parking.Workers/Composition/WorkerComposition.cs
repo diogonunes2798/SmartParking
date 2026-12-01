@@ -25,8 +25,9 @@ internal static class WorkerComposition
             case "H":
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
                 services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
-                services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
+                // Registered before the infrastructure, whose TryAdd keeps the default only when none is configured.
                 services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
+                services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
                 services.AddOutboxPublishing(configuration);
                 break;
             case "VPG":

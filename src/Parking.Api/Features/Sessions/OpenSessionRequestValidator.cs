@@ -9,6 +9,6 @@ internal sealed class OpenSessionRequestValidator : AbstractValidator<OpenSessio
     {
         RuleFor(request => request.SlotId).NotEmpty();
         RuleFor(request => request.VehicleId).NotEmpty();
-        RuleFor(request => request.PlannedEndAt).MustBeUtc();
+        RuleFor(request => request.PlannedEndAt).IsSet().MustBeUtc();
     }
 }

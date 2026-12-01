@@ -78,6 +78,20 @@ public sealed class SessionLifecycleTests(ApiFactory factory, PostgresFixture po
     }
 
     [Fact]
+    public async Task Close_B1_WithoutBody_ClosesWithoutPayment()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var start = SessionClock.Start(factory);
+        var world = await DriverWorld.CreateAsync(factory, postgres, ct);
+        var id = await SessionApi.OpenedAsync(world.Driver, world.SlotId, start.AddHours(1), ct);
+
+        using var response = await world.Driver.Client.PostAsync($"/api/v1/sessions/{id}/close", content: null, ct);
+
+        Assert.Equal("Closed", (await OperatorApi.OkAsync(response, ct)).GetProperty("status").GetString());
+        Assert.Equal(0, await SessionApi.PaymentsAsync(postgres, id, ct));
+    }
+
+    [Fact]
     public async Task Get_B1_SessionOfAnotherDriver_Returns404()
     {
         var ct = TestContext.Current.CancellationToken;
