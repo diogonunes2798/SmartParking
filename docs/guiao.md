@@ -259,7 +259,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **4. Validação e `rejected_events`.**  
   **Skills:** `tdd`, `minimal-api`, `error-handling`  
   **Pronto:** A4 verde.
-- [ ] **5. Escrita no MongoDB** com índices; duplicado devolve 200.  
+- [x] **5. Escrita no MongoDB** com índices; duplicado devolve 200.  
   **Skills:** `tdd`  
   **Pronto:** testes de persistência e de duplicado verdes.
 - [ ] **6. Publicação no *stream*** com `traceparent`.  
