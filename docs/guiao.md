@@ -277,7 +277,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **10. Projetores dos eventos de domínio** com inbox.  
   **Skills:** `tdd`, `messaging`  
   **Pronto:** G2 verde.
-- [ ] **11. Consulta de disponibilidade.**  
+- [x] **11. Consulta de disponibilidade.**  
   **Skills:** `tdd`, `minimal-api`  
   **Pronto:** C1 verde.
 - [ ] **12. Rastreio de ponta a ponta** e janela de consistência.  

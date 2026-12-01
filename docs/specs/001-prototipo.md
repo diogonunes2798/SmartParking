@@ -194,7 +194,7 @@ Prefixo `/api/v1`. Erros em *ProblemDetails* com `code` estável.
 | `POST /sessions/{id}/close` (pagamento opcional) | Driver | RF-02 | 200, 400, 404, 409 |
 | `POST /sessions/{id}/payment` | Driver | RF-02 | 200, 400, 404, 409 |
 | `GET /sessions/{id}` | Driver | RF-02 | 200, 404 |
-| `GET /availability?parkId&zoneId&operatorId&vehicleType` | Driver | RF-03 | 200, 503 |
+| `GET /availability?parkId&zoneId&operatorId&vehicleType` | Driver | RF-03 | 200, 400, 503 |
 | `GET /parks/nearby?lat&lon&radiusM&sort=distance\|availability` | Driver | RF-04 | 200, 400 |
 | `GET /reports/occupancy?from&to&granularity&groupBy&format=json\|csv` | MunicipalManager | RF-05 | 200, 400 |
 | `GET /reports/revenue?…` | MunicipalManager | RF-05 | 200, 400 |
@@ -217,6 +217,8 @@ Códigos de erro mínimos: `validation-failed`, `not-found`, `sessions.slot-alre
 Códigos acrescentados na F2 (registados em `docs/decisions.md`, F2-CODES-OK): `sessions.vehicle-already-parked`, `sessions.no-tariff`, `sessions.invalid-extension`, `sessions.slot-inactive`, `slots.duplicate-code`, `sensors.slot-has-active-sensor` e `tariffs.invalid-validity`. Um corpo ou parâmetro inválido responde `400 validation-failed` em todas as rotas, incluindo as de sessões.
 
 Códigos da ingestão (F3-D1): `400 ingestion.unknown-slot`, `400 ingestion.sensor-not-active` e `503 ingestion.unavailable`; por isso `POST /occupancy-events` também responde 503.
+
+Disponibilidade (F3-AVAIL): `GET /availability` exige exatamente um de `parkId`, `zoneId` e `operatorId` (400 `validation-failed` noutro caso); `vehicleType` filtra. A resposta traz `free` por tipo de viatura, `total` e, para um operador, a repartição `parks`. Um identificador sem lugares tem zero lugares livres. `503 availability.rebuilding` enquanto `state:ready` não existir (secção 7.3).
 
 Autenticação: JWT de um emissor de teste local. Funções: `Sensor`, `Driver`, `ParkOperator`, `MunicipalManager`, `Admin`.
 
