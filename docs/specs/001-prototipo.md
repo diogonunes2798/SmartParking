@@ -127,13 +127,14 @@ Coleção `occupancy_events` (coleção normal, para permitir `_id` único):
 
 | Chave | Tipo | Conteúdo |
 |---|---|---|
-| `slot:{slotId}` | hash | estado, occurredAt, eventId, parkId, zoneId, tipo |
+| `slot:{slotId}` | hash | evento: `state`, `occurredAt` (ms), `eventId`; configuração: `parkId`, `vehicleType`, `active`, `configVersion`; contribuição somada aos contadores: `cPark`, `cZone`, `cType` (F3-LUA) |
 | `free:park:{parkId}` | hash | lugares livres por tipo de viatura |
 | `free:zone:{zoneId}` | hash | lugares livres por tipo de viatura |
-| `park:{parkId}` | hash | nome, zona, operador, capacidade, versão; a zona efetiva dos lugares lê-se daqui (F3-D6) |
+| `park:{parkId}` | hash | `name`, `zoneId`, `operatorId`, `capacity`, `type`, `latitude`, `longitude`, `version`; a zona efetiva dos lugares lê-se daqui (F3-D6) |
 | `slots:park:{parkId}` | set | lugares do parque, para aplicar a mudança de zona (F3-D6) |
+| `parks:operator:{operatorId}` | set | parques do operador, para `?operatorId` (F3-LUA) |
 | `geo:parks` | geo | posição dos parques |
-| `occupancy.changed` | canal pub/sub | notificação de alteração |
+| `occupancy.changed` | canal pub/sub | `parkId` de cada parque cujos contadores mudaram; sem ordem garantida (F3-LUA) |
 | `stream:occupancy` | stream | eventos de sensores a projetar |
 | `stream:domain` | stream | eventos publicados pelo outbox |
 | `state:ready` | string | marca de estado reconstruído |

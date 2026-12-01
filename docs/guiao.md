@@ -265,7 +265,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **6. Publicação no *stream*** com `traceparent`.  
   **Skills:** `opentelemetry`  
   **Pronto:** a mensagem aparece em `stream:occupancy`.
-- [ ] **7. *Script* Lua** com testes próprios (ordem, empate, repetição, estado repetido).  
+- [x] **7. *Script* Lua** com testes próprios (ordem, empate, repetição, estado repetido).  
   **Skills:** `tdd`  
   **Pronto:** testes do *script* verdes.
 - [ ] **8. Projetor** com grupo de consumidores, `XAUTOCLAIM` e `XACK` no fim.  
