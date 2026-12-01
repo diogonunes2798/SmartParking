@@ -17,6 +17,12 @@ public sealed class EndTariff(ITariffRepository tariffs, AuditedCommit change, T
             return Result.Failure<Tariff>(ApplicationErrors.NotFound(nameof(Tariff), id));
         }
 
+        // Nor can a version end in the past (F2-TAR2).
+        if (validTo < clock.GetUtcNow())
+        {
+            return Result.Failure<Tariff>(TariffErrors.InvalidValidity("A tariff version cannot end in the past."));
+        }
+
         var ended = tariff.EndAt(validTo);
         if (!ended.IsSuccess)
         {

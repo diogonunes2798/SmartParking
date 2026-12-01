@@ -30,7 +30,7 @@ public sealed class MissingInstantTests(ApiFactory factory) : IClassFixture<ApiF
         using var created = await client.PostAsJsonAsync("/api/v1/tariffs", new
         {
             zoneId = Guid.CreateVersion7(),
-            validFrom = "2027-01-04T00:00:00Z",
+            validFrom = factory.Clock.GetUtcNow().UtcDateTime.Date.AddDays(2),
             pricePerHour = 2.00m,
             minimumPerPeriod = 1.00m,
             maximumPerPeriod = 15.00m,

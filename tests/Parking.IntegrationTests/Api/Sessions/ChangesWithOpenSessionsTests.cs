@@ -74,7 +74,7 @@ public sealed class ChangesWithOpenSessionsTests(ApiFactory factory, PostgresFix
         using (var tariff = await operatorClient.PostAsJsonAsync("/api/v1/tariffs", new
         {
             zoneId = otherZone,
-            validFrom = DriverWorld.TariffStart,
+            validFrom = factory.Clock.GetUtcNow(),
             validTo = (DateTimeOffset?)null,
             pricePerHour = 9.00m,
             minimumPerPeriod = 1.00m,
@@ -86,7 +86,7 @@ public sealed class ChangesWithOpenSessionsTests(ApiFactory factory, PostgresFix
 
 
         using (var slot = await operatorClient.PutAsJsonAsync(
-            $"/api/v1/slots/{world.SlotId}", new { parkId = otherPark, code = "MOVED-1", vehicleType = "Van", isActive = false }, ct))
+            $"/api/v1/slots/{world.SlotId}", new { parkId = otherPark, code = "MOVED-1", vehicleType = "Van", isActive = true }, ct))
         {
             Assert.Equal(HttpStatusCode.OK, slot.StatusCode);
         }
@@ -100,6 +100,16 @@ public sealed class ChangesWithOpenSessionsTests(ApiFactory factory, PostgresFix
         var other = await Driver.CreateAsync(factory, postgres, ct);
         using var occupied = await SessionApi.OpenAsync(other, world.SlotId, start.AddHours(2), ct);
         await ProblemAssertions.AssertProblemAsync(occupied, HttpStatusCode.Conflict, "sessions.slot-already-occupied", ct);
+
+        // Deactivating it now keeps the open session; new sessions are refused (F2-SLOT).
+        using (var deactivated = await operatorClient.PutAsJsonAsync(
+            $"/api/v1/slots/{world.SlotId}", new { parkId = otherPark, code = "MOVED-1", vehicleType = "Van", isActive = false }, ct))
+        {
+            Assert.Equal(HttpStatusCode.OK, deactivated.StatusCode);
+        }
+
+        using var inactive = await SessionApi.OpenAsync(other, world.SlotId, start.AddHours(2), ct);
+        await ProblemAssertions.AssertProblemAsync(inactive, HttpStatusCode.Conflict, "sessions.slot-inactive", ct);
 
         factory.Clock.Advance(TimeSpan.FromMinutes(90));
         using var closed = await SessionApi.CloseAsync(world.Driver, open, world.Driver.PaymentMethodId, ct);

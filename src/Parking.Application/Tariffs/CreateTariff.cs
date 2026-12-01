@@ -11,6 +11,12 @@ public sealed class CreateTariff(ITariffRepository tariffs, AuditedCommit change
     {
         ArgumentNullException.ThrowIfNull(data);
 
+        // The tariff history cannot be rewritten: a version cannot start in the past (F2-TAR2).
+        if (data.ValidFrom < clock.GetUtcNow())
+        {
+            return Task.FromResult(Result.Failure<Tariff>(TariffErrors.InvalidValidity("A tariff version cannot start in the past.")));
+        }
+
         var tariff = Tariff.Create(data.ZoneId, data.ValidFrom, data.ValidTo, data.PricePerHour, data.MinimumPerPeriod, data.MaximumPerPeriod);
         tariffs.Add(tariff);
 

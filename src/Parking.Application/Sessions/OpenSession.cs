@@ -31,6 +31,12 @@ public sealed class OpenSession(
             return Result.Failure<ParkingSession>(ApplicationErrors.NotFound(nameof(ParkingSlot), slotId));
         }
 
+        // A deactivated slot takes no new sessions; one already open stays valid (F2-B4).
+        if (!slot.IsActive)
+        {
+            return Result.Failure<ParkingSession>(SessionErrors.SlotInactive());
+        }
+
         // Another driver's vehicle is reported as missing, so ids cannot be probed.
         if (await users.GetVehicleAsync(vehicleId, cancellationToken) is not { } vehicle || vehicle.UserId != userId)
         {

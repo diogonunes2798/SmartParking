@@ -49,6 +49,23 @@ public sealed class SessionRuleTests(ApiFactory factory, PostgresFixture postgre
     }
 
     [Fact]
+    public async Task Open_InactiveSlot_Returns409SlotInactive()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        var world = await WorldAsync(ct);
+        using var operatorClient = Configuration.OperatorApi.Client(factory);
+        using (var deactivated = await operatorClient.PutAsJsonAsync(
+            $"/api/v1/slots/{world.SlotId}", new { parkId = world.ParkId, code = "OFF-1", vehicleType = "Car", isActive = false }, ct))
+        {
+            Assert.Equal(HttpStatusCode.OK, deactivated.StatusCode);
+        }
+
+        using var response = await SessionApi.OpenAsync(world.Driver, world.SlotId, Start.AddHours(1), ct);
+
+        await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.Conflict, "sessions.slot-inactive", ct);
+    }
+
+    [Fact]
     public async Task Open_UnknownSlot_Returns404()
     {
         var ct = TestContext.Current.CancellationToken;

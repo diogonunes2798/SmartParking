@@ -33,10 +33,11 @@ internal sealed record DriverWorld(
         var tariffId = Guid.Empty;
         if (withTariff)
         {
+            // Starts now: validity cannot start in the past (F2-TAR2), and sessions open now.
             using var tariff = await operatorClient.PostAsJsonAsync("/api/v1/tariffs", new
             {
                 zoneId,
-                validFrom = TariffStart,
+                validFrom = factory.Clock.GetUtcNow(),
                 validTo = (DateTimeOffset?)null,
                 pricePerHour = 2.00m,
                 minimumPerPeriod = 1.00m,
@@ -94,6 +95,13 @@ internal static class SessionClock
         if (factory.Clock.GetUtcNow() < earliest)
         {
             factory.Clock.SetUtcNow(earliest);
+        }
+
+        // Whole seconds, so instants survive PostgreSQL's microsecond precision unchanged.
+        var remainder = factory.Clock.GetUtcNow().Ticks % TimeSpan.TicksPerSecond;
+        if (remainder != 0)
+        {
+            factory.Clock.Advance(TimeSpan.FromTicks(TimeSpan.TicksPerSecond - remainder));
         }
 
         return factory.Clock.GetUtcNow();
