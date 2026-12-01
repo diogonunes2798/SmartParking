@@ -69,7 +69,6 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 | Microsoft.EntityFrameworkCore | 10.0.15 | Infrastructure.Postgres | 11.0.0 exige `net11.0` |
 | Microsoft.EntityFrameworkCore.Design | 10.0.15 | Infrastructure.Postgres (migrações) | |
 | Npgsql.EntityFrameworkCore.PostgreSQL | 10.0.4 | Infrastructure.Postgres | |
-| Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite | 10.0.4 | Infrastructure.Postgres | PostGIS |
 | Npgsql.OpenTelemetry | 10.0.4 | Infrastructure.Postgres | |
 | MongoDB.Driver | 3.14.1 | Infrastructure.Mongo | ver a decisão V2 |
 | StackExchange.Redis | 3.4.35 | Infrastructure.Redis | MIT; tem alvo `net10.0` |
@@ -114,3 +113,4 @@ Aprovadas pelo autor a 30/11/2026 e registadas em `docs/decisions.md`.
 | V3 | `OpenTelemetry.Exporter.Prometheus.AspNetCore` e `OpenTelemetry.Instrumentation.StackExchangeRedis` só existem em *beta* (1.21.0-beta.1) | Não usar. Métricas por OTLP (pacote estável) para o recetor OTLP nativo do Prometheus 3; *spans* manuais com `ActivitySource` nas chamadas ao Redis |
 | V4 | `NBomber.Http` 7.0.0 depende de `System.Net.Http.Json` 11.0.0 e de `NBomber.Contracts` 6.4.1, sem condizer com o NBomber 6.7.1 | Não usar. Os cenários usam `HttpClient` de `IHttpClientFactory` |
 | V5 | O xUnit v3 4.x corre sobre a Microsoft Testing Platform v2: dispensa `Microsoft.NET.Test.Sdk` e `xunit.runner.visualstudio` e exige `"test": { "runner": "Microsoft.Testing.Platform" }` no `global.json`. A sintaxe do filtro por *trait* muda (provavelmente `--filter-trait`, por confirmar) | Adotar a MTP; confirmar a sintaxe no passo 5 e corrigir os comandos do `CLAUDE.md` |
+| V6 | `Npgsql.EntityFrameworkCore.PostgreSQL.NetTopologySuite` 10.0.4 estava fixado para o PostGIS, mas a F2 gera a geografia dos parques na base de dados a partir da latitude e da longitude (F2-SCHEMA) e nenhum projeto o referencia | Removido do `Directory.Packages.props` a 01/12/2026 (F2-CLOSE). Volta só se a V-PG (F6) precisar de tipos geométricos no código; nesse caso, versão resolvida com a CLI |
