@@ -110,7 +110,7 @@ Aprovadas pelo autor a 30/11/2026 e registadas em `docs/decisions.md`.
 | ID | Questão | Decisão |
 |---|---|---|
 | V1 | MongoDB 9.0.8 ou 8.0.38 | 9.0.8: versão *major* mais recente, já com 8 correções; a tabela oficial dá o *driver* 3.10 a 3.13 como compatível com o 9.0 e o 8.0 |
-| V2 | *Driver* MongoDB 3.14.1 ou 3.13.0 | 3.14.1. A tabela de compatibilidade (docs/drivers/csharp/current/compatibility) só vai até à 3.13. Regista-se a lacuna e confirma-se no teste de ligação do passo 13 |
+| V2 | *Driver* MongoDB 3.14.1 ou 3.13.0 | 3.14.1. A tabela de compatibilidade (docs/drivers/csharp/current/compatibility) só vai até à 3.13. Regista-se a lacuna e confirma-se no teste de ligação do passo 13. Confirmado em 01/12/2026 contra o servidor 9.0.8 |
 | V3 | `OpenTelemetry.Exporter.Prometheus.AspNetCore` e `OpenTelemetry.Instrumentation.StackExchangeRedis` só existem em *beta* (1.21.0-beta.1) | Não usar. Métricas por OTLP (pacote estável) para o recetor OTLP nativo do Prometheus 3; *spans* manuais com `ActivitySource` nas chamadas ao Redis |
 | V4 | `NBomber.Http` 7.0.0 depende de `System.Net.Http.Json` 11.0.0 e de `NBomber.Contracts` 6.4.1, sem condizer com o NBomber 6.7.1 | Não usar. Os cenários usam `HttpClient` de `IHttpClientFactory` |
 | V5 | O xUnit v3 4.x corre sobre a Microsoft Testing Platform v2: dispensa `Microsoft.NET.Test.Sdk` e `xunit.runner.visualstudio` e exige `"test": { "runner": "Microsoft.Testing.Platform" }` no `global.json`. A sintaxe do filtro por *trait* muda (provavelmente `--filter-trait`, por confirmar) | Adotar a MTP; confirmar a sintaxe no passo 5 e corrigir os comandos do `CLAUDE.md` |

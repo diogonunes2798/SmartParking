@@ -13,6 +13,7 @@
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Parking.ArchitectureTests/Parking.ArchitectureTests.csproj" />
+    <Project Path="tests/Parking.IntegrationTests/Parking.IntegrationTests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/Parking.Simulator/Parking.Simulator.csproj" />
