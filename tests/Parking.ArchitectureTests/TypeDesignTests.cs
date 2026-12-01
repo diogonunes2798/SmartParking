@@ -23,9 +23,16 @@ public sealed class TypeDesignTests
     }
 
     // Compiler-generated types (closures; the top-level Program lives in the global
-    // namespace) and types emitted by source generators into framework namespaces
-    // are not ours to seal.
+    // namespace), types emitted by source generators into framework namespaces and the
+    // migrations and model snapshot that dotnet-ef generates (decision F2-SEALED) are not
+    // ours to seal.
     private static bool IsHandWritten(Type type) =>
         !type.IsDefined(typeof(CompilerGeneratedAttribute), inherit: false)
-        && type.Namespace?.StartsWith("Parking", StringComparison.Ordinal) == true;
+        && type.Namespace?.StartsWith("Parking", StringComparison.Ordinal) == true
+        && !IsEfCoreGenerated(type);
+
+    // By base type name, so this project needs no EF Core reference.
+    private static bool IsEfCoreGenerated(Type type) =>
+        type.BaseType?.FullName is "Microsoft.EntityFrameworkCore.Migrations.Migration"
+            or "Microsoft.EntityFrameworkCore.Infrastructure.ModelSnapshot";
 }
