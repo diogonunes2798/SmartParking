@@ -13,6 +13,7 @@ var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddParkingProblemDetails();
+builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 builder.Services.AddParkingAuthentication();
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddParkingTelemetry(
@@ -24,6 +25,14 @@ builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecu
 var app = builder.Build();
 
 app.UseExceptionHandler();
+if (!app.Environment.IsDevelopment())
+{
+    // security.md: HSTS and HTTPS redirection outside Development (RNF-06). The health endpoints stay reachable
+    // over plain HTTP: the container's healthcheck reads them on a loopback-only port (F3 step 12e).
+    app.UseHsts();
+    app.UseWhen(context => !context.Request.Path.StartsWithSegments("/health"), branch => branch.UseHttpsRedirection());
+}
+
 // Turns the empty 401/403/404 of the framework into ProblemDetails.
 app.UseStatusCodePages();
 app.UseAuthentication();

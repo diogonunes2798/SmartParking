@@ -17,18 +17,19 @@
 #>
 [CmdletBinding()]
 param(
-  [string] $BaseUrl = 'http://127.0.0.1:8080',
+  # The certificate names "api" (and localhost); HSTS is not sent to localhost by design, so the script uses the real name.
+  [string] $BaseUrl = 'https://api:8443',
   [string] $EnvFile,
   [string] $ComposeFile,
-  [switch] $SkipCertificateCheck
+  [string] $CaFile
 )
 
 $ErrorActionPreference = 'Stop'
-Add-Type -AssemblyName System.Net.Http   # not loaded by default in Windows PowerShell 5.1
 
 # Resolved here, not in the parameter defaults: $PSScriptRoot is not always set when those are evaluated.
 if (-not $EnvFile) { $EnvFile = Join-Path $PSScriptRoot '..\deploy\.env' }
 if (-not $ComposeFile) { $ComposeFile = Join-Path $PSScriptRoot '..\deploy\compose.h.yml' }
+if (-not $CaFile) { $CaFile = Join-Path $PSScriptRoot '..\deploy\certs\ca.crt' }
 
 function Get-EnvValue([string] $Name) {
   $line = Get-Content $EnvFile | Where-Object { $_ -match "^$Name=" } | Select-Object -First 1
@@ -52,23 +53,28 @@ function New-Token([string] $Role) {
 
 
 function Invoke-Api([string] $Method, [string] $Path, [string] $Role, $Body = $null) {
-  # HttpClient: the status code without an exception for 4xx and 5xx, in Windows PowerShell 5.1 and in PowerShell 7.
-  $handler = [System.Net.Http.HttpClientHandler]::new()
-  if ($SkipCertificateCheck) { $handler.ServerCertificateCustomValidationCallback = [System.Net.Http.HttpClientHandler]::DangerousAcceptAnyServerCertificateValidator }
-  $client = [System.Net.Http.HttpClient]::new($handler)
+  # curl.exe (Windows 10 and later) checks the server certificate against our CA (--cacert), host name included,
+  # and returns the status code of a 4xx or 5xx without failing.
+  $response = New-TemporaryFile
+  $payload = $null
   try {
-    $request = [System.Net.Http.HttpRequestMessage]::new([System.Net.Http.HttpMethod]::new($Method), "$BaseUrl$Path")
-    $request.Headers.Authorization = [System.Net.Http.Headers.AuthenticationHeaderValue]::new('Bearer', (New-Token $Role))
+    $arguments = @('--silent', '--show-error', '--ssl-no-revoke', '--resolve', 'api:8443:127.0.0.1', '--cacert', $CaFile, '--request', $Method,
+      '--header', "Authorization: Bearer $(New-Token $Role)", '--output', $response.FullName, '--write-out', '%{http_code}')
     if ($null -ne $Body) {
-      $request.Content = [System.Net.Http.StringContent]::new(($Body | ConvertTo-Json -Compress), [Text.Encoding]::UTF8, 'application/json')
+      $payload = New-TemporaryFile
+      [IO.File]::WriteAllText($payload.FullName, ($Body | ConvertTo-Json -Compress))
+      $arguments += @('--header', 'Content-Type: application/json', '--data-binary', "@$($payload.FullName)")
     }
-    $response = $client.SendAsync($request).GetAwaiter().GetResult()
-    $text = $response.Content.ReadAsStringAsync().GetAwaiter().GetResult()
+    $arguments += "$BaseUrl$Path"
+    $status = & curl.exe @arguments
+    if ($LASTEXITCODE -ne 0) { throw "curl.exe failed with exit code $LASTEXITCODE for $Method $Path" }
+    $text = Get-Content -Raw $response.FullName
     $parsed = if ($text) { try { $text | ConvertFrom-Json } catch { $text } } else { $null }
-    return [pscustomobject]@{ Status = [int]$response.StatusCode; Body = $parsed }
+    return [pscustomobject]@{ Status = [int]$status; Body = $parsed }
   }
   finally {
-    $client.Dispose()
+    Remove-Item $response.FullName -ErrorAction SilentlyContinue
+    if ($payload) { Remove-Item $payload.FullName -ErrorAction SilentlyContinue }
   }
 }
 
@@ -95,6 +101,9 @@ function Assert-That([bool] $Condition, [string] $Message) {
 $script:SigningKey = Get-EnvValue 'JWT_SIGNING_KEY'
 $ready = Invoke-Api GET '/health/ready' 'Driver'
 Assert-That ($ready.Status -eq 200) "GET /health/ready is 200 (PostgreSQL, MongoDB and Redis over TLS, each with its own role)"
+
+$headers = & curl.exe --silent --show-error --ssl-no-revoke --resolve api:8443:127.0.0.1 --cacert $CaFile --head "$BaseUrl/health/live"
+Assert-That (($headers -join "`n") -match '(?im)^strict-transport-security: max-age=\d+') 'the API answers over HTTPS (certificate checked against our CA) with Strict-Transport-Security'
 
 Invoke-Redis @('ACL', 'LOG', 'RESET') | Out-Null
 

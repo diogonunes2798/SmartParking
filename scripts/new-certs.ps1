@@ -35,7 +35,8 @@ Set-StrictMode -Version Latest
 $servers = @(
     @{ Name = 'postgres'; Hosts = @('postgres-primary', 'postgres-replica'); ClientAuth = $false },
     @{ Name = 'mongo';    Hosts = @('mongo1', 'mongo2', 'mongo3');           ClientAuth = $true },
-    @{ Name = 'redis';    Hosts = @('redis-primary', 'redis-replica');       ClientAuth = $false }
+    @{ Name = 'redis';    Hosts = @('redis-primary', 'redis-replica');       ClientAuth = $false },
+    @{ Name = 'api';      Hosts = @('api');                                  ClientAuth = $false }
 )
 
 function Get-OpenSslPath {
