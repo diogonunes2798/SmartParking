@@ -76,6 +76,8 @@ public sealed class PersonalDataTests(PostgresFixture postgres, MongoFixture mon
         Assert.Equal((null, null), (cleared.Plate, cleared.Index));
         Assert.Empty(await scene.FindByPlateAsync("ZZ77QX"));
         Assert.Equal(records, await scene.FinancialRecordsAsync());
+        // Both consumers record the new message types, or the reconciler would republish them for ever (Q10).
+        Assert.Equal(["users.personal-data-erased:2", "users.registered:2", "vehicles.added:2"], await scene.UserMessageReceiptsAsync());
         Assert.Contains("\"action\":\"erased\"", after.Postgres, StringComparison.Ordinal);
     }
 
@@ -207,7 +209,7 @@ public sealed class PersonalDataTests(PostgresFixture postgres, MongoFixture mon
                 builder.UseSetting("ConnectionStrings:Postgres", world.PostgresConnectionString);
                 builder.UseSetting("ConnectionStrings:Redis", redis.ConnectionString);
                 builder.UseSetting("Mongo:Database", world.MongoDatabase);
-                builder.ConfigureLogging(logging => logging.AddProvider(logs).SetMinimumLevel(LogLevel.Information));
+                builder.ConfigureLogging(logging => logging.AddProvider(logs).SetMinimumLevel(LogLevel.Trace));
             });
             await world.Redis.StringSetAsync("state:ready", "1");
             return new Scene(mongo, redis, world, factory, api, logs);
@@ -289,6 +291,21 @@ public sealed class PersonalDataTests(PostgresFixture postgres, MongoFixture mon
 
         public async Task<(string? Plate, string? Index)> VehicleRowAsync(Guid id) =>
             await RowAsync("SELECT encrypted_plate, plate_index FROM core.vehicles WHERE id = $1", id);
+
+        /// <summary>Each user or vehicle message of the outbox with the number of consumers that recorded it.</summary>
+        public async Task<IReadOnlyList<string>> UserMessageReceiptsAsync()
+        {
+            await using var command = world.DataSource.CreateCommand(
+                "SELECT o.type || ':' || count(i.consumer) FROM messaging.outbox o LEFT JOIN messaging.inbox i ON i.message_id = o.id WHERE o.type LIKE 'users.%' OR o.type LIKE 'vehicles.%' GROUP BY o.id, o.type ORDER BY o.type");
+            await using var reader = await command.ExecuteReaderAsync(Ct);
+            var receipts = new List<string>();
+            while (await reader.ReadAsync(Ct))
+            {
+                receipts.Add(reader.GetString(0));
+            }
+
+            return receipts;
+        }
 
         public async Task<string> FinancialRecordsAsync() =>
             await TableAsync("core.sessions") + await TableAsync("core.payments");
