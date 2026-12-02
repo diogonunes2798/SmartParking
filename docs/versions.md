@@ -24,6 +24,16 @@ Qualquer alteração depois da etiqueta `eval-v1` exige uma razão registada em 
 | `dotnet-ef` (ferramenta local) | 10.0.15 | `dotnet package search dotnet-ef --exact-match` |
 | OpenSSL (Git for Windows) | o do Git 2.56.1 | `/ucrt64/bin/openssl` |
 
+## Anfitrião
+
+| Aspeto | Estado desde 02/12/2026 | Confirmação |
+|---|---|---|
+| Placa e BIOS | MSI MS-7B86, UEFI, BIOS M.70 | `Get-CimInstance Win32_ComputerSystem`, `Win32_BIOS` |
+| TPM | 2.0, ativo | `Get-PnpDevice -Class SecurityDevices` |
+| BitLocker no `C:` (disco do Docker) | proteção ativa; 100 % cifrado, segundo o autor. Método e âmbito (disco completo ou só o espaço usado) por confirmar com `manage-bde -status C:` | `scripts/check-bitlocker.ps1`, `results/raw/l2/20261202T181311081Z.json` |
+
+O estado da cifragem mantém-se até ao fim da avaliação. As execuções formativas do H1 e do I1 de 02/12/2026 são anteriores e correram com o disco por cifrar.
+
 ## CI (GitHub Actions)
 
 *Actions* fixadas pelo SHA do *commit* da *release*, obtido com `gh api repos/<repo>/releases/latest` e `gh api repos/<repo>/git/ref/tags/<tag>`.
