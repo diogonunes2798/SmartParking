@@ -80,7 +80,7 @@ Seleção da variante: `Persistence:Variant` = `H` | `VPG` | `VMG`.
 | User | id, nome, email, função | dados pessoais cifrados na aplicação |
 | Vehicle | id, userId, matrícula, tipo | matrícula cifrada (Data Protection API); índice de pesquisa em HMAC-SHA256 da matrícula normalizada, com chave fora da base de dados e do repositório (Q16) |
 | PaymentMethod | id, userId, tipo, token fictício | nunca guardar dados de cartão |
-| ParkingSession | id, slotId, vehicleId, userId, tariffId, startedAt, plannedEndAt, endedAt, amount, status, versão | `Open` → `Closed` → `Paid`; uma sessão aberta por lugar e por viatura |
+| ParkingSession | id, slotId, vehicleId, userId, tariffId, parkId, zoneId, vehicleType (do lugar), startedAt, plannedEndAt, endedAt, amount, status, versão | `Open` → `Closed` → `Paid`; uma sessão aberta por lugar e por viatura; parque, zona e tipo fixados na abertura (F4-D4, F4-D11) |
 | Payment | id, sessionId, paymentMethodId, amount, paidAt | `sessionId` único |
 | OccupancyEvent | eventId, sensorId, slotId, parkId, type, occurredAt, receivedAt, sensorType, metadata | imutável; `metadata` extensível |
 
@@ -99,6 +99,8 @@ Dados pessoais existem só em `core.users` e `core.vehicles`, cifrados. A audito
 - `analytics.occupancy_{hour,day,week,month}` e `analytics.revenue_{hour,day,week,month}`, por lugar, parque, zona e tipo de viatura.
   - Ocupação (Q12): segundos-lugar ocupados, segundos-lugar disponíveis, taxa (ocupados / disponíveis) e número de transições. Os níveis superiores somam os inferiores.
   - Limites de dia, semana (ISO 8601, começa à segunda) e mês em UTC (Q13).
+  - Uma linha por intervalo, lugar, parque, zona e tipo de viatura (na hora, uma por lugar); a taxa é uma coluna gerada e a de um grupo é a razão das somas (F4-D5, F4-3). A receita conta no instante do pagamento (F4-D3).
+  - `analytics.aggregation_state`: intervalo já calculado, marca por `receivedAt` e limite arquivado (F4-D1).
 - Concorrência otimista com a coluna `xmin` como *token*.
 - Índice único parcial para sessões abertas, por lugar e por viatura.
 - PostGIS para a geografia dos parques.
