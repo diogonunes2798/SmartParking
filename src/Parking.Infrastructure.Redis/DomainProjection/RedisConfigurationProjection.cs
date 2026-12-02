@@ -27,23 +27,36 @@ internal sealed partial class RedisConfigurationProjection(RedisConnection conne
             return ConfigurationOutcome.Ignored;
         }
 
+        // Only reading the payload can make a message "unreadable". The Redis call stays outside the
+        // try: a transient or unexpected failure there must propagate so the message is retried and
+        // not recorded in the inbox as consumed (review of F3 step 13).
+        ParkConfiguration? park = null;
+        SlotConfiguration? slot = null;
         try
         {
             using var document = JsonDocument.Parse(message.Payload);
-            var root = document.RootElement;
-            var db = (await connection.GetAsync(cancellationToken)).GetDatabase();
-            var result = message.Type == ParksChanged
-                ? await OccupancyScript.ApplyParkAsync(db, ReadPark(root), cancellationToken)
-                : await OccupancyScript.ApplySlotAsync(db, ReadSlot(root), cancellationToken);
-
-            // Stale: the version is not newer than the stored one (a redelivery or a late message).
-            return result == OccupancyScriptResult.Stale ? ConfigurationOutcome.Stale : ConfigurationOutcome.Applied;
+            if (message.Type == ParksChanged)
+            {
+                park = ReadPark(document.RootElement);
+            }
+            else
+            {
+                slot = ReadSlot(document.RootElement);
+            }
         }
         catch (Exception exception) when (exception is JsonException or KeyNotFoundException or InvalidOperationException or FormatException)
         {
             LogUnreadable(logger, message.MessageId, message.Type, exception);
             return ConfigurationOutcome.Unreadable;
         }
+
+        var db = (await connection.GetAsync(cancellationToken)).GetDatabase();
+        var result = park is not null
+            ? await OccupancyScript.ApplyParkAsync(db, park, cancellationToken)
+            : await OccupancyScript.ApplySlotAsync(db, slot!, cancellationToken);
+
+        // Stale: the version is not newer than the stored one (a redelivery or a late message).
+        return result == OccupancyScriptResult.Stale ? ConfigurationOutcome.Stale : ConfigurationOutcome.Applied;
     }
 
     private static ParkConfiguration ReadPark(JsonElement root) => new(
