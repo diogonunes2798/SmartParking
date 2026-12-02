@@ -52,4 +52,25 @@ public sealed class NewSensorTypeUnderLoadTests(PostgresFixture postgres, MongoF
             Assert.True((await world.Redis.HashGetAsync($"slot:{slot}", "eventId")).HasValue);
         }
     }
+
+    /// <summary>The J1 load has no schema change in it (F4-J1).</summary>
+    [Fact]
+    public async Task Send_NoNewSensor_SendsOnlyTheOldTypeAndNothingFails()
+    {
+        await using var world = new ProjectionWorld(postgres, mongo, redis);
+        await world.Redis.StringSetAsync(world.ReadyKey, "1");
+        using var api = world.Api.CreateClient();
+        var load = new SensorLoad(api, new IssuerTokens(world.Factory.Tokens.SigningKey, TimeProvider.System), TimeProvider.System);
+
+        var result = await load.RunAsync(
+            new SendOptions(17, TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(60), 5, 0, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1)),
+            Ct);
+
+        Assert.True(result.Failures.Count == 0, string.Join(Environment.NewLine, result.Failures));
+        Assert.Equal((0, 0, 51, 51), (result.NewSensors, result.Load.NewTypeAccepted, result.Load.Sent, result.Load.Accepted));
+        Assert.Empty(result.NewSlotIds);
+        Assert.Equal((3, 6), (result.Probe.Ticks, result.Probe.Requests));
+        // The change time of 60 s is never waited for.
+        Assert.Equal((0d, 0d), (result.ChangeStartedAtSeconds, result.ChangeDurationSeconds));
+    }
 }

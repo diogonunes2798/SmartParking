@@ -3,14 +3,13 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using System.Text.Json;
 
 namespace Parking.Simulator.Sending;
 
 /// <summary>
 /// Sends a fixed rate of events and probes the API while a new sensor type is introduced (I1;
 /// F4-I1). Every probe tick sends one magnetic-v1 event, one multi-v2 event once the change is
-/// done, and one availability query. A request fails when there is no answer within the timeout, on
+/// done, and one availability query. With no new sensor (J1) there is no change. A request fails when there is no answer within the timeout, on
 /// a 5xx, or on any other status than the expected one (202 for an event, 200 for the query).
 /// Requests start on schedule whether or not earlier ones have answered. Load and probe share this
 /// process and host, which interferes with what they measure (to be addressed in F5).
@@ -32,20 +31,12 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
 
     public async Task<SendResult> RunAsync(SendOptions options, CancellationToken cancellationToken)
     {
-        var parkId = await CreateAsync("/api/v1/parks", new
-        {
-            name = "Load",
-            latitude = 38.7107,
-            longitude = -9.1366,
-            capacity = options.OldSlots + options.NewSensors,
-            type = "Garage",
-            operatorId = Guid.CreateVersion7(),
-            zoneId = Guid.CreateVersion7(),
-        }, cancellationToken);
+        var catalog = new ApiCatalog(api, operatorToken);
+        var parkId = await catalog.CreateParkAsync("Load", options.OldSlots + options.NewSensors, cancellationToken);
         var sensors = new List<LoadSensor>();
         for (var i = 0; i < options.OldSlots; i++)
         {
-            sensors.Add(await RegisterAsync(parkId, $"OLD-{i}", OldType, cancellationToken));
+            sensors.Add(await catalog.RegisterAsync(parkId, $"OLD-{i}", OldType, cancellationToken));
         }
 
         // Warm-up, not measured: the first request of each route pays for its compilation.
@@ -56,7 +47,10 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
         LoadSensor[] active = [.. sensors];
         LoadSensor? probedNew = null;
         var started = clock.GetTimestamp();
-        var change = Task.Run(
+        // With no new sensor there is no change to wait for (F4-J1).
+        var change = options.NewSensors == 0
+            ? Task.FromResult((At: TimeSpan.Zero, Took: TimeSpan.Zero, Added: new List<LoadSensor>()))
+            : Task.Run(
             async () =>
             {
                 await Task.Delay(options.ChangeAfter, clock, cancellationToken);
@@ -64,7 +58,7 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
                 var added = new List<LoadSensor>();
                 for (var i = 0; i < options.NewSensors; i++)
                 {
-                    var sensor = await RegisterAsync(parkId, $"NEW-{i}", NewType, cancellationToken);
+                    var sensor = await catalog.RegisterAsync(parkId, $"NEW-{i}", NewType, cancellationToken);
                     added.Add(sensor);
                     // From the moment it exists: the API must know it for its first event.
                     Volatile.Write(ref active, [.. active, sensor]);
@@ -224,23 +218,6 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
         var request = new HttpRequestMessage(method, path);
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
         return request;
-    }
-
-    private async Task<LoadSensor> RegisterAsync(Guid parkId, string code, string type, CancellationToken cancellationToken)
-    {
-        var slotId = await CreateAsync("/api/v1/slots", new { parkId, code, vehicleType = "Car" }, cancellationToken);
-        var sensorId = await CreateAsync("/api/v1/sensors", new { slotId, model = type, firmware = "1.0.0" }, cancellationToken);
-        return new LoadSensor(slotId, sensorId, type);
-    }
-
-    private async Task<Guid> CreateAsync(string path, object body, CancellationToken cancellationToken)
-    {
-        using var request = Authorized(HttpMethod.Post, path, operatorToken);
-        request.Content = JsonContent.Create(body);
-        using var response = await api.SendAsync(request, cancellationToken);
-        response.EnsureSuccessStatusCode();
-        var created = await response.Content.ReadFromJsonAsync<JsonElement>(cancellationToken);
-        return created.GetProperty("id").GetGuid();
     }
 
     private void Record(string failure) => failures.Enqueue(failure);

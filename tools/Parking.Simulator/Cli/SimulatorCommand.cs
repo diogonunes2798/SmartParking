@@ -18,22 +18,8 @@ internal static class SimulatorCommand
         Option<int> seed = new("--seed") { Description = "Generator seed (record it with the run)", Required = true };
         Option<FileInfo> slots = new("--slots") { Description = "JSON array of { slotId, sensorId }", Required = true };
         slots.AcceptExistingOnly();
-        Option<DateTimeOffset> start = new("--start")
-        {
-            Description = "Instant before the first event, ISO 8601 (e.g. 2027-01-04T00:00:00Z)",
-            DefaultValueFactory = _ => new DateTimeOffset(2027, 1, 4, 0, 0, 0, TimeSpan.Zero),
-            CustomParser = result =>
-            {
-                if (result.Tokens is [var token]
-                    && DateTimeOffset.TryParse(token.Value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var instant))
-                {
-                    return instant.ToUniversalTime();
-                }
-
-                result.AddError("--start must be an ISO 8601 instant, e.g. 2027-01-04T00:00:00Z.");
-                return default;
-            },
-        };
+        var start = InstantOption("--start", "Instant before the first event, ISO 8601 (e.g. 2027-01-04T00:00:00Z)");
+        start.DefaultValueFactory = _ => new DateTimeOffset(2027, 1, 4, 0, 0, 0, TimeSpan.Zero);
         Option<int> eventsPerSlot = new("--events-per-slot") { Description = "Events per slot", DefaultValueFactory = _ => 20 };
         eventsPerSlot.Validators.Add(result =>
         {
@@ -82,8 +68,25 @@ internal static class SimulatorCommand
             return GenerateAsync(parseResult, parseResult.GetValue(slots)!, options, parseResult.GetValue(output)!, parseResult.GetValue(expected)!, cancellationToken);
         });
 
-        return new RootCommand("Deterministic occupancy event simulator (spec section 4, guião F3 step 3)") { generate, SendCommand.Create() };
+        return new RootCommand("Deterministic occupancy event simulator (spec section 4, guião F3 step 3)") { generate, SendCommand.Create(), SeedCommand.Create() };
     }
+
+    /// <summary>An ISO 8601 instant, read as UTC when it has no offset.</summary>
+    internal static Option<DateTimeOffset> InstantOption(string name, string description) => new(name)
+    {
+        Description = description,
+        CustomParser = result =>
+        {
+            if (result.Tokens is [var token]
+                && DateTimeOffset.TryParse(token.Value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var instant))
+            {
+                return instant.ToUniversalTime();
+            }
+
+            result.AddError($"{name} must be an ISO 8601 instant, e.g. 2027-01-04T00:00:00Z.");
+            return default;
+        },
+    };
 
     private static async Task<int> GenerateAsync(
         ParseResult parseResult, FileInfo slotsFile, SimulationOptions options, FileInfo output, FileInfo expected, CancellationToken cancellationToken)

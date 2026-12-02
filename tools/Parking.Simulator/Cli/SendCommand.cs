@@ -1,6 +1,4 @@
 using System.CommandLine;
-using System.Net.Security;
-using System.Security.Cryptography.X509Certificates;
 using System.Text.Json;
 using Parking.Simulator.Sending;
 
@@ -31,11 +29,12 @@ internal static class SendCommand
         Option<int> timeoutMs = new("--timeout-ms") { Description = "Longest wait for an answer", DefaultValueFactory = _ => 1000 };
         Option<FileInfo> output = new("--out") { Description = "Result file; must not exist", Required = true };
         Option<string> commit = new("--commit") { Description = "Commit of the system under test", Required = true };
+        Option<string> scenario = new("--scenario") { Description = "Scenario recorded in the result", DefaultValueFactory = _ => "I1" };
         Option<bool> uncommitted = new("--uncommitted") { Description = "The working tree had changes" };
 
         Command send = new("send", "Send events and probe the API while a new sensor type is introduced (I1)")
         {
-            baseUrl, ca, rate, duration, changeAfter, oldSlots, newSensors, probeMs, timeoutMs, output, commit, uncommitted,
+            baseUrl, ca, rate, duration, changeAfter, oldSlots, newSensors, probeMs, timeoutMs, output, commit, uncommitted, scenario,
         };
         send.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -56,10 +55,10 @@ internal static class SendCommand
                 parseResult.GetValue(newSensors),
                 TimeSpan.FromMilliseconds(parseResult.GetValue(probeMs)),
                 TimeSpan.FromMilliseconds(parseResult.GetValue(timeoutMs)));
-            if (options.EventsPerSecond <= 0 || options.ChangeAfter >= options.Duration || options.OldSlots < 1 || options.NewSensors < 1
+            if (options.EventsPerSecond <= 0 || (options.NewSensors > 0 && options.ChangeAfter >= options.Duration) || options.OldSlots < 1 || options.NewSensors < 0
                 || options.ProbeInterval <= TimeSpan.Zero || options.Timeout <= TimeSpan.Zero)
             {
-                await stderr.WriteLineAsync("The rate, slots, sensors, interval and timeout must be positive and the change inside the run.");
+                await stderr.WriteLineAsync("The rate, slots, interval and timeout must be positive, and any new sensor introduced inside the run.");
                 return ExitCodes.ValidationFailed;
             }
 
@@ -70,19 +69,14 @@ internal static class SendCommand
                 return ExitCodes.ValidationFailed;
             }
 
-            using var handler = new SocketsHttpHandler();
-            if (parseResult.GetValue(ca) is { } authority)
-            {
-                handler.SslOptions = TrustOnly(authority.FullName);
-            }
-
+            using var handler = ApiConnection.Handler(parseResult.GetValue(ca));
             using var api = new HttpClient(handler) { BaseAddress = address };
             var startedAt = TimeProvider.System.GetUtcNow();
             var result = await new SensorLoad(api, new IssuerTokens(key, TimeProvider.System), TimeProvider.System)
                 .RunAsync(options, cancellationToken);
             var report = new
             {
-                scenario = "I1",
+                scenario = parseResult.GetValue(scenario),
                 kind = "formative",
                 startedAtUtc = startedAt,
                 commit = parseResult.GetValue(commit),
@@ -101,12 +95,5 @@ internal static class SendCommand
             return result.Failures.Count == 0 ? ExitCodes.Success : ExitCodes.Failure;
         });
         return send;
-    }
-
-    private static SslClientAuthenticationOptions TrustOnly(string authorityFile)
-    {
-        var policy = new X509ChainPolicy { TrustMode = X509ChainTrustMode.CustomRootTrust, RevocationMode = X509RevocationMode.NoCheck };
-        policy.CustomTrustStore.Add(X509CertificateLoader.LoadCertificateFromFile(authorityFile));
-        return new SslClientAuthenticationOptions { CertificateChainPolicy = policy };
     }
 }
