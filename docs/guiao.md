@@ -296,7 +296,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 
 - [x] **1.** Um evento e uma sessão funcionam de ponta a ponta em H.
 - [x] **2.** A1 a A4 e B1 a B4 estão verdes.
-- [ ] **3.** Consegues cumprir as 144 h restantes (F4 a F8), incluindo as 88 h até 01/01.
+- [x] **3.** Consegues cumprir as 144 h restantes (F4 a F8), incluindo as 88 h até 01/01.
 
 Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fala com o orientador: (a) pedir o adiamento; ou (b) cortar a V-MG, o que obriga a rever HP7c, I3, K1 e OE7, e depois, se necessário, J1 e F1. Mantém as 5 repetições nos cenários com teste estatístico.
 
