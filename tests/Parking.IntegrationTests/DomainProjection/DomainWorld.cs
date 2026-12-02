@@ -200,7 +200,15 @@ internal sealed class DomainWorld : IAsyncDisposable
         };
         foreach (var (key, value) in settings)
         {
-            values[key] = value;
+            // A null value removes the key, so a setting falls back to its default (the production key names).
+            if (value is null)
+            {
+                values.Remove(key);
+            }
+            else
+            {
+                values[key] = value;
+            }
         }
 
         return values;

@@ -14,12 +14,26 @@ tls=(--tls --tlsCAFile /etc/mongo/tls/ca.crt)
 
 log() { echo "[parking-init] $*"; }
 
-if [[ -f "$marker" ]]; then
-  log "replica set already initialised"
-  exit 0
-fi
-
 : "${MONGO_ROOT_PASSWORD:?}" "${MONGO_APP_PASSWORD:?}"
+
+# The application role (deploy/mongo/parking-roles.js, F3 step 12d). Idempotent, and also run on a volume
+# that was initialised before the role existed, which is why it is not behind the marker.
+apply_roles() {
+  mongosh --quiet "${tls[@]}" --host localhost --authenticationDatabase admin --file /opt/parking/parking-roles.js
+}
+
+if [[ -f "$marker" ]]; then
+  log "replica set already initialised; applying the application role once this node is primary"
+  for _ in $(seq 1 120); do
+    if mongosh --quiet "${tls[@]}" --host localhost --eval 'quit(db.hello().isWritablePrimary ? 0 : 1)' >/dev/null 2>&1; then
+      apply_roles
+      exit 0
+    fi
+    sleep 1
+  done
+  log "timed out waiting for the primary; the application role was not applied"
+  exit 1
+fi
 
 wait_for() {
   local host=$1
@@ -81,6 +95,8 @@ if (admin.getUser("parking_app") === null) {
   print("[parking-init] parking_app user created");
 }
 '
+
+apply_roles
 
 touch "$marker"
 log "replica set ready"

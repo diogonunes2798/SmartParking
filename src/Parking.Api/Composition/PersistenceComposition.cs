@@ -24,10 +24,10 @@ internal static class PersistenceComposition
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
                 // Registered before the infrastructure, whose TryAdd keeps the default only when none is configured.
                 services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
-                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
+                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout, configuration["Mongo:TlsCaFile"]);
                 services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
                 services.AddSingleton(configuration.GetSection(RedisAvailabilitySettings.SectionName).Get<RedisAvailabilitySettings>() ?? new RedisAvailabilitySettings());
-                services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout);
+                services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout, configuration["Redis:TlsCaFile"]);
                 // MongoDB first, then stream:occupancy (spec section 7.1).
                 services.AddOccupancyStreamPublishing();
                 // Ingestion needs the variant's event store; V-PG and V-MG wire it in F6.
@@ -38,7 +38,7 @@ internal static class PersistenceComposition
                 break;
             case PersistenceVariant.VMG:
                 services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
-                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout);
+                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout, configuration["Mongo:TlsCaFile"]);
                 break;
             default:
                 throw new InvalidOperationException($"Unsupported persistence variant '{variant}'.");

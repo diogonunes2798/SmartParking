@@ -4,6 +4,7 @@ using MongoDB.Driver;
 using Parking.Application.Ingestion;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
+using Parking.Application.Security;
 using Parking.Infrastructure.Mongo.Ingestion;
 
 namespace Parking.Infrastructure.Mongo;
@@ -15,11 +16,20 @@ public static class MongoServiceCollectionExtensions
     /// configured instance registered earlier wins), the ingestion stores, the index initializer (run in the background at startup) and the readiness check.
     /// </summary>
     public static IServiceCollection AddMongoInfrastructure(
-        this IServiceCollection services, string connectionString, string readinessTag, TimeSpan checkTimeout)
+        this IServiceCollection services, string connectionString, string readinessTag, TimeSpan checkTimeout, string? tlsCaFile = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
-        services.AddSingleton<IMongoClient>(_ => new MongoClient(connectionString));
+        var clientSettings = MongoClientSettings.FromConnectionString(connectionString);
+        if (!string.IsNullOrWhiteSpace(tlsCaFile))
+        {
+            // Mongo:TlsCaFile (RNF-06). The C# driver silently ignores tlsCAFile in the connection string, so the
+            // CA is applied here; the callback keeps the host name check (CaTrust). FromFile throws if the file is missing.
+            var trust = CaTrust.FromFile(tlsCaFile);
+            clientSettings.SslSettings = new SslSettings { ServerCertificateValidationCallback = trust.Validate };
+        }
+
+        services.AddSingleton<IMongoClient>(_ => new MongoClient(clientSettings));
         services.TryAddSingleton(new MongoSettings());
         services.AddSingleton(provider =>
         {

@@ -1,0 +1,15 @@
+# Redis users of variant H (F3 step 12d). One source: entrypoint.sh renders it with the passwords of
+# the environment (never into a bind-mounted directory), and the integration tests render the same
+# file for their own Redis, so the tests exercise the permissions the compose really applies.
+#
+#   default          full access: replication (masterauth), healthchecks (REDISCLI_AUTH) and administration;
+#                    neither the API nor the workers receive its password.
+#   parking_api      the API: appends accepted events to stream:occupancy and reads the availability counters.
+#   parking_workers  the workers: projectors, republisher, outbox publisher and reconciler; the Lua script
+#                    touches the slot:, park:, slots:park:, parks:operator:, free: and geo:parks keys and
+#                    publishes on occupancy.changed (it derives some keys itself, decision F3-LUA 3a).
+#
+# Pub/sub channels are denied unless granted (resetchannels), so the script's PUBLISH needs &occupancy.changed.
+user default on >__REDIS_PASSWORD__ ~* &* +@all
+user parking_api on >__REDIS_API_PASSWORD__ resetkeys resetchannels -@all ~stream:occupancy ~state:ready ~free:park:* ~free:zone:* ~parks:operator:* +ping +hello +auth +client|setname +client|setinfo +client|id +echo +info +xadd +exists +hgetall +smembers
+user parking_workers on >__REDIS_WORKERS_PASSWORD__ resetkeys resetchannels -@all ~stream:occupancy ~stream:domain ~state:ready ~slot:* ~park:* ~slots:park:* ~parks:operator:* ~free:* ~geo:parks &occupancy.changed +ping +hello +auth +client|setname +client|setinfo +client|id +echo +info +@stream +@scripting +hset +hget +hmget +hdel +hincrby +hgetall +sadd +srem +smembers +geoadd +publish +exists +set +del

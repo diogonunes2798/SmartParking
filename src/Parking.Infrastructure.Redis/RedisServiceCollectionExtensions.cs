@@ -23,12 +23,11 @@ public static class RedisServiceCollectionExtensions
     /// only the Workers host runs the outbox publisher.
     /// </summary>
     public static IServiceCollection AddRedisInfrastructure(
-        this IServiceCollection services, string connectionString, string readinessTag, TimeSpan checkTimeout)
+        this IServiceCollection services, string connectionString, string readinessTag, TimeSpan checkTimeout, string? tlsCaFile = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
-        var options = ConfigurationOptions.Parse(connectionString);
-        options.AbortOnConnectFail = false;
+        var options = RedisOptionsFactory.Create(connectionString, tlsCaFile);
 
         // A factory registration, so the container disposes the connection at shutdown.
         services.AddSingleton(_ => new RedisConnection(options));

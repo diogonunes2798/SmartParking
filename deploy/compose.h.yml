@@ -41,8 +41,10 @@ x-mongo-healthcheck: &mongo-healthcheck
 x-app-environment: &app-environment
   Persistence__Variant: H
   ConnectionStrings__Postgres: "Host=postgres-primary;Port=5432;Database=parking;Username=parking_app;Password=${POSTGRES_APP_PASSWORD:?set POSTGRES_APP_PASSWORD in deploy/.env};SSL Mode=VerifyFull;Root Certificate=/tls/ca.crt"
-  ConnectionStrings__Mongo: "mongodb://parking_app:${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD in deploy/.env}@mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=rs0&tls=true&tlsCAFile=/tls/ca.crt&authSource=admin"
+  ConnectionStrings__Mongo: "mongodb://parking_app:${MONGO_APP_PASSWORD:?set MONGO_APP_PASSWORD in deploy/.env}@mongo1:27017,mongo2:27017,mongo3:27017/?replicaSet=rs0&tls=true&authSource=admin"
+  # The CA is applied in code: the MongoDB C# driver ignores tlsCAFile in a connection string.
   Redis__TlsCaFile: /tls/ca.crt
+  Mongo__TlsCaFile: /tls/ca.crt
 
 x-redis: &redis
   image: redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
@@ -123,6 +125,7 @@ services:
       - ./mongo/mongod.conf:/etc/mongo/conf/mongod.conf:ro
       - ./mongo/entrypoint.sh:/opt/parking/entrypoint.sh:ro
       - ./mongo/init-replica-set.sh:/opt/parking/init-replica-set.sh:ro
+      - ./mongo/parking-roles.js:/opt/parking/parking-roles.js:ro
     ports:
       - "127.0.0.1:27017:27017"
     healthcheck:
@@ -161,12 +164,15 @@ services:
     environment:
       PARKING_REDIS_ROLE: primary
       REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/.env}
+      REDIS_API_PASSWORD: ${REDIS_API_PASSWORD:?set REDIS_API_PASSWORD in deploy/.env}
+      REDIS_WORKERS_PASSWORD: ${REDIS_WORKERS_PASSWORD:?set REDIS_WORKERS_PASSWORD in deploy/.env}
       # Read by redis-cli, so the healthcheck carries no password.
       REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/.env}
     volumes:
       - redis-primary-data:/data
       - ./certs:/tls-src:ro
       - ./redis/redis.conf:/etc/redis/conf/redis.conf:ro
+      - ./redis/users.acl.template:/etc/redis/conf/users.acl.template:ro
       - ./redis/entrypoint.sh:/opt/parking/entrypoint.sh:ro
     ports:
       - "127.0.0.1:6379:6379"
@@ -188,11 +194,14 @@ services:
     environment:
       PARKING_REDIS_ROLE: replica
       REDIS_PASSWORD: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/.env}
+      REDIS_API_PASSWORD: ${REDIS_API_PASSWORD:?set REDIS_API_PASSWORD in deploy/.env}
+      REDIS_WORKERS_PASSWORD: ${REDIS_WORKERS_PASSWORD:?set REDIS_WORKERS_PASSWORD in deploy/.env}
       REDISCLI_AUTH: ${REDIS_PASSWORD:?set REDIS_PASSWORD in deploy/.env}
     volumes:
       - redis-replica-data:/data
       - ./certs:/tls-src:ro
       - ./redis/redis.conf:/etc/redis/conf/redis.conf:ro
+      - ./redis/users.acl.template:/etc/redis/conf/users.acl.template:ro
       - ./redis/entrypoint.sh:/opt/parking/entrypoint.sh:ro
     depends_on:
       redis-primary:
@@ -259,8 +268,9 @@ services:
       redis-primary:
         condition: service_healthy
     healthcheck:
-      # The runtime image has no curl: a GET on the liveness endpoint through bash's /dev/tcp.
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/live HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
+      # The runtime image has no curl: a GET on the liveness endpoint through bash's /dev/tcp
+      # (CMD-SHELL would run /bin/sh, which has no /dev/tcp).
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/8080 && printf 'GET /health/live HTTP/1.0\\r\\n\\r\\n' >&3 && head -n1 <&3 | grep -q ' 200 '"]
       interval: 5s
       timeout: 5s
       retries: 12
