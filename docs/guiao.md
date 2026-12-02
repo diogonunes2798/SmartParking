@@ -294,7 +294,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 
 ## Ponto de controlo (20/12)
 
-- [ ] **1.** Um evento e uma sessão funcionam de ponta a ponta em H.
+- [x] **1.** Um evento e uma sessão funcionam de ponta a ponta em H.
 - [ ] **2.** A1 a A4 e B1 a B4 estão verdes.
 - [ ] **3.** Consegues cumprir as 144 h restantes (F4 a F8), incluindo as 88 h até 01/01.
 
