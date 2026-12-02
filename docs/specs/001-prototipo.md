@@ -104,6 +104,7 @@ Dados pessoais existem só em `core.users` e `core.vehicles`, cifrados. A audito
   - `analytics.archive_batches`: manifesto de cada lote arquivado (estado `Exported`, `Verified`, `Marked` ou `Failed`, ficheiro, contagem, SHA-256 do conteúdo e limite).
 - Concorrência otimista com a coluna `xmin` como *token*.
 - Índice único parcial para sessões abertas, por lugar e por viatura.
+- Dados pessoais (F4-SEC), colunas opcionais: `core.users.encrypted_name` e `encrypted_email`; `core.vehicles.encrypted_plate` e `plate_index` (HMAC-SHA256, indexado). A cifragem é feita pela aplicação antes de gravar, igual nas três variantes.
 - PostGIS para a geografia dos parques.
 - Primário com uma réplica síncrona, `fsync` ativo.
 
@@ -235,6 +236,8 @@ Disponibilidade (F3-AVAIL): `GET /availability` exige exatamente um de `parkId`,
 Pesquisa por raio (F4-NEARBY): `lat` e `lon` obrigatórios, `radiusM` entre 1 e 10 000 m, sem limite de resultados; `sort` é `distance` (omissão) ou `availability` (total de lugares livres, do maior para o menor, depois a distância); o `parkId` desempata. A resposta traz `parks`, cada um com `parkId`, `name`, `distanceM` (metros inteiros), `free` por tipo de viatura e `total`; os parques sem lugares livres aparecem. `503 availability.rebuilding` sem `state:ready`. As distâncias podem diferir até cerca de 0,5 % entre variantes (esfera e *geohash* no Redis, esferoide no PostGIS).
 
 Latitude (F4-LAT): `POST` e `PUT /parks` e a pesquisa por raio aceitam só ±85,05112878, o limite do Redis GEO.
+
+Apagamento (F4-SEC): `DELETE /users/{id}/personal-data` remove nome, email, matrículas e índices e responde 204; 404 para um utilizador que não existe; repetir responde 204 e fica auditado. Utilizador, viaturas, sessões, pagamentos e o *token* fictício ficam; uma sessão aberta não o impede. Não há rotas para registar condutores ou viaturas. A API precisa de `PersonalData:KeyDirectory`, `Certificate`, `CertificateKey` e `PlateIndexKey` (pelo menos 32 bytes) para arrancar.
 
 Relatórios (F4-REPORT): `from` e `to` em UTC, intervalo `[from, to)`, ambos no início de um período da `granularity` (`hour`, `day`, `week`, `month`); `groupBy` obrigatório (`slot`, `park`, `zone`, `vehicleType`); `format` `json` (por omissão) ou `csv`; acima de 200 000 linhas, `400 validation-failed`. A ocupação traz `computedUntil`; a taxa de um grupo é a razão das somas.
 
