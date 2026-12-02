@@ -109,6 +109,23 @@ internal sealed class AggregationWorld : IAsyncDisposable
         return rows;
     }
 
+    /// <summary>The stored rates of one slot at one level, in period order, to six decimals.</summary>
+    public async Task<List<decimal>> RatesAsync(string level, Guid slotId)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        await using var command = DataSource.CreateCommand(
+            $"SELECT round(rate, 6) FROM analytics.occupancy_{level} WHERE slot_id = $1 ORDER BY period_start");
+        command.Parameters.AddWithValue(slotId);
+        await using var reader = await command.ExecuteReaderAsync(ct);
+        var rates = new List<decimal>();
+        while (await reader.ReadAsync(ct))
+        {
+            rates.Add(reader.GetDecimal(0));
+        }
+
+        return rates;
+    }
+
     /// <summary>Every row of every level, as text, to compare two runs.</summary>
     public async Task<List<string>> DumpAsync()
     {

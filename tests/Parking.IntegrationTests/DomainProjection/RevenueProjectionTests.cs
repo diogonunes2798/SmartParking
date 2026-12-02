@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
+using Parking.Application.Analytics;
 using Parking.Application.Sessions;
 using Parking.Domain.Common;
 using Parking.IntegrationTests.Fixtures;
@@ -92,6 +93,45 @@ public sealed class RevenueProjectionTests(PostgresFixture postgres, MongoFixtur
         Assert.Equal([unreadable.EventId], await world.OutboxIdsAsync(Ct));
         await AssertRowsAsync(world, "hour", place, (At(5, 4, 8, 0, 0), 5.00m, 1));
         Assert.Equal(0, await world.StreamPendingAsync(RevenueConsumer));
+    }
+
+    /// <summary>
+    /// The revenue projector runs on every Workers instance and a claimed message can reach two of
+    /// them at once: concurrent applications of overlapping batches must count each payment once.
+    /// </summary>
+    [Fact]
+    public async Task Apply_OverlappingBatchesInParallel_CountsEachPaymentOnceWithoutDeadlock()
+    {
+        await using var world = await DomainWorld.CreateAsync(postgres, mongo, redis, database);
+        var ledger = world.Workers.GetRequiredService<IRevenueLedger>();
+        var places = Enumerable.Range(0, 3)
+            .Select(_ => new Place(Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), VehicleType.Car))
+            .ToArray();
+        for (var round = 0; round < 20; round++)
+        {
+            var messages = Enumerable.Range(0, 12)
+                .Select(i => new RevenueMessage(
+                    Guid.CreateVersion7(),
+                    RevenueEntry.From(Paid(world, places[i % 3], At(6, 1 + round % 3, 10, i % 3, 0), 1.00m))))
+                .ToArray();
+
+            // Four instances at once, each with the whole set or a part of it, in different orders.
+            await Task.WhenAll(
+                ledger.ApplyAsync(RevenueConsumer, messages, Ct),
+                ledger.ApplyAsync(RevenueConsumer, messages.Reverse().ToArray(), Ct),
+                ledger.ApplyAsync(RevenueConsumer, messages[3..9], Ct),
+                ledger.ApplyAsync(RevenueConsumer, [.. messages[6..], .. messages[..6]], Ct));
+        }
+
+        foreach (var place in places)
+        {
+            await using var command = world.Workers.GetRequiredService<NpgsqlDataSource>().CreateCommand(
+                "SELECT sum(amount), sum(payments)::bigint FROM analytics.revenue_month WHERE slot_id = $1");
+            command.Parameters.AddWithValue(place.SlotId);
+            await using var reader = await command.ExecuteReaderAsync(Ct);
+            Assert.True(await reader.ReadAsync(Ct));
+            Assert.Equal((80.00m, 80L), (reader.GetDecimal(0), reader.GetInt64(1)));
+        }
     }
 
     private const string RevenueConsumer = "revenue";

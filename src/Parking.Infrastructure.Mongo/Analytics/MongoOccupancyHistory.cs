@@ -53,6 +53,11 @@ internal sealed class MongoOccupancyHistory(IMongoDatabase database) : IOccupanc
         new BsonDocument("$group", new BsonDocument { { "_id", "$slotId" }, { "at", new BsonDocument("$first", "$occurredAt") } }),
     ];
 
+    /// <summary>The events of each slot at one instant of its own; every branch uses <c>ix_slot_occurred_desc</c>.</summary>
+    public static BsonDocument AtInstantsFilter(IReadOnlyCollection<(BsonValue SlotId, BsonValue At)> instants) =>
+        new("$or", new BsonArray(instants.Select(instant =>
+            new BsonDocument { { "slotId", instant.SlotId }, { "occurredAt", instant.At } })));
+
     public static BsonDocument BetweenFilter(IReadOnlyCollection<Guid> slotIds, DateTime from, DateTime to) => new()
     {
         { "slotId", In(slotIds) },
@@ -76,8 +81,7 @@ internal sealed class MongoOccupancyHistory(IMongoDatabase database) : IOccupanc
         // All the events of each slot at its latest instant, so the caller's order settles ties.
         foreach (var batch in latest.Chunk(500))
         {
-            var filter = new BsonDocument("$or", new BsonArray(batch.Select(group =>
-                new BsonDocument { { "slotId", group["_id"] }, { "occurredAt", group["at"] } })));
+            var filter = AtInstantsFilter([.. batch.Select(group => (group["_id"], group["at"]))]);
             events.AddRange(await FindAsync(filter, cancellationToken));
         }
 

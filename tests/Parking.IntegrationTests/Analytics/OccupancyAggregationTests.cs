@@ -67,6 +67,11 @@ public sealed class OccupancyAggregationTests(PostgresFixture postgres, MongoFix
         await AssertRowsAsync(world, "hour", inactive);
         Assert.Equal((park.Id, park.ZoneId, "Van"), await world.DimensionsAsync("week", b));
 
+        // The stored rate is occupied over available (Q12), at every level.
+        Assert.Equal([0.75m, 0.333333m, 0m, 0m, 0m], await world.RatesAsync("hour", a));
+        Assert.Equal([0.361111m, 0m], await world.RatesAsync("day", a));
+        Assert.Equal([0.95m], await world.RatesAsync("week", b));
+
         // The same data again changes nothing.
         var first = await world.DumpAsync();
         await world.Aggregator.RunAsync(Ct);

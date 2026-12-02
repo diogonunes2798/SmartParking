@@ -44,6 +44,19 @@ public sealed class MongoOccupancyHistoryTests(PostgresFixture postgres, MongoFi
             },
             cancellationToken: Ct))["queryPlanner"]["winningPlan"].ToJson();
 
+        // The second query of LatestBeforeAsync: one (slot, instant) branch per slot.
+        var branches = slots.Select(slot => (
+            (BsonValue)new BsonBinaryData(slot, GuidRepresentation.Standard), (BsonValue)new BsonDateTime(now.UtcDateTime))).ToList();
+        var atLatest = (await database.RunCommandAsync<BsonDocument>(
+            new BsonDocument
+            {
+                { "explain", new BsonDocument { { "find", "occupancy_events" }, { "filter", MongoOccupancyHistory.AtInstantsFilter(branches) } } },
+                { "verbosity", "queryPlanner" },
+            },
+            cancellationToken: Ct))["queryPlanner"]["winningPlan"].ToJson();
+
+        AssertPlan(atLatest, "ix_slot_occurred_desc");
+        Assert.DoesNotContain("\"indexName\" : \"ix_park_occurred\"", atLatest, StringComparison.Ordinal);
         AssertPlan(received, "ix_received");
         AssertPlan(latest, "ix_slot_occurred_desc");
         // One index seek per slot, not a read of its whole history.
