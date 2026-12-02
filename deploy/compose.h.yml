@@ -300,8 +300,13 @@ services:
       ConnectionStrings__Redis: "redis-primary:6379,ssl=true,user=parking_workers,password=${REDIS_WORKERS_PASSWORD:?set REDIS_WORKERS_PASSWORD in deploy/.env},abortConnect=false"
       Workers__HealthFile: /tmp/healthy
       Workers__Singletons: "true"
+      # Lifecycle (spec section 7.4; F4-LIFE): the J1 switch. Only workers-1 runs it.
+      Lifecycle__Enabled: "${LIFECYCLE_ENABLED:-true}"
+      Lifecycle__ArchiveDirectory: /home/app/archive
     volumes:
       - ./certs/ca.crt:/tls/ca.crt:ro
+      # The only copy of expired events. An empty volume takes the owner of /home/app, the image user.
+      - events-archive:/home/app
     depends_on: *app-depends-on
     healthcheck:
       # No port: the host rewrites /tmp/healthy while its readiness checks pass.
@@ -315,6 +320,8 @@ services:
   workers-2:
     <<: *workers
     hostname: workers-2
+    volumes: &projector-volumes
+      - ./certs/ca.crt:/tls/ca.crt:ro
     cpus: 0.25
     mem_limit: 336m
     memswap_limit: 336m
@@ -325,6 +332,7 @@ services:
   workers-3:
     <<: *workers
     hostname: workers-3
+    volumes: *projector-volumes
     cpus: 0.25
     mem_limit: 336m
     memswap_limit: 336m
@@ -335,6 +343,7 @@ services:
   workers-4:
     <<: *workers
     hostname: workers-4
+    volumes: *projector-volumes
     cpus: 0.25
     mem_limit: 336m
     memswap_limit: 336m
@@ -357,3 +366,4 @@ volumes:
   mongo3-config:
   redis-primary-data:
   redis-replica-data:
+  events-archive:

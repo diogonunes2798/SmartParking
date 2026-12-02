@@ -3,6 +3,7 @@ using MongoDB.Bson;
 using MongoDB.Driver;
 using Parking.Application.Analytics;
 using Parking.Application.Ingestion;
+using Parking.Application.Lifecycle;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
 using Parking.Infrastructure.Mongo;
@@ -29,6 +30,7 @@ public sealed class MongoRoleTests(AuthMongoFixture mongo) : IClassFixture<AuthM
             .AddLogging()
             .AddSingleton(TimeProvider.System)
             .AddMongoInfrastructure(mongo.AppConnectionString, readinessTag: "ready", checkTimeout: TimeSpan.FromSeconds(3))
+            .AddMongoArchive()
             .BuildServiceProvider();
         var (eventId, slotId) = (Guid.CreateVersion7(), Guid.CreateVersion7());
         var now = DateTimeOffset.UtcNow;
@@ -47,6 +49,21 @@ public sealed class MongoRoleTests(AuthMongoFixture mongo) : IClassFixture<AuthM
         var rejected = await services.GetRequiredService<IRejectedEventStore>().TryRecordAsync(
             new RejectedEvent(Guid.CreateVersion7(), now, "validation-failed", new Dictionary<string, string[]>(), "{}", 2, false), Ct);
 
+        // The lifecycle's selection (aggregation and hinted find) and its one write.
+        await services.GetRequiredService<IOccupancyEventStore>().AppendAsync(
+            occupancyEvent with { EventId = Guid.CreateVersion7(), OccurredAt = now.AddMinutes(-1) }, Ct);
+        await services.GetRequiredService<IPendingEvents>().ClearAsync(
+            [.. (await history.BetweenAsync([slotId], now.AddMinutes(-2), now.AddMinutes(1), Ct)).Select(e => e.EventId)], Ct);
+        var archivable = services.GetRequiredService<IArchivableEvents>();
+        var selected = new List<ArchivableEvent>();
+        await foreach (var batch in archivable.SelectAsync([slotId], now.AddMinutes(1), now.AddMinutes(1), 10, Ct))
+        {
+            selected.AddRange(batch);
+        }
+
+        var marked = await archivable.MarkExpiredAsync([.. selected.Select(e => e.EventId)], Ct);
+
+        Assert.Equal(1, marked);   // the older one; the latest is the slot's anchor
         Assert.Equal(AppendOutcome.Accepted, appended);
         Assert.Equal(AppendOutcome.Duplicate, duplicate);
         Assert.Contains(stale, e => e.EventId == eventId);
