@@ -129,11 +129,12 @@ internal sealed class RebuildWorld : IAsyncDisposable
     });
 
     /// <summary>Stores an event as the ingestion does; it stays pending until the republisher and the projector run.</summary>
-    public async Task<Guid> EventAsync(Park park, Guid slotId, string type, DateTimeOffset occurredAt, Guid? id = null)
+    public async Task<Guid> EventAsync(
+        Park park, Guid slotId, string type, DateTimeOffset occurredAt, Guid? id = null, string? sensorType = null, string? metadata = null)
     {
         var eventId = id ?? Guid.CreateVersion7();
         await services.GetRequiredService<IOccupancyEventStore>().AppendAsync(
-            new OccupancyEvent(eventId, Guid.CreateVersion7(), slotId, park.Id, park.ZoneId, type, occurredAt, Clock.GetUtcNow(), null, null), Ct);
+            new OccupancyEvent(eventId, Guid.CreateVersion7(), slotId, park.Id, park.ZoneId, type, occurredAt, Clock.GetUtcNow(), sensorType, metadata), Ct);
         return eventId;
     }
 
