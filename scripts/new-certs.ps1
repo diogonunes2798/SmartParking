@@ -1,8 +1,8 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Generates the test CA, the server certificates and the MongoDB keyFile for the
-    docker compose environments.
+    Generates the test CA, the server certificates, the MongoDB keyFile and the Data
+    Protection certificate for the docker compose environments.
 
 .DESCRIPTION
     Output goes to deploy/certs, which Git ignores. Test material only: never use it
@@ -78,7 +78,7 @@ $caCert = Join-Path $OutputDirectory 'ca.crt'
 
 # Regenerate everything unless the complete set is present: an interrupted run
 # must not leave a partial set that later runs accept.
-$expected = @('ca.crt', 'mongo.pem', 'mongo-keyfile') +
+$expected = @('ca.crt', 'mongo.pem', 'mongo-keyfile', 'data-protection.crt', 'data-protection.key') +
     @($servers | ForEach-Object { "$($_.Name).crt"; "$($_.Name).key" })
 $missing = @($expected | Where-Object { -not (Test-Path (Join-Path $OutputDirectory $_)) })
 if ($missing.Count -eq 0 -and -not $Force) {
@@ -138,6 +138,16 @@ $mongoParts = @('mongo.crt', 'mongo.key') | ForEach-Object { Get-Content -Raw (J
 
 # Shared secret for MongoDB replica set member authentication.
 Invoke-OpenSsl @('rand', '-base64', '-out', (Join-Path $OutputDirectory 'mongo-keyfile'), '756')
+
+# Encrypts the API's Data Protection key ring (F4-D9). Self-signed: nothing validates a chain for
+# it. Replacing it makes the personal data already encrypted unreadable.
+$dataProtectionKey = Join-Path $OutputDirectory 'data-protection.key'
+New-PrivateKey -Path $dataProtectionKey
+Invoke-OpenSsl @(
+    'req', '-x509', '-new', '-sha256', '-days', $ValidDays,
+    '-key', $dataProtectionKey, '-out', (Join-Path $OutputDirectory 'data-protection.crt'),
+    '-subj', '/CN=SmartParking Data Protection',
+    '-addext', 'keyUsage=critical,keyEncipherment,dataEncipherment')
 
 # Every certificate must chain to the CA.
 foreach ($server in $servers) {

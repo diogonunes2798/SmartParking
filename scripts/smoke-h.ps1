@@ -205,6 +205,18 @@ Assert-That $true 'both consumers of stream:domain recorded the four messages in
 $revenue = Invoke-Sql "SELECT sum(amount) FROM analytics.revenue_month WHERE slot_id = '$($slot.Body.id)'"
 Assert-That ($revenue -eq '1.00') "the revenue projector added the payment once to the month ($revenue)"
 
+# Personal data (RNF-06, L2). The seeded driver has none (F4-SEC): this checks the route, the role,
+# that the payment stays and that the audit records it. Encryption is proven by the tests.
+$erase = "/api/v1/users/$driverId/personal-data"
+Assert-That ((Invoke-Api DELETE $erase 'Driver' -Subject $driverId).Status -eq 403) 'DELETE personal data is 403 for the driver'
+Assert-That ((Invoke-Api DELETE $erase 'Admin').Status -eq 204) 'DELETE personal data is 204 for Admin'
+Assert-That ((Invoke-Sql "SELECT count(*) FROM core.payments WHERE session_id = '$sessionId'") -eq '1') 'the payment stays after the erasure'
+Assert-That ((Invoke-Sql "SELECT count(*) FROM audit.entries WHERE entity_id = '$driverId' AND action = 'erased'") -eq '1') 'the erasure is audited'
+# The key ring of Data Protection is on its volume, with every key encrypted.
+$ring = & docker compose -f $ComposeFile --env-file $EnvFile exec -T api bash -c 'cd /home/app/keys && ls key-*.xml | wc -l && grep -L EncryptedData key-*.xml | wc -l'
+if ($LASTEXITCODE -ne 0) { throw 'could not read the key ring in the api container' }
+Assert-That ([int]$ring[0] -ge 1 -and [int]$ring[1] -eq 0) "the key ring has $($ring[0]) key(s), none in clear"
+
 Start-Sleep -Seconds 6   # one republisher round (5 s) and the reconcilers run their Redis commands too
 $denied = Invoke-Redis @('ACL', 'LOG')
 Assert-That ([string]::IsNullOrWhiteSpace($denied)) 'ACL LOG is empty: Redis denied no command to the API or the workers'

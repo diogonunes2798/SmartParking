@@ -15,6 +15,7 @@ namespace Parking.UnitTests.Security;
 /// handshake against a local server: the right CA connects, a wrong CA is refused, a right CA with a
 /// wrong host name is refused, and an unreadable CA file stops the host at startup.
 /// </summary>
+[Trait("Scenario", "L2")]
 public sealed class CaTrustTests : IDisposable
 {
     private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("parking-ca-");
