@@ -85,6 +85,7 @@ docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Pr
 powershell -File scripts/smoke-h.ps1                                # prova de ponta a ponta no compose (HTTPS, ACL, MongoDB, workers)
 powershell -File scripts/fault-redis.ps1                            # H1 no compose: remove o Redis e os volumes e cronometra a reconstrução; grava em results/raw/h1/
 powershell -File scripts/run-i1.ps1                                 # I1 no compose (comando send do simulador); grava em results/raw/i1/
+powershell -File scripts/run-j1-short.ps1                            # ensaio curto do J1 (~2 h; APAGA os dados da variante H); grava em results/raw/j1/
 powershell -File scripts/check-bitlocker.ps1                        # L2: cifragem do disco do Docker (Q7); grava em results/raw/l2/ (-NoRecord para só ver)
 dotnet tool restore                   # dotnet-ef 10.0.15, ferramenta local (dotnet-tools.json)
 dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output-dir Persistence/Migrations
