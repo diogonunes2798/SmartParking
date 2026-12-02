@@ -151,8 +151,9 @@ Assert-That ($sensor.Status -eq 201) 'POST /sensors is 201'
 Wait-Until { (Invoke-Redis @('HGET', "slot:$($slot.Body.id)", 'parkId')) -eq $park.Body.id } 'the slot configuration did not reach Redis'
 Assert-That $true 'the park and slot configuration reached Redis (outbox, publisher, configuration projector)'
 
-# state:ready is set by the rebuild of F5; until it exists the smoke test sets it, as the rebuild will.
-Invoke-Redis @('SET', 'state:ready', '1') | Out-Null
+# The rebuild of workers-1 sets it, also on a cold start with empty stores (spec section 7.3).
+Wait-Until { (Invoke-Redis @('EXISTS', 'state:ready')) -eq '1' } 'the rebuild did not mark the state ready'
+Assert-That $true 'state:ready was set by the rebuild'
 
 $event = @{ eventId = [guid]::NewGuid().ToString(); sensorId = $sensor.Body.id; slotId = $slot.Body.id; type = 'occupied'; occurredAt = Get-UtcText -1; sensorType = 'magnetic-v1' }
 $accepted = Invoke-Api POST '/api/v1/occupancy-events' 'Sensor' $event
