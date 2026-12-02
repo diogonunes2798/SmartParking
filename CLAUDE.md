@@ -77,11 +77,11 @@ dotnet test                           # na raiz; corre a solução pela MTP (glo
 dotnet test tests/Parking.IntegrationTests --filter "Scenario=A1"
 dotnet test tests/Parking.IntegrationTests --filter-trait "Scenario=A1"   # equivalente (xUnit na MTP)
 dotnet format --verify-no-changes
+powershell -File scripts/build-images.ps1                           # imagens da API, dos workers e da migração (F3-COMPOSE); antes de subir a variante H
 docker compose -f deploy/compose.h.yml up -d --wait
-powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário)
+powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário); falha se faltarem as imagens
+powershell -File scripts/reset.ps1 -RegenerateCertificates         # idem, com certificados novos; necessário depois de alterar certificados ou utilizadores
 docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)
-powershell -File scripts/build-images.ps1                           # imagens da API, dos workers e da migração (F3-COMPOSE)
-powershell -File scripts/reset.ps1 -RegenerateCertificates         # repõe a variante H com a aplicação; necessário depois de alterar certificados ou utilizadores
 powershell -File scripts/smoke-h.ps1                                # prova de ponta a ponta no compose (HTTPS, ACL, MongoDB, workers)
 dotnet tool restore                   # dotnet-ef 10.0.15, ferramenta local (dotnet-tools.json)
 dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output-dir Persistence/Migrations

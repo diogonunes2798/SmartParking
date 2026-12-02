@@ -17,7 +17,7 @@ public sealed class AclRedisFixture : IAsyncLifetime
     public const string ApiPassword = "api-password-for-tests";
     public const string WorkersPassword = "workers-password-for-tests";
 
-    private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("parking-acl-");
+    private readonly DirectoryInfo directory = MountableDirectory.Create("parking-acl-");
     private RedisContainer container = null!;
 
     public IConnectionMultiplexer Admin { get; private set; } = null!;

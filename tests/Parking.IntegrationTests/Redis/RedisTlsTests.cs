@@ -17,7 +17,7 @@ namespace Parking.IntegrationTests.Redis;
 public sealed class RedisTlsTests : IAsyncLifetime
 {
     private readonly TestPki pki = new();
-    private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("parking-redis-tls-");
+    private readonly DirectoryInfo directory = MountableDirectory.Create("parking-redis-tls-");
     private RedisContainer container = null!;
 
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

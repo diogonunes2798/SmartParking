@@ -14,7 +14,7 @@ public sealed class AuthMongoFixture : IAsyncLifetime
     public const string RootPassword = "root-password-for-tests";
     public const string AppPassword = "app-password-for-tests";
 
-    private readonly DirectoryInfo directory = Directory.CreateTempSubdirectory("parking-mongo-roles-");
+    private readonly DirectoryInfo directory = MountableDirectory.Create("parking-mongo-roles-");
     private MongoDbContainer container = null!;
 
     public string AppConnectionString => $"mongodb://parking_app:{AppPassword}@{container.Hostname}:{container.GetMappedPublicPort(27017)}/?authSource=admin";

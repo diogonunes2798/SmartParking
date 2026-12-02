@@ -111,6 +111,15 @@ $started = Get-Date
 Initialize-EnvFile
 & (Join-Path $PSScriptRoot 'new-certs.ps1') -Force:$RegenerateCertificates
 
+# The application services use images built locally (F3 step 12c); without them compose tries to pull
+# them from Docker Hub and fails with a confusing error.
+foreach ($image in 'parking-api:local', 'parking-workers:local', 'parking-migrator:local') {
+    & docker image inspect $image *> $null
+    if ($LASTEXITCODE -ne 0) {
+        throw "Image $image not found. Build the images first: powershell -File scripts/build-images.ps1"
+    }
+}
+
 Invoke-Compose @('down', '--volumes', '--remove-orphans')
 Invoke-Compose @('up', '--detach', '--wait')
 if ($Variant -eq 'H') { Wait-MongoPrimary }
