@@ -324,7 +324,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **4. Relatórios e exportação CSV** (RF-05).  
   **Skills:** `tdd`, `minimal-api`, `openapi`  
   **Pronto:** testes dos *endpoints* verdes.
-- [ ] **5. Ciclo de vida:** arquivo, verificação, `expireAt`, interruptor, relógio simulado.  
+- [x] **5. Ciclo de vida:** arquivo, verificação, `expireAt`, interruptor, relógio simulado.  
   **Skills:** `tdd`, `configuration`  
   **Pronto:** teste que prova que nada expira sem arquivo verificado.
 - [ ] **6. Reconstrução do estado** e `scripts/fault-redis.ps1`, incluindo as mensagens de domínio por consumir (Q10).  

@@ -94,13 +94,14 @@ Dados pessoais existem só em `core.users` e `core.vehicles`, cifrados. A audito
 
 - Esquemas: `core` (configuração, utilizadores, sessões, pagamentos), `messaging` (outbox e inbox), `audit`, `analytics`.
 - `messaging.outbox(id, type, payload jsonb, occurred_at, published_at, attempts)`, escrita na transação da alteração de negócio.
-- `messaging.inbox(consumer, message_id)` com chave composta, para consumidores idempotentes.
+- `messaging.inbox(consumer, message_id)` com chave composta, para consumidores idempotentes; `stream_ms` guarda o instante da entrada mais recente do *stream* de que a mensagem foi registada (retenção, F4-LIFE).
 - `audit.entries` só por acréscimo: um *trigger* rejeita `UPDATE` e `DELETE`, e a função da aplicação não tem essas permissões.
 - `analytics.occupancy_{hour,day,week,month}` e `analytics.revenue_{hour,day,week,month}`, por lugar, parque, zona e tipo de viatura.
   - Ocupação (Q12): segundos-lugar ocupados, segundos-lugar disponíveis, taxa (ocupados / disponíveis) e número de transições. Os níveis superiores somam os inferiores.
   - Limites de dia, semana (ISO 8601, começa à segunda) e mês em UTC (Q13).
   - Uma linha por intervalo, lugar, parque, zona e tipo de viatura (na hora, uma por lugar); a taxa é uma coluna gerada e a de um grupo é a razão das somas (F4-D5, F4-3). A receita conta no instante do pagamento (F4-D3).
   - `analytics.aggregation_state`: intervalo já calculado, marca por `receivedAt` e limite arquivado (F4-D1).
+  - `analytics.archive_batches`: manifesto de cada lote arquivado (estado `Exported`, `Verified`, `Marked` ou `Failed`, ficheiro, contagem, SHA-256 do conteúdo e limite).
 - Concorrência otimista com a coluna `xmin` como *token*.
 - Índice único parcial para sessões abertas, por lugar e por viatura.
 - PostGIS para a geografia dos parques.
@@ -184,7 +185,12 @@ Se `state:ready` não existir: marcar o serviço de disponibilidade como indispo
 - A ocupação de um intervalo usa o último estado anterior ao seu início.
 - Eventos com mais de 90 dias, segundo o `TimeProvider`, já agregados e sem `pending`: exportar para ficheiros NDJSON comprimidos, verificar contagem e *hash*, e só então definir `expireAt`.
 - `expireAt` usa o relógio real do sistema, porque o TTL do MongoDB não conhece o relógio simulado.
-- `Lifecycle:Enabled` liga ou desliga as políticas (J1).
+- `Lifecycle:Enabled` liga ou desliga as políticas (J1), incluindo a retenção do inbox.
+- Um só serviço corre a agregação e depois o ciclo de vida, que nunca se sobrepõem. Antes de qualquer `expireAt`, o limite arquivado avança até à hora de há 90 dias, nunca além do já agregado; as horas anteriores não voltam a ser calculadas (F4-D1).
+- Nunca se arquivam os eventos do último instante de cada lugar anterior ao limite (F4-D2).
+- Cada lote fica num manifesto (`analytics.archive_batches`) e num ficheiro novo, em NDJSON de *Extended JSON* canónico comprimido com gzip. Só recebem `expireAt` os `_id` lidos do ficheiro verificado (F4-LIFE).
+- Retenção do inbox: uma mensagem sai quando já não está no outbox e todas as entradas de `stream:domain` de que foi registada são anteriores, com margem (1 dia), à mais antiga ainda no *stream*. Nunca por idade (F4-LIFE).
+- Limitações: o diretório do arquivo não é sincronizado para disco depois de renomear o ficheiro; depois do TTL o ficheiro é a única cópia; um evento cuja escrita demore a confirmar mais do que a sobreposição pode escapar à agregação.
 
 ## 8. API
 
