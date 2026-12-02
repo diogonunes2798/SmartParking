@@ -144,6 +144,18 @@ public sealed class ParkEndpointsTests(ApiFactory factory, PostgresFixture postg
     }
 
     [Fact]
+    public async Task Update_LatitudeBeyondTheGeography_Returns400ValidationFailed()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = OperatorApi.Client(factory);
+        var id = await OperatorApi.CreateParkAsync(client, ct);
+
+        using var response = await client.PutAsJsonAsync($"/api/v1/parks/{id}", OperatorApi.ParkBody(latitude: 86), ct);
+
+        await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation-failed", ct);
+    }
+
+    [Fact]
     public async Task Update_UnknownPark_Returns404()
     {
         var ct = TestContext.Current.CancellationToken;

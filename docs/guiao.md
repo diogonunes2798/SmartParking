@@ -333,7 +333,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **7. Evolução do esquema:** campos novos em `metadata`, novo tipo de sensor e sonda de 100 ms.  
   **Skills:** `tdd`  
   **Pronto:** I1 e I2 verdes.
-- [ ] **8. Pesquisa por raio.**  
+- [x] **8. Pesquisa por raio.**  
   **Skills:** `tdd`, `minimal-api`  
   **Pronto:** L1 verde.
 - [ ] **9. Segurança:** RBAC, cifragem dos dados pessoais e apagamento.  

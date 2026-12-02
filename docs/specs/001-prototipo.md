@@ -207,7 +207,7 @@ Prefixo `/api/v1`. Erros em *ProblemDetails* com `code` estável.
 | `POST /sessions/{id}/payment` | Driver | RF-02 | 200, 400, 404, 409 |
 | `GET /sessions/{id}` | Driver | RF-02 | 200, 404 |
 | `GET /availability?parkId&zoneId&operatorId&vehicleType` | Driver | RF-03 | 200, 400, 503 |
-| `GET /parks/nearby?lat&lon&radiusM&sort=distance\|availability` | Driver | RF-04 | 200, 400 |
+| `GET /parks/nearby?lat&lon&radiusM&sort=distance|availability` | Driver | RF-04 | 200, 400, 503 |
 | `GET /reports/occupancy?from&to&granularity&groupBy&format=json\|csv` | MunicipalManager | RF-05 | 200, 400 |
 | `GET /reports/revenue?…` | MunicipalManager | RF-05 | 200, 400 |
 | `GET, POST, PUT /parks`, `/slots`, `/sensors`, `/tariffs` | ParkOperator | RF-06 | 200, 201, 400, 404, 409 |
@@ -231,6 +231,10 @@ Códigos acrescentados na F2 (registados em `docs/decisions.md`, F2-CODES-OK): `
 Códigos da ingestão (F3-D1): `400 ingestion.unknown-slot`, `400 ingestion.sensor-not-active` e `503 ingestion.unavailable`; por isso `POST /occupancy-events` também responde 503.
 
 Disponibilidade (F3-AVAIL): `GET /availability` exige exatamente um de `parkId`, `zoneId` e `operatorId` (400 `validation-failed` noutro caso); `vehicleType` filtra. A resposta traz `free` por tipo de viatura, `total` e, para um operador, a repartição `parks`. Um identificador sem lugares tem zero lugares livres. `503 availability.rebuilding` enquanto `state:ready` não existir (secção 7.3).
+
+Pesquisa por raio (F4-NEARBY): `lat` e `lon` obrigatórios, `radiusM` entre 1 e 10 000 m, sem limite de resultados; `sort` é `distance` (omissão) ou `availability` (total de lugares livres, do maior para o menor, depois a distância); o `parkId` desempata. A resposta traz `parks`, cada um com `parkId`, `name`, `distanceM` (metros inteiros), `free` por tipo de viatura e `total`; os parques sem lugares livres aparecem. `503 availability.rebuilding` sem `state:ready`. As distâncias podem diferir até cerca de 0,5 % entre variantes (esfera e *geohash* no Redis, esferoide no PostGIS).
+
+Latitude (F4-LAT): `POST` e `PUT /parks` e a pesquisa por raio aceitam só ±85,05112878, o limite do Redis GEO.
 
 Relatórios (F4-REPORT): `from` e `to` em UTC, intervalo `[from, to)`, ambos no início de um período da `granularity` (`hour`, `day`, `week`, `month`); `groupBy` obrigatório (`slot`, `park`, `zone`, `vehicleType`); `format` `json` (por omissão) ou `csv`; acima de 200 000 linhas, `400 validation-failed`. A ocupação traz `computedUntil`; a taxa de um grupo é a razão das somas.
 
