@@ -1,0 +1,9 @@
+{
+    "scenario":  "L2",
+    "check":  "bitlocker-docker-disk",
+    "takenAt":  "2026-12-02T18:13:11.0882288+00:00",
+    "commit":  "8e714377d624edf562472a1373276fcc19d843b0",
+    "drive":  "C:",
+    "value":  1,
+    "state":  "on"
+}

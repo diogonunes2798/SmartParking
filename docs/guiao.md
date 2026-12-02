@@ -336,7 +336,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **8. Pesquisa por raio.**  
   **Skills:** `tdd`, `minimal-api`  
   **Pronto:** L1 verde.
-- [ ] **9. Segurança:** RBAC, cifragem dos dados pessoais e apagamento.  
+- [x] **9. Segurança:** RBAC, cifragem dos dados pessoais e apagamento.  
   **Skills:** `tdd`, `authentication`  
   **Pronto:** L2 verde.
 - [ ] **10. Ensaio curto do J1** (1 h) para medir armazenamento e CPU.
