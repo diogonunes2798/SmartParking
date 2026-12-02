@@ -321,7 +321,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **3. Agregação** idempotente e tabelas de resumo.  
   **Skills:** `tdd`, `ef-core`  
   **Pronto:** D1 verde.
-- [ ] **4. Relatórios e exportação CSV** (RF-05).  
+- [x] **4. Relatórios e exportação CSV** (RF-05).  
   **Skills:** `tdd`, `minimal-api`, `openapi`  
   **Pronto:** testes dos *endpoints* verdes.
 - [ ] **5. Ciclo de vida:** arquivo, verificação, `expireAt`, interruptor, relógio simulado.  

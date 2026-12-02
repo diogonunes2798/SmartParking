@@ -224,6 +224,8 @@ Códigos da ingestão (F3-D1): `400 ingestion.unknown-slot`, `400 ingestion.sens
 
 Disponibilidade (F3-AVAIL): `GET /availability` exige exatamente um de `parkId`, `zoneId` e `operatorId` (400 `validation-failed` noutro caso); `vehicleType` filtra. A resposta traz `free` por tipo de viatura, `total` e, para um operador, a repartição `parks`. Um identificador sem lugares tem zero lugares livres. `503 availability.rebuilding` enquanto `state:ready` não existir (secção 7.3).
 
+Relatórios (F4-REPORT): `from` e `to` em UTC, intervalo `[from, to)`, ambos no início de um período da `granularity` (`hour`, `day`, `week`, `month`); `groupBy` obrigatório (`slot`, `park`, `zone`, `vehicleType`); `format` `json` (por omissão) ou `csv`; acima de 200 000 linhas, `400 validation-failed`. A ocupação traz `computedUntil`; a taxa de um grupo é a razão das somas.
+
 Autenticação: JWT de um emissor de teste local. Funções: `Sensor`, `Driver`, `ParkOperator`, `MunicipalManager`, `Admin`.
 
 ## 9. Regras de negócio

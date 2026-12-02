@@ -31,6 +31,8 @@ public sealed class OpenApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
         { "post", "/api/v1/sessions/{id}/extend", "ExtendSession" },
         { "post", "/api/v1/sessions/{id}/close", "CloseSession" },
         { "post", "/api/v1/sessions/{id}/payment", "PaySession" },
+        { "get", "/api/v1/reports/occupancy", "GetOccupancyReport" },
+        { "get", "/api/v1/reports/revenue", "GetRevenueReport" },
     };
 
     [Theory]

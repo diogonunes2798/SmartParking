@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using FluentValidation;
+using Parking.Api.Features.Reports;
 using Parking.Api.Ingestion;
 using Parking.Application.Common;
 using Parking.Application.Ingestion;
@@ -27,6 +28,11 @@ internal static class ApplicationComposition
         ArgumentOutOfRangeException.ThrowIfLessThan(ingestion.MaxClockSkew, TimeSpan.Zero, "Ingestion:MaxClockSkew");
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(ingestion.TopologyRefreshInterval, TimeSpan.Zero, "Ingestion:TopologyRefreshInterval");
         services.AddSingleton(ingestion);
+
+        var reports = configuration.GetSection(ReportSettings.SectionName).Get<ReportSettings>() ?? new ReportSettings();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(reports.MaxRows, "Reports:MaxRows");
+        ArgumentOutOfRangeException.ThrowIfEqual(reports.MaxRows, int.MaxValue, "Reports:MaxRows");
+        services.AddSingleton(reports);
 
         services.AddScoped<AuditedCommit>();
         services.AddScoped<CreatePark>();
