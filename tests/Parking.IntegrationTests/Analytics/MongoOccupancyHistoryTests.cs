@@ -74,6 +74,9 @@ public sealed class MongoOccupancyHistoryTests(PostgresFixture postgres, MongoFi
             cancellationToken: Ct))["queryPlanner"]["winningPlan"].ToJson();
 
         AssertPlan(selection, "ix_slot_occurred_desc");
+        // The index name alone would also fit a read of the whole index: one bounded scan per slot.
+        Assert.Equal(slots.Length, selection.Split("\"IXSCAN\"").Length - 1);
+        Assert.DoesNotContain("MinKey", selection, StringComparison.Ordinal);
         Assert.DoesNotContain("ttl_expire_at", selection, StringComparison.Ordinal);
         Assert.DoesNotContain("\"indexName\" : \"ix_received\"", selection, StringComparison.Ordinal);
         AssertPlan(received, "ix_received");
