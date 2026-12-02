@@ -237,7 +237,7 @@ public sealed class RepublisherTests(PostgresFixture postgres, MongoFixture mong
 
     /// <summary>
     /// Puts <c>pending</c> back, as if the projection had been lost with Redis before the projector
-    /// cleared it (the state the rebuild of F5 handles otherwise).
+    /// cleared it (the state the availability rebuild handles otherwise).
     /// </summary>
     private static async Task SetPendingAsync(ProjectionWorld world, List<Guid> eventIds) =>
         await world.Events.UpdateManyAsync(

@@ -94,22 +94,37 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
     }
 
     [Fact]
+    public void AddWorkers_RebuildDisabled_RunsNoRebuild()
+    {
+        using var services = WorkerServices("H", rebuild: false);
+
+        Assert.Empty(services.GetServices<IHostedService>().OfType<AvailabilityRebuildWorker>());
+    }
+
+    [Fact]
     public void ApiHost_VariantH_DoesNotProject()
     {
         Assert.DoesNotContain(api.Services.GetServices<IHostedService>(), service => service.GetType().Name.Contains("Projector", StringComparison.Ordinal));
         Assert.Null(api.Services.GetService<OccupancyProjector>());
     }
 
-    private ServiceProvider WorkerServices(string variant, bool? singletons = null)
+    private ServiceProvider WorkerServices(string variant, bool? singletons = null, bool? rebuild = null)
     {
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        var values = new Dictionary<string, string?>
         {
             ["Persistence:Variant"] = variant,
             ["ConnectionStrings:Postgres"] = postgres.AppConnectionString,
             ["ConnectionStrings:Mongo"] = mongo.ConnectionString,
             ["ConnectionStrings:Redis"] = redis.ConnectionString,
             ["Workers:Singletons"] = singletons?.ToString(),
-        }).Build();
+        };
+        // Only when set: a key with a null value would bind the switch to false.
+        if (rebuild is { } enabled)
+        {
+            values["Rebuild:Enabled"] = enabled.ToString();
+        }
+
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
 
         return new ServiceCollection()
             .AddLogging()

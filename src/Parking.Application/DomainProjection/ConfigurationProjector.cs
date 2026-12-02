@@ -12,7 +12,7 @@ namespace Parking.Application.DomainProjection;
 /// out of the inbox would be republished by the reconciler for ever. That includes a known type with
 /// an unreadable payload, which is logged by the projection (the bad payload is in the outbox row,
 /// so recording is the only way to clear it; PostgreSQL stays the source of truth and the entity is
-/// repaired by its next change or by the F5 rebuild). An entry without a readable envelope is
+/// repaired by its next change or by the availability rebuild). An entry without a readable envelope is
 /// acknowledged without an inbox row: the outbox row is intact and the reconciler sends a good copy.
 /// The first pass, and the pass after a failure, read this consumer's own unacknowledged history
 /// (F3-PROJ). One instance runs one pass at a time.

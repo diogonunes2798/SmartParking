@@ -158,46 +158,46 @@ public sealed class RebuildTests(PostgresFixture postgres, MongoFixture mongo, R
         Assert.Empty(await world.DumpAsync());
     }
 
+    /// <summary>
+    /// The window the order independence exists for: the rebuild has read MongoDB, newer and older
+    /// events arrive and are projected, and then the rebuild applies what it had read.
+    /// </summary>
     [Fact]
     [Trait("Scenario", "H1")]
-    public async Task Run_WithEventsArriving_EndsEqualToTheStores()
+    public async Task Run_EventsProjectedBetweenItsReadAndItsWrite_KeepTheNewestState()
     {
-        await using var world = await RebuildWorld.CreateAsync(postgres, mongo, redis);
+        Func<Task>? arrive = null;
+        await using var world = await RebuildWorld.CreateAsync(postgres, mongo, redis, configure: services =>
+            Hook(services, after: async () =>
+            {
+                if (arrive is { } events)
+                {
+                    arrive = null;
+                    await events();
+                }
+            }));
         var park = await world.AddParkAsync();
-        var slots = new List<Guid>();
-        for (var i = 0; i < 20; i++)
-        {
-            slots.Add((await world.AddSlotAsync(park)).Id);
-            await world.EventAsync(park, slots[i], i % 2 == 0 ? "occupied" : "free", Ago(30));
-        }
-
+        var (changing, steady) = ((await world.AddSlotAsync(park)).Id, (await world.AddSlotAsync(park)).Id);
+        await world.EventAsync(park, changing, "occupied", Ago(10));
+        await world.EventAsync(park, steady, "occupied", Ago(10));
         await world.SettleAsync();
         await redis.LoseAsync();
-
-        var rebuilding = Task.Run(() => world.Rebuilder.RunAsync(Ct), Ct);
-        var sent = 0;
-        do
+        arrive = async () =>
         {
-            // Newer and older events, projected while the rebuild writes.
-            await world.EventAsync(park, slots[sent % 20], sent % 3 == 0 ? "occupied" : "free", Ago(sent % 7 == 0 ? 40 : 1));
+            await world.EventAsync(park, changing, "free", Ago(1));        // newer than what was read
+            await world.EventAsync(park, steady, "free", Ago(20));         // older: must not win
             await world.DrainOccupancyAsync();
-            sent++;
-        }
-        while (!rebuilding.IsCompleted || sent < 30);
+            Assert.Equal("free", await world.SlotStateAsync(changing));    // projected before the rebuild writes
+        };
 
-        Assert.True((await rebuilding)!.Completed);
+        var result = await world.Rebuilder.RunAsync(Ct);
+
+        Assert.True(result!.Completed);
+        Assert.Null(arrive);
         await world.SettleAsync();
-
-        var latest = await world.Services.GetRequiredService<IOccupancyHistory>()
-            .LatestBeforeAsync(slots, DateTimeOffset.UtcNow.AddDays(1), Ct);
-        foreach (var slot in slots)
-        {
-            var expected = latest.Where(e => e.SlotId == slot).MaxBy(e => e.EventId.ToString(), StringComparer.Ordinal)!;
-            Assert.Equal(expected.Occupied ? "occupied" : "free", await world.SlotStateAsync(slot));
-        }
-
-        var free = slots.Count(slot => !latest.Where(e => e.SlotId == slot).MaxBy(e => e.EventId.ToString(), StringComparer.Ordinal)!.Occupied);
-        Assert.Equal(free, await world.FreeCarsAsync(park.Id));
+        Assert.Equal("free", await world.SlotStateAsync(changing));
+        Assert.Equal("occupied", await world.SlotStateAsync(steady));
+        Assert.Equal(1, await world.FreeCarsAsync(park.Id));
     }
 
     [Fact]
@@ -284,12 +284,15 @@ public sealed class RebuildTests(PostgresFixture postgres, MongoFixture mongo, R
         return (park.Id, slot.Id);
     }
 
-    /// <summary>Runs <paramref name="before"/> when the rebuild asks for the events, after the configuration.</summary>
-    private static void Hook(IServiceCollection services, Func<Task> before) =>
+    /// <summary>
+    /// Runs <paramref name="before"/> when the rebuild asks for the events (after the configuration),
+    /// and <paramref name="after"/> once they were read and before they are applied.
+    /// </summary>
+    private static void Hook(IServiceCollection services, Func<Task>? before = null, Func<Task>? after = null) =>
         services.AddSingleton<IOccupancyHistory>(provider =>
-            new HookedHistory(ActivatorUtilities.CreateInstance<MongoOccupancyHistory>(provider), before));
+            new HookedHistory(ActivatorUtilities.CreateInstance<MongoOccupancyHistory>(provider), before, after));
 
-    private sealed class HookedHistory(IOccupancyHistory inner, Func<Task> before) : IOccupancyHistory
+    private sealed class HookedHistory(IOccupancyHistory inner, Func<Task>? before, Func<Task>? after) : IOccupancyHistory
     {
         public Task<IReadOnlyList<ReceivedSlotEvents>> ReceivedSinceAsync(
             DateTimeOffset receivedSince, DateTimeOffset countedAfter, DateTimeOffset? boundary, CancellationToken cancellationToken) =>
@@ -298,8 +301,10 @@ public sealed class RebuildTests(PostgresFixture postgres, MongoFixture mongo, R
         public async Task<IReadOnlyList<SlotStateEvent>> LatestBeforeAsync(
             IReadOnlyCollection<Guid> slotIds, DateTimeOffset instant, CancellationToken cancellationToken)
         {
-            await before();
-            return await inner.LatestBeforeAsync(slotIds, instant, cancellationToken);
+            await (before?.Invoke() ?? Task.CompletedTask);
+            var read = await inner.LatestBeforeAsync(slotIds, instant, cancellationToken);
+            await (after?.Invoke() ?? Task.CompletedTask);
+            return read;
         }
 
         public Task<IReadOnlyList<SlotStateEvent>> BetweenAsync(

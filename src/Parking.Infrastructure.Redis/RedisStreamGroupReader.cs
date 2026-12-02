@@ -8,7 +8,7 @@ namespace Parking.Infrastructure.Redis;
 /// created with MKSTREAM from id 0, so a group created after events were added still sees them;
 /// an existing group (BUSYGROUP) is fine. When Redis answers NOGROUP (the group was lost with the
 /// Redis data, H1, or destroyed), the group is recreated and the read repeated once; the rebuild
-/// of F5 relies on this. XAUTOCLAIM keeps its cursor between passes; ids it reports as deleted
+/// of the availability state relies on this. XAUTOCLAIM keeps its cursor between passes; ids it reports as deleted
 /// (trimmed by MAXLEN) leave the pending list. Reads poll: a blocking XREADGROUP on the shared
 /// multiplexer would hold up every other command (F3-PROJ, advisor point 6). Shared by the
 /// occupancy projector and the domain event projectors (F3-DOMAIN).
