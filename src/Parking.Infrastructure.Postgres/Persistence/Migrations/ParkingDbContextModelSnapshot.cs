@@ -394,6 +394,14 @@ namespace Parking.Infrastructure.Postgres.Persistence.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("EncryptedEmail")
+                        .HasColumnType("text")
+                        .HasColumnName("encrypted_email");
+
+                    b.Property<string>("EncryptedName")
+                        .HasColumnType("text")
+                        .HasColumnName("encrypted_name");
+
                     b.HasKey("Id")
                         .HasName("pk_users");
 
@@ -405,6 +413,15 @@ namespace Parking.Infrastructure.Postgres.Persistence.Migrations
                     b.Property<Guid>("Id")
                         .HasColumnType("uuid")
                         .HasColumnName("id");
+
+                    b.Property<string>("EncryptedPlate")
+                        .HasColumnType("text")
+                        .HasColumnName("encrypted_plate");
+
+                    b.Property<string>("PlateIndex")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)")
+                        .HasColumnName("plate_index");
 
                     b.Property<string>("Type")
                         .IsRequired()
@@ -418,6 +435,9 @@ namespace Parking.Infrastructure.Postgres.Persistence.Migrations
 
                     b.HasKey("Id")
                         .HasName("pk_vehicles");
+
+                    b.HasIndex("PlateIndex")
+                        .HasDatabaseName("ix_vehicles_plate_index");
 
                     b.HasIndex("UserId")
                         .HasDatabaseName("ix_vehicles_user_id");

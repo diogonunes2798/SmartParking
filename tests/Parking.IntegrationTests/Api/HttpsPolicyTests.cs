@@ -12,6 +12,7 @@ namespace Parking.IntegrationTests.Api;
 /// Production; the existing tests, in Development, are not redirected.
 /// </summary>
 [Trait("Category", "Integration")]
+[Trait("Scenario", "L2")]
 public sealed class HttpsPolicyTests(PostgresFixture postgres, MongoFixture mongo, RedisFixture redis)
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;

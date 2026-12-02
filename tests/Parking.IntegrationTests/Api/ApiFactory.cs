@@ -24,6 +24,7 @@ public sealed class ApiFactory(PostgresFixture postgres, MongoFixture mongo, Red
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
+        PersonalDataTestKeys.Apply(builder);
         builder.UseSetting("Persistence:Variant", "H");
         builder.UseSetting("ConnectionStrings:Postgres", postgres.AppConnectionString);
         builder.UseSetting("ConnectionStrings:Mongo", mongo.ConnectionString);

@@ -15,6 +15,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddParkingProblemDetails();
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 builder.Services.AddParkingAuthentication();
+builder.Services.AddPersonalDataProtection(builder.Configuration);
 builder.Services.AddPersistence(builder.Configuration);
 builder.Services.AddParkingTelemetry(
     builder.Configuration, "parking-api", tracing => tracing.AddAspNetCoreInstrumentation(), metrics => metrics.AddAspNetCoreInstrumentation());

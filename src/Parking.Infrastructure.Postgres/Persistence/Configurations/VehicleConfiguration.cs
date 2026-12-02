@@ -12,6 +12,8 @@ internal sealed class VehicleConfiguration : IEntityTypeConfiguration<Vehicle>
         builder.HasKey(vehicle => vehicle.Id);
         builder.Property(vehicle => vehicle.Id).ValueGeneratedNever();
         builder.Property(vehicle => vehicle.Type).HasConversion<string>().HasMaxLength(16);
+        builder.Property(vehicle => vehicle.PlateIndex).HasMaxLength(64);
+        builder.HasIndex(vehicle => vehicle.PlateIndex);
         builder.HasOne<User>().WithMany().HasForeignKey(vehicle => vehicle.UserId).OnDelete(DeleteBehavior.Restrict);
     }
 }

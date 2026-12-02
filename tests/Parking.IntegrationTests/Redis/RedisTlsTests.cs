@@ -14,6 +14,7 @@ namespace Parking.IntegrationTests.Redis;
 /// is refused, and the right CA with a host name the certificate does not cover is refused.
 /// </summary>
 [Trait("Category", "Integration")]
+[Trait("Scenario", "L2")]
 public sealed class RedisTlsTests : IAsyncLifetime
 {
     private readonly TestPki pki = new();

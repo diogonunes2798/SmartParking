@@ -12,6 +12,7 @@ public sealed class OpenApiTests(ApiFactory factory) : IClassFixture<ApiFactory>
     {
         { "get", "/api/v1/parks", "ListParks" },
         { "post", "/api/v1/parks", "CreatePark" },
+        { "delete", "/api/v1/users/{id}/personal-data", "ErasePersonalData" },
         { "get", "/api/v1/parks/nearby", "GetNearbyParks" },
         { "get", "/api/v1/parks/{id}", "GetPark" },
         { "put", "/api/v1/parks/{id}", "UpdatePark" },
