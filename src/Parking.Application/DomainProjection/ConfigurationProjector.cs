@@ -43,7 +43,7 @@ public sealed class ConfigurationProjector(
             }
         }
 
-        await inbox.RecordAsync(ConsumerName, [.. batch.Messages.Select(message => message.MessageId).Distinct()], cancellationToken);
+        await inbox.RecordAsync(ConsumerName, [.. batch.Messages.Select(message => new InboxReceipt(message.MessageId, message.StreamMs))], cancellationToken);
         await stream.AcknowledgeAsync([.. batch.Messages.Select(message => message.EntryId), .. batch.MalformedIds], cancellationToken);
     }
 }

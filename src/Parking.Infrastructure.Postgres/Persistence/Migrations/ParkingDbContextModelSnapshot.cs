@@ -484,6 +484,10 @@ namespace Parking.Infrastructure.Postgres.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("processed_at");
 
+                    b.Property<long?>("StreamMs")
+                        .HasColumnType("bigint")
+                        .HasColumnName("stream_ms");
+
                     b.HasKey("Consumer", "MessageId")
                         .HasName("pk_inbox");
 

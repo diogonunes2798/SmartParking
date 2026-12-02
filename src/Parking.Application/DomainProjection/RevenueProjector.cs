@@ -35,11 +35,11 @@ public sealed class RevenueProjector(IDomainStreamConsumer stream, IRevenueLedge
         {
             if (message.Type != SessionsPaid)
             {
-                messages.Add(new RevenueMessage(message.MessageId, null));
+                messages.Add(new RevenueMessage(message.MessageId, null, message.StreamMs));
             }
             else if (Read(message.Payload) is { } revenue)
             {
-                messages.Add(new RevenueMessage(message.MessageId, revenue));
+                messages.Add(new RevenueMessage(message.MessageId, revenue, message.StreamMs));
             }
             else
             {

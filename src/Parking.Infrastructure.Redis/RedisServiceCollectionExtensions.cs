@@ -87,6 +87,7 @@ public static class RedisServiceCollectionExtensions
 
         services.AddSingleton<IConfigurationProjection, RedisConfigurationProjection>();
         services.AddSingleton<IDomainBacklog, RedisDomainBacklog>();
+        services.AddSingleton<IDomainStreamHistory, RedisDomainStreamHistory>();
         return services;
     }
 

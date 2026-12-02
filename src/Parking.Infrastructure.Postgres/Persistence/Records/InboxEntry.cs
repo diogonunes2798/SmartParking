@@ -8,4 +8,7 @@ internal sealed class InboxEntry
     public Guid MessageId { get; init; }
 
     public DateTimeOffset ProcessedAt { get; init; }
+
+    /// <summary>The instant of the latest stream copy recorded; null on rows older than the column (F4-LIFE).</summary>
+    public long? StreamMs { get; init; }
 }

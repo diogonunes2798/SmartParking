@@ -1,4 +1,5 @@
 using Parking.Application.Analytics;
+using Parking.Application.DomainProjection;
 using Parking.Application.Lifecycle;
 
 namespace Parking.Workers.Analytics;
@@ -13,6 +14,7 @@ namespace Parking.Workers.Analytics;
 internal sealed partial class AnalyticsWorker(
     OccupancyAggregator aggregator,
     LifecycleRunner lifecycle,
+    InboxRetention inboxRetention,
     AggregationSettings aggregation,
     LifecycleSettings settings,
     TimeProvider clock,
@@ -47,6 +49,12 @@ internal sealed partial class AnalyticsWorker(
                     {
                         LogArchived(logger, run.Archived);
                     }
+
+                    var rows = await inboxRetention.RunAsync(stoppingToken);
+                    if (rows > 0)
+                    {
+                        LogInboxPruned(logger, rows);
+                    }
                 }
             }
             catch (Exception exception) when (!stoppingToken.IsCancellationRequested)
@@ -65,6 +73,9 @@ internal sealed partial class AnalyticsWorker(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Archived {Count} events and set them to expire")]
     private static partial void LogArchived(ILogger logger, long count);
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Deleted {Count} inbox rows no stream entry can bring back")]
+    private static partial void LogInboxPruned(ILogger logger, int count);
 
     [LoggerMessage(Level = LogLevel.Error, Message = "Aggregation or lifecycle run failed; retrying on the next tick")]
     private static partial void LogRunFailed(ILogger logger, Exception exception);

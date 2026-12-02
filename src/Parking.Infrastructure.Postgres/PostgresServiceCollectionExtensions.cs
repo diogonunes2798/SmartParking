@@ -51,6 +51,7 @@ public static class PostgresServiceCollectionExtensions
         services.AddScoped<IUserDirectory, UserDirectory>();
         services.AddSingleton<ITopologySource, PostgresTopologySource>();
         services.AddSingleton<IInbox, PostgresInbox>();
+        services.AddSingleton<IInboxRetention, PostgresInboxRetention>();
         services.AddSingleton<IRevenueLedger, PostgresRevenueLedger>();
         services.AddSingleton<IAnalyticsReports, PostgresAnalyticsReports>();
         services.AddSingleton<IArchiveCatalog, PostgresArchiveCatalog>();

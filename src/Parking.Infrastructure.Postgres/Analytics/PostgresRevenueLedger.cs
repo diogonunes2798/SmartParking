@@ -1,12 +1,13 @@
 using Npgsql;
 using NpgsqlTypes;
 using Parking.Application.Analytics;
+using Parking.Infrastructure.Postgres.Messaging;
 
 namespace Parking.Infrastructure.Postgres.Analytics;
 
 /// <summary>
 /// <c>analytics.revenue_{hour,day,week,month}</c> with explicit SQL over the data source (F4-AGG).
-/// One transaction inserts the inbox rows with <c>ON CONFLICT DO NOTHING RETURNING</c> and adds only
+/// One transaction records the inbox rows (<see cref="PostgresInbox.RecordSql"/>) and adds only
 /// the entries whose row was inserted now, so a redelivery, or the same message on two instances,
 /// adds nothing: the second insert waits for the first transaction and then returns no row. Every
 /// level is incremented (never recomputed from the hours), which stays correct when instances commit
@@ -16,15 +17,6 @@ namespace Parking.Infrastructure.Postgres.Analytics;
 internal sealed class PostgresRevenueLedger(NpgsqlDataSource dataSource, TimeProvider clock) : IRevenueLedger
 {
     private static readonly string[] Levels = ["hour", "day", "week", "month"];
-
-    private const string InboxSql =
-        """
-        INSERT INTO messaging.inbox (consumer, message_id, processed_at)
-        SELECT $1, id, $3 FROM unnest($2::uuid[]) AS ids(id)
-        ORDER BY id
-        ON CONFLICT (consumer, message_id) DO NOTHING
-        RETURNING message_id
-        """;
 
     public async Task ApplyAsync(string consumer, IReadOnlyCollection<RevenueMessage> messages, CancellationToken cancellationToken)
     {
@@ -40,15 +32,15 @@ internal sealed class PostgresRevenueLedger(NpgsqlDataSource dataSource, TimePro
         await using var transaction = await connection.BeginTransactionAsync(cancellationToken);
 
         var added = new List<RevenueEntry>();
-        await using (var inbox = new NpgsqlCommand(InboxSql, connection, transaction))
+        await using (var inbox = new NpgsqlCommand(PostgresInbox.RecordSql, connection, transaction))
         {
-            inbox.Parameters.Add(new NpgsqlParameter { Value = consumer });
-            inbox.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.Array | NpgsqlDbType.Uuid, Value = byId.Keys.ToArray() });
-            inbox.Parameters.Add(new NpgsqlParameter { NpgsqlDbType = NpgsqlDbType.TimestampTz, Value = clock.GetUtcNow().UtcDateTime });
+            PostgresInbox.AddParameters(
+                inbox, consumer, [.. messages.Select(m => m.MessageId)], clock.GetUtcNow(), [.. messages.Select(m => m.StreamMs)]);
             await using var reader = await inbox.ExecuteReaderAsync(cancellationToken);
             while (await reader.ReadAsync(cancellationToken))
             {
-                if (byId[reader.GetGuid(0)].Revenue is { } entry)
+                // Only a row inserted now adds revenue; one that existed just had its position moved.
+                if (reader.GetBoolean(1) && byId[reader.GetGuid(0)].Revenue is { } entry)
                 {
                     added.Add(entry);
                 }

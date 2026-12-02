@@ -17,4 +17,7 @@ public sealed record LifecycleSettings
     public int BatchSize { get; init; } = 5000;
 
     public string? ArchiveDirectory { get; init; }
+
+    /// <summary>How much older than the oldest entry left in stream:domain an inbox row must be to go.</summary>
+    public TimeSpan InboxMargin { get; init; } = TimeSpan.FromDays(1);
 }

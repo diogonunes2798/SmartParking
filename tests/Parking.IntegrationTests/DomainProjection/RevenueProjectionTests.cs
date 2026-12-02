@@ -112,7 +112,8 @@ public sealed class RevenueProjectionTests(PostgresFixture postgres, MongoFixtur
             var messages = Enumerable.Range(0, 12)
                 .Select(i => new RevenueMessage(
                     Guid.CreateVersion7(),
-                    RevenueEntry.From(Paid(world, places[i % 3], At(6, 1 + round % 3, 10, i % 3, 0), 1.00m))))
+                    RevenueEntry.From(Paid(world, places[i % 3], At(6, 1 + round % 3, 10, i % 3, 0), 1.00m)),
+                    round))
                 .ToArray();
 
             // Four instances at once, each with the whole set or a part of it, in different orders.

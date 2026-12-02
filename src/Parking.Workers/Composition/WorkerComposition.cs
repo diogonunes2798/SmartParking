@@ -180,7 +180,9 @@ internal static class WorkerComposition
         services.AddSingleton<AnalyticsMetrics>();
         services.AddSingleton<OccupancyAggregator>();
         services.AddMongoArchive();
+        ArgumentOutOfRangeException.ThrowIfLessThan(lifecycle.InboxMargin, TimeSpan.Zero, "Lifecycle:InboxMargin");
         services.AddSingleton<LifecycleRunner>();
+        services.AddSingleton<InboxRetention>();
         if (runWorker)
         {
             services.AddHostedService<AnalyticsWorker>();
