@@ -285,7 +285,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
   **Pronto:** um evento visível no rastreio da API até ao Redis; G1 verde.
 - [x] **13. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [ ] **14. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (persistência híbrida e ingestão), revisão de 5.3 e Figura 8 (R1, R2) e `/dotnet-agent-kit:wrap-up`.
+- [x] **14. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 (persistência híbrida e ingestão), revisão de 5.3 e Figura 8 (R1, R2) e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** A1 a A4, C1 e G1 a G3 verdes; um evento visível no rastreio da API até ao Redis.
