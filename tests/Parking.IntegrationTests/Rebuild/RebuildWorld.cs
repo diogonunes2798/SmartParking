@@ -53,6 +53,9 @@ internal sealed class RebuildWorld : IAsyncDisposable
 
     public string MongoDatabase { get; private init; } = string.Empty;
 
+    /// <summary>The application role's connection to this world's database, for an API on the same stores.</summary>
+    public string PostgresConnectionString { get; private init; } = string.Empty;
+
     public static async Task<RebuildWorld> CreateAsync(
         PostgresFixture postgres,
         MongoFixture mongo,
@@ -86,7 +89,7 @@ internal sealed class RebuildWorld : IAsyncDisposable
         configure?.Invoke(collection);
         var services = collection.BuildServiceProvider();
         await services.GetRequiredService<MongoIndexInitializer>().InitializeAsync(Ct);
-        return new RebuildWorld(redis, services, clock) { MongoDatabase = name };
+        return new RebuildWorld(redis, services, clock) { MongoDatabase = name, PostgresConnectionString = values["ConnectionStrings:Postgres"]! };
     }
 
     public async Task<Park> AddParkAsync(Guid? zoneId = null)
@@ -137,6 +140,13 @@ internal sealed class RebuildWorld : IAsyncDisposable
             new OccupancyEvent(eventId, Guid.CreateVersion7(), slotId, park.Id, park.ZoneId, type, occurredAt, Clock.GetUtcNow(), sensorType, metadata), Ct);
         return eventId;
     }
+
+    /// <summary>An event now on a slot known only by its ids, as one created through the API.</summary>
+    public Task EventOnSlotAsync(Guid parkId, Guid slotId, string type) =>
+        services.GetRequiredService<IOccupancyEventStore>().AppendAsync(
+            new OccupancyEvent(
+                Guid.CreateVersion7(), Guid.CreateVersion7(), slotId, parkId, Guid.CreateVersion7(), type, Clock.GetUtcNow(), Clock.GetUtcNow(), null, null),
+            Ct);
 
     public async Task PublishAsync()
     {

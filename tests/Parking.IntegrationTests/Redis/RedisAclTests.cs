@@ -76,6 +76,8 @@ public sealed class RedisAclTests(PostgresFixture postgres, MongoFixture mongo, 
             using var driver = Client(api, factory, "Driver");
             using var availability = await driver.GetAsync($"/api/v1/availability?parkId={parkId}", Ct);
             Assert.Equal(HttpStatusCode.OK, availability.StatusCode);
+            using var nearby = await driver.GetAsync("/api/v1/parks/nearby?lat=38.7107&lon=-9.1366&radiusM=1000", Ct);
+            Assert.Equal(HttpStatusCode.OK, nearby.StatusCode);
 
             // Let the republisher and the reconciler run their Redis commands a few times.
             await Task.Delay(TimeSpan.FromSeconds(3), Ct);
@@ -96,6 +98,8 @@ public sealed class RedisAclTests(PostgresFixture postgres, MongoFixture mongo, 
     [InlineData("api", "XREADGROUP", "GROUP", "g", "c", "STREAMS", "stream:occupancy", ">")]
     [InlineData("api", "SUBSCRIBE", "occupancy.changed")]
     [InlineData("api", "SET", "state:ready", "1")]
+    [InlineData("api", "GEOADD", "geo:parks", "-9.1", "38.7", "intruder")]
+    [InlineData("api", "HSET", "park:probe", "name", "intruder")]
     [InlineData("api", "FLUSHALL")]
     [InlineData("api", "CONFIG", "GET", "*")]
     [InlineData("workers", "SET", "other-key", "1")]

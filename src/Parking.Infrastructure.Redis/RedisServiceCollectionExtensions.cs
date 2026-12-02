@@ -38,6 +38,7 @@ public static class RedisServiceCollectionExtensions
         services.TryAddSingleton<IOccupancyStreamPublisher, RedisOccupancyStreamPublisher>();
         services.TryAddSingleton(new RedisAvailabilitySettings());
         services.TryAddSingleton<IAvailabilityReadModel, RedisAvailabilityReadModel>();
+        services.TryAddSingleton<INearbyParks, RedisNearbyParks>();
         services.AddHealthChecks()
             .AddCheck<RedisHealthCheck>("redis", failureStatus: null, tags: [readinessTag], timeout: checkTimeout);
 

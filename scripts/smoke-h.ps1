@@ -9,7 +9,7 @@
        publisher and the configuration projector (workers, user parking_workers);
     3. an event posted through the API reaches the slot's state in Redis through MongoDB, the stream
        and the occupancy projector;
-    4. the availability query answers 200 with the right count;
+    4. the availability query answers 200 with the right count, and the radius search lists the park;
     5. a session is opened, extended, closed and paid through the API (scenario B1), with its audit
        entries in PostgreSQL and its outbox messages published and consumed from stream:domain;
     6. Redis denied nothing: ACL LOG is empty.
@@ -164,6 +164,11 @@ Assert-That $true 'the event reached the slot state in Redis (MongoDB, stream, o
 
 $availability = Invoke-Api GET "/api/v1/availability?parkId=$($park.Body.id)&vehicleType=Car" 'Driver'
 Assert-That ($availability.Status -eq 200 -and $availability.Body.free.Car -eq 0) 'GET /availability is 200 with 0 free Car slots'
+
+# Radius search (RF-04): the smoke park, at the searched position, with its slot occupied.
+$nearby = Invoke-Api GET '/api/v1/parks/nearby?lat=38.7107&lon=-9.1366&radiusM=500&sort=availability' 'Driver'
+$mine = @($nearby.Body.parks | Where-Object { $_.parkId -eq $park.Body.id })
+Assert-That ($nearby.Status -eq 200 -and $mine.Count -eq 1 -and $mine[0].total -eq 0 -and $mine[0].distanceM -le 1) 'GET /parks/nearby is 200 and lists the park with 0 free slots'
 
 # Session (scenario B1). A tariff cannot start in the past (F2-TAR2): start it shortly and wait.
 $tariff = Invoke-Api POST '/api/v1/tariffs' 'ParkOperator' @{ zoneId = $zoneId; validFrom = Get-UtcText 3; validTo = $null; pricePerHour = 2.00; minimumPerPeriod = 1.00; maximumPerPeriod = 15.00 }

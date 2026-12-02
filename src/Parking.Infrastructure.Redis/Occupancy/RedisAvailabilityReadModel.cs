@@ -56,7 +56,7 @@ internal sealed class RedisAvailabilityReadModel(RedisConnection connection, Red
         return await ready.WaitAsync(cancellationToken) ? snapshot : null;
     }
 
-    private static Dictionary<VehicleType, long> Counts(HashEntry[] entries, VehicleType[] types)
+    internal static Dictionary<VehicleType, long> Counts(HashEntry[] entries, VehicleType[] types)
     {
         var byName = entries.ToDictionary(entry => entry.Name.ToString(), entry => (long)entry.Value, StringComparer.Ordinal);
         return types.ToDictionary(type => type, type => byName.GetValueOrDefault(type.ToString()));
