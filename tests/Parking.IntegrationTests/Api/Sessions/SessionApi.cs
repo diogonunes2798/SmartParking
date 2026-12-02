@@ -45,6 +45,16 @@ internal static class SessionApi
         return types;
     }
 
+    public static async Task<JsonElement> OutboxPayloadAsync(PostgresFixture postgres, Guid sessionId, string type, CancellationToken ct)
+    {
+        await using var command = postgres.DataSource.CreateCommand(
+            "SELECT payload::text FROM messaging.outbox WHERE payload->>'sessionId' = $1 AND type = $2");
+        command.Parameters.AddWithValue(sessionId.ToString());
+        command.Parameters.AddWithValue(type);
+        var payload = Assert.IsType<string>(await command.ExecuteScalarAsync(ct));
+        return JsonDocument.Parse(payload).RootElement.Clone();
+    }
+
     public static async Task<long> PaymentsAsync(PostgresFixture postgres, Guid sessionId, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand("SELECT count(*) FROM core.payments WHERE session_id = $1");

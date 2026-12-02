@@ -1,3 +1,4 @@
+using Parking.Domain.Common;
 using Parking.Domain.Sessions;
 using Parking.Domain.Tariffs;
 using Parking.UnitTests.Tariffs;
@@ -10,6 +11,8 @@ public sealed class ParkingSessionTests
 {
     private static readonly DateTimeOffset Start = TestTariffs.ValidFrom.AddHours(9);
 
+    private static readonly SessionLocation Location = new(Guid.CreateVersion7(), Guid.CreateVersion7(), VehicleType.Van);
+
     private readonly Tariff tariff = TestTariffs.Standard();
 
     [Fact]
@@ -19,7 +22,7 @@ public sealed class ParkingSessionTests
         var vehicleId = Guid.CreateVersion7();
         var userId = Guid.CreateVersion7();
 
-        var result = ParkingSession.Open(slotId, vehicleId, userId, tariff, Start, Start.AddHours(2));
+        var result = ParkingSession.Open(slotId, Location, vehicleId, userId, tariff, Start, Start.AddHours(2));
 
         var session = result.Value;
         Assert.Equal(7, session.Id.Version);
@@ -28,6 +31,9 @@ public sealed class ParkingSessionTests
         Assert.Equal(vehicleId, session.VehicleId);
         Assert.Equal(userId, session.UserId);
         Assert.Equal(tariff.Id, session.TariffId);
+        Assert.Equal(Location.ParkId, session.ParkId);
+        Assert.Equal(Location.ZoneId, session.ZoneId);
+        Assert.Equal(VehicleType.Van, session.VehicleType);
         Assert.Equal(Start, session.StartedAt);
         Assert.Equal(Start.AddHours(2), session.PlannedEndAt);
         Assert.Null(session.EndedAt);
@@ -38,7 +44,7 @@ public sealed class ParkingSessionTests
     public void Open_TariffNotValidAtStart_FailsWithNoTariff()
     {
         var result = ParkingSession.Open(
-            Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(),
+            Guid.CreateVersion7(), Location, Guid.CreateVersion7(), Guid.CreateVersion7(),
             tariff, TestTariffs.ValidFrom.AddMinutes(-1), Start);
 
         Assert.Equal("sessions.no-tariff", result.Error?.Code);
@@ -48,7 +54,7 @@ public sealed class ParkingSessionTests
     public void Open_PlannedEndNotAfterStart_FailsWithValidationFailed()
     {
         var result = ParkingSession.Open(
-            Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(), tariff, Start, Start);
+            Guid.CreateVersion7(), Location, Guid.CreateVersion7(), Guid.CreateVersion7(), tariff, Start, Start);
 
         Assert.Equal("validation-failed", result.Error?.Code);
     }
@@ -189,6 +195,6 @@ public sealed class ParkingSessionTests
 
     private ParkingSession OpenSession() =>
         ParkingSession.Open(
-            Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7(),
+            Guid.CreateVersion7(), Location, Guid.CreateVersion7(), Guid.CreateVersion7(),
             tariff, Start, Start.AddHours(2)).Value;
 }

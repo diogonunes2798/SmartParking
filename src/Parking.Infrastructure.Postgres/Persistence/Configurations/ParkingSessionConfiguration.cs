@@ -20,6 +20,7 @@ internal sealed class ParkingSessionConfiguration : IEntityTypeConfiguration<Par
         builder.Property(session => session.Id).ValueGeneratedNever();
         builder.Property(session => session.Status).HasConversion<string>().HasMaxLength(16);
         builder.Property(session => session.Amount).HasPrecision(12, 2);
+        builder.Property(session => session.VehicleType).HasConversion<string>().HasMaxLength(16);
         builder.HasOne<ParkingSlot>().WithMany().HasForeignKey(session => session.SlotId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<Vehicle>().WithMany().HasForeignKey(session => session.VehicleId).OnDelete(DeleteBehavior.Restrict);
         builder.HasOne<User>().WithMany().HasForeignKey(session => session.UserId).OnDelete(DeleteBehavior.Restrict);

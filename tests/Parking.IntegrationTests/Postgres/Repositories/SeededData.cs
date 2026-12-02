@@ -18,5 +18,7 @@ internal sealed record SeededData(
     public static readonly DateTimeOffset TariffStart = new(2027, 1, 4, 0, 0, 0, TimeSpan.Zero);
 
     public ParkingSession OpenSession(DateTimeOffset startedAt) =>
-        ParkingSession.Open(Slot.Id, Vehicle.Id, User.Id, Tariff, startedAt, startedAt.AddHours(2)).Value;
+        ParkingSession.Open(Slot.Id, Location, Vehicle.Id, User.Id, Tariff, startedAt, startedAt.AddHours(2)).Value;
+
+    public SessionLocation Location => new(Park.Id, Park.ZoneId, Slot.VehicleType);
 }

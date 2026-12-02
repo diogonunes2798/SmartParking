@@ -154,6 +154,10 @@ namespace Parking.Infrastructure.Postgres.Persistence.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("ended_at");
 
+                    b.Property<Guid>("ParkId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("park_id");
+
                     b.Property<DateTimeOffset>("PlannedEndAt")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("planned_end_at");
@@ -183,6 +187,16 @@ namespace Parking.Infrastructure.Postgres.Persistence.Migrations
                     b.Property<Guid>("VehicleId")
                         .HasColumnType("uuid")
                         .HasColumnName("vehicle_id");
+
+                    b.Property<string>("VehicleType")
+                        .IsRequired()
+                        .HasMaxLength(16)
+                        .HasColumnType("character varying(16)")
+                        .HasColumnName("vehicle_type");
+
+                    b.Property<Guid>("ZoneId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("zone_id");
 
                     b.Property<uint>("xmin")
                         .IsConcurrencyToken()

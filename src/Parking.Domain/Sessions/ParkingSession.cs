@@ -23,6 +23,15 @@ public sealed class ParkingSession
 
     public Guid TariffId { get; private set; }
 
+    /// <summary>The slot's park when the session opened (F4-D4).</summary>
+    public Guid ParkId { get; private set; }
+
+    /// <summary>That park's zone when the session opened (F4-D4).</summary>
+    public Guid ZoneId { get; private set; }
+
+    /// <summary>The slot's vehicle type when the session opened, not the parked vehicle's (F4-D11).</summary>
+    public VehicleType VehicleType { get; private set; }
+
     public DateTimeOffset StartedAt { get; private set; }
 
     public DateTimeOffset PlannedEndAt { get; private set; }
@@ -35,12 +44,14 @@ public sealed class ParkingSession
 
     public static Result<ParkingSession> Open(
         Guid slotId,
+        SessionLocation location,
         Guid vehicleId,
         Guid userId,
         Tariff tariff,
         DateTimeOffset startedAt,
         DateTimeOffset plannedEndAt)
     {
+        ArgumentNullException.ThrowIfNull(location);
         ArgumentNullException.ThrowIfNull(tariff);
         Instants.RequireUtc(startedAt, nameof(startedAt));
         Instants.RequireUtc(plannedEndAt, nameof(plannedEndAt));
@@ -62,6 +73,9 @@ public sealed class ParkingSession
             VehicleId = vehicleId,
             UserId = userId,
             TariffId = tariff.Id,
+            ParkId = location.ParkId,
+            ZoneId = location.ZoneId,
+            VehicleType = location.VehicleType,
             StartedAt = startedAt,
             PlannedEndAt = plannedEndAt,
             Status = SessionStatus.Open,

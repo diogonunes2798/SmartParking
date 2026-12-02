@@ -29,7 +29,7 @@ public sealed class UnitOfWorkTests(PostgresFixture fixture)
         var data = await Seed.BasicAsync(fixture, ct);
         var otherVehicle = await Seed.VehicleAsync(fixture, ct);
         await Seed.InScopeAsync(fixture, s => s.GetRequiredService<ISessionRepository>().Add(data.OpenSession(Start)), ct);
-        var second = ParkingSession.Open(data.Slot.Id, otherVehicle.Id, otherVehicle.UserId, data.Tariff, Start, Start.AddHours(1)).Value;
+        var second = ParkingSession.Open(data.Slot.Id, data.Location, otherVehicle.Id, otherVehicle.UserId, data.Tariff, Start, Start.AddHours(1)).Value;
 
         var result = await Seed.InScopeAsync(fixture, s => s.GetRequiredService<ISessionRepository>().Add(second), ct);
 
@@ -43,7 +43,7 @@ public sealed class UnitOfWorkTests(PostgresFixture fixture)
         var data = await Seed.BasicAsync(fixture, ct);
         var otherPlace = await Seed.BasicAsync(fixture, ct);
         await Seed.InScopeAsync(fixture, s => s.GetRequiredService<ISessionRepository>().Add(data.OpenSession(Start)), ct);
-        var second = ParkingSession.Open(otherPlace.Slot.Id, data.Vehicle.Id, data.User.Id, otherPlace.Tariff, Start, Start.AddHours(1)).Value;
+        var second = ParkingSession.Open(otherPlace.Slot.Id, otherPlace.Location, data.Vehicle.Id, data.User.Id, otherPlace.Tariff, Start, Start.AddHours(1)).Value;
 
         var result = await Seed.InScopeAsync(fixture, s => s.GetRequiredService<ISessionRepository>().Add(second), ct);
 
@@ -141,7 +141,7 @@ public sealed class UnitOfWorkTests(PostgresFixture fixture)
         var copy = await scope.ServiceProvider.GetRequiredService<ISessionRepository>().GetAsync(id, ct);
         Assert.Equal(SessionStatus.Paid, copy!.Status);
         // The domain refuses to pay twice; rebuild an equivalent closed session to forge a second payment.
-        var forged = ParkingSession.Open(copy.SlotId, copy.VehicleId, copy.UserId, tariff, copy.StartedAt, copy.PlannedEndAt).Value;
+        var forged = ParkingSession.Open(copy.SlotId, new SessionLocation(copy.ParkId, copy.ZoneId, copy.VehicleType), copy.VehicleId, copy.UserId, tariff, copy.StartedAt, copy.PlannedEndAt).Value;
         forged.Close(copy.EndedAt!.Value, tariff);
         typeof(ParkingSession).GetProperty(nameof(ParkingSession.Id))!.SetValue(forged, copy.Id);
         return forged;

@@ -120,5 +120,11 @@ public sealed class ChangesWithOpenSessionsTests(ApiFactory factory, PostgresFix
         Assert.Equal(world.TariffId, session.GetProperty("tariffId").GetGuid());
         Assert.Equal(3.00m, session.GetProperty("amount").GetDecimal());   // fixed 2.00 EUR/h, not the new zone's 9.00
         Assert.Equal(1, await SessionApi.PaymentsAsync(postgres, open, ct));
+
+        // Revenue is attributed to the park, zone and slot type fixed at opening (F4-D4, F4-D11).
+        var paid = await SessionApi.OutboxPayloadAsync(postgres, open, "sessions.paid", ct);
+        Assert.Equal(world.ParkId, paid.GetProperty("parkId").GetGuid());
+        Assert.Equal(world.ZoneId, paid.GetProperty("zoneId").GetGuid());
+        Assert.Equal("Car", paid.GetProperty("vehicleType").GetString());
     }
 }

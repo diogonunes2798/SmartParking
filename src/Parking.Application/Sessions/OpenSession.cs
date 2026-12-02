@@ -51,7 +51,8 @@ public sealed class OpenSession(
             return Result.Failure<ParkingSession>(SessionErrors.NoTariff());
         }
 
-        var opened = ParkingSession.Open(slot.Id, vehicle.Id, userId, tariff, now, plannedEndAt);
+        var location = new SessionLocation(park.Id, park.ZoneId, slot.VehicleType);
+        var opened = ParkingSession.Open(slot.Id, location, vehicle.Id, userId, tariff, now, plannedEndAt);
         if (!opened.IsSuccess)
         {
             return opened;
