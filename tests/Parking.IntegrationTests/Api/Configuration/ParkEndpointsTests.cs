@@ -38,6 +38,8 @@ public sealed class ParkEndpointsTests(ApiFactory factory, PostgresFixture postg
     [InlineData("", 10, 38.7)]           // blank name
     [InlineData("Baixa", 0, 38.7)]       // capacity must be positive (spec section 5)
     [InlineData("Baixa", 10, 91.0)]      // latitude out of range
+    [InlineData("Baixa", 10, 86.0)]      // beyond what the availability geography holds (F4-LAT)
+    [InlineData("Baixa", 10, -85.06)]
     public async Task Create_InvalidBody_Returns400ValidationFailed(string name, int capacity, double latitude)
     {
         var ct = TestContext.Current.CancellationToken;
@@ -47,6 +49,19 @@ public sealed class ParkEndpointsTests(ApiFactory factory, PostgresFixture postg
 
         var problem = await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation-failed", ct);
         Assert.Equal(JsonValueKind.Object, problem.GetProperty("errors").ValueKind);
+    }
+
+    [Theory]
+    [InlineData(85.05112878)]
+    [InlineData(-85.05112878)]
+    public async Task Create_LatitudeAtTheLimit_Returns201(double latitude)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = OperatorApi.Client(factory);
+
+        using var response = await client.PostAsJsonAsync("/api/v1/parks", OperatorApi.ParkBody(latitude: latitude), ct);
+
+        Assert.Equal(HttpStatusCode.Created, response.StatusCode);
     }
 
     [Fact]
