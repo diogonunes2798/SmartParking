@@ -24,3 +24,6 @@
 
 # Project additions: compressed archives (NDJSON + gzip) and raw results
 *.gz binary
+
+# Raw measurements are kept byte for byte as written (results/raw is never edited).
+results/raw/** -text
