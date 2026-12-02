@@ -83,6 +83,7 @@ powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, 
 powershell -File scripts/reset.ps1 -RegenerateCertificates         # idem, com certificados novos; necessário depois de alterar certificados ou utilizadores
 docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)
 powershell -File scripts/smoke-h.ps1                                # prova de ponta a ponta no compose (HTTPS, ACL, MongoDB, workers)
+powershell -File scripts/run-i1.ps1                                 # I1 no compose (comando send do simulador); grava em results/raw/i1/
 dotnet tool restore                   # dotnet-ef 10.0.15, ferramenta local (dotnet-tools.json)
 dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output-dir Persistence/Migrations
 dotnet ef migrations script --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output <ficheiro>.sql
