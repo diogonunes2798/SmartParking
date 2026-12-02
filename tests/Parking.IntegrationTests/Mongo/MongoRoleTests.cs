@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using Parking.Application.Analytics;
 using Parking.Application.Ingestion;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
@@ -39,6 +40,10 @@ public sealed class MongoRoleTests(AuthMongoFixture mongo) : IClassFixture<AuthM
         var stale = await services.GetRequiredService<IStalePendingEvents>().ListAsync(now.AddMinutes(1), null, 10, Ct);
         await services.GetRequiredService<IPendingEvents>().ClearAsync([eventId], Ct);
         var afterClear = await services.GetRequiredService<IStalePendingEvents>().ListAsync(now.AddMinutes(1), null, 10, Ct);
+        var history = services.GetRequiredService<IOccupancyHistory>();
+        var received = await history.ReceivedSinceAsync(now.AddMinutes(-1), now, null, Ct);
+        var latest = await history.LatestBeforeAsync([slotId], now.AddMinutes(1), Ct);
+        var between = await history.BetweenAsync([slotId], now.AddMinutes(-1), now.AddMinutes(1), Ct);
         var rejected = await services.GetRequiredService<IRejectedEventStore>().TryRecordAsync(
             new RejectedEvent(Guid.CreateVersion7(), now, "validation-failed", new Dictionary<string, string[]>(), "{}", 2, false), Ct);
 
@@ -47,6 +52,9 @@ public sealed class MongoRoleTests(AuthMongoFixture mongo) : IClassFixture<AuthM
         Assert.Contains(stale, e => e.EventId == eventId);
         Assert.DoesNotContain(afterClear, e => e.EventId == eventId);
         Assert.True(rejected);
+        Assert.Contains(received, slot => slot.SlotId == slotId);
+        Assert.Equal([eventId], latest.Select(e => e.EventId));
+        Assert.Equal([eventId], between.Select(e => e.EventId));
     }
 
     [Fact]

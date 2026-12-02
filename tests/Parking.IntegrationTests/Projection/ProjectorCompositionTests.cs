@@ -2,12 +2,14 @@ extern alias workers;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Parking.Application.Analytics;
 using Parking.Application.DomainProjection;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
 using Parking.IntegrationTests.Api;
 using Parking.IntegrationTests.Fixtures;
+using workers::Parking.Workers.Analytics;
 using workers::Parking.Workers.Composition;
 using workers::Parking.Workers.DomainProjection;
 using workers::Parking.Workers.Outbox;
@@ -36,6 +38,10 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         Assert.NotNull(services.GetRequiredService<ConfigurationProjector>());
         Assert.Single(services.GetServices<IHostedService>().OfType<OutboxReconcilerWorker>());
         Assert.NotNull(services.GetRequiredService<OutboxReconciler>());
+        Assert.Single(services.GetServices<IHostedService>().OfType<RevenueProjectorWorker>());
+        Assert.NotNull(services.GetRequiredService<RevenueProjector>());
+        Assert.Single(services.GetServices<IHostedService>().OfType<OccupancyAggregationWorker>());
+        Assert.NotNull(services.GetRequiredService<OccupancyAggregator>());
     }
 
     [Fact]
@@ -51,6 +57,9 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         Assert.Null(services.GetService<ConfigurationProjector>());
         Assert.Empty(services.GetServices<IHostedService>().OfType<OutboxReconcilerWorker>());
         Assert.Null(services.GetService<OutboxReconciler>());
+        Assert.Null(services.GetService<RevenueProjector>());
+        // Aggregation of V-PG and V-MG is wired in F6.
+        Assert.Null(services.GetService<OccupancyAggregator>());
     }
 
     [Fact]
@@ -61,6 +70,8 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         var hosted = services.GetServices<IHostedService>();
         Assert.Single(hosted.OfType<OccupancyProjectorWorker>());
         Assert.Single(hosted.OfType<ConfigurationProjectorWorker>());
+        Assert.Single(hosted.OfType<RevenueProjectorWorker>());
+        Assert.Empty(hosted.OfType<OccupancyAggregationWorker>());
         Assert.Empty(hosted.OfType<OutboxPublisherWorker>());
         Assert.Empty(hosted.OfType<OccupancyRepublisherWorker>());
         Assert.Empty(hosted.OfType<OutboxReconcilerWorker>());

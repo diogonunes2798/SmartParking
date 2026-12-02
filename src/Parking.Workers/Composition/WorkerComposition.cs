@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Diagnostics.HealthChecks;
+using Parking.Application.Analytics;
 using Parking.Application.Diagnostics;
 using Parking.Application.DomainProjection;
 using Parking.Application.Messaging;
@@ -8,6 +9,7 @@ using Parking.Infrastructure.Mongo;
 using Parking.Infrastructure.Postgres;
 using Parking.Infrastructure.Redis;
 using Parking.Telemetry;
+using Parking.Workers.Analytics;
 using Parking.Workers.DomainProjection;
 using Parking.Workers.Health;
 using Parking.Workers.Outbox;
@@ -45,6 +47,7 @@ internal static class WorkerComposition
                 services.AddOccupancyProjection(configuration);
                 services.AddOccupancyRepublishing(configuration, singletons);
                 services.AddDomainProjection(configuration, singletons);
+                services.AddAggregation(configuration, singletons);
                 break;
             case "VPG":
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
@@ -149,6 +152,24 @@ internal static class WorkerComposition
         if (runReconciler)
         {
             services.AddHostedService<OutboxReconcilerWorker>();
+        }
+
+        return services;
+    }
+
+    private static IServiceCollection AddAggregation(this IServiceCollection services, IConfiguration configuration, bool runWorker)
+    {
+        var settings = configuration.GetSection(AggregationSettings.SectionName).Get<AggregationSettings>() ?? new AggregationSettings();
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.Interval, TimeSpan.Zero, "Aggregation:Interval");
+        ArgumentOutOfRangeException.ThrowIfLessThan(settings.SettleDelay, TimeSpan.Zero, "Aggregation:SettleDelay");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.Overlap, TimeSpan.Zero, "Aggregation:Overlap");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.ChunkHours, "Aggregation:ChunkHours");
+
+        services.AddSingleton(settings);
+        services.AddSingleton<OccupancyAggregator>();
+        if (runWorker)
+        {
+            services.AddHostedService<OccupancyAggregationWorker>();
         }
 
         return services;

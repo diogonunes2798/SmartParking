@@ -1,10 +1,12 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MongoDB.Driver;
+using Parking.Application.Analytics;
 using Parking.Application.Ingestion;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
 using Parking.Application.Security;
+using Parking.Infrastructure.Mongo.Analytics;
 using Parking.Infrastructure.Mongo.Ingestion;
 
 namespace Parking.Infrastructure.Mongo;
@@ -47,6 +49,7 @@ public static class MongoServiceCollectionExtensions
         services.AddSingleton<IRejectedEventStore, MongoRejectedEventStore>();
         services.AddSingleton<IPendingEvents, MongoPendingEvents>();
         services.AddSingleton<IStalePendingEvents, MongoStalePendingEvents>();
+        services.AddSingleton<IOccupancyHistory, MongoOccupancyHistory>();
         services.AddHealthChecks()
             .AddCheck<MongoHealthCheck>("mongo", failureStatus: null, tags: [readinessTag], timeout: checkTimeout);
 

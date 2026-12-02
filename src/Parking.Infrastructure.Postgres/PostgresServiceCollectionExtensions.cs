@@ -51,6 +51,8 @@ public static class PostgresServiceCollectionExtensions
         services.AddSingleton<ITopologySource, PostgresTopologySource>();
         services.AddSingleton<IInbox, PostgresInbox>();
         services.AddSingleton<IRevenueLedger, PostgresRevenueLedger>();
+        services.AddSingleton<IAnalyticsSlotSource, PostgresAnalyticsSlotSource>();
+        services.AddSingleton<IOccupancySummaryStore, PostgresOccupancySummaryStore>();
         services.AddSingleton<IOutboxReconciliationStore, PostgresOutboxReconciliationStore>();
 
         services.AddHealthChecks()
