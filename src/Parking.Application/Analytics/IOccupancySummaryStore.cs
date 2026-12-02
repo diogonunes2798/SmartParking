@@ -11,4 +11,10 @@ public interface IOccupancySummaryStore
     /// state. The archived boundary is never written here.
     /// </summary>
     Task SaveAsync(IReadOnlyCollection<OccupancyHour> hours, AggregationState state, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Moves the archived boundary forward to <paramref name="boundary"/>, never back, and returns it.
+    /// Only the lifecycle calls it, before setting any event to expire.
+    /// </summary>
+    Task<DateTimeOffset> AdvanceArchivedBoundaryAsync(DateTimeOffset boundary, CancellationToken cancellationToken);
 }

@@ -5,6 +5,7 @@ using Npgsql;
 using Parking.Application.Analytics;
 using Parking.Application.Auditing;
 using Parking.Application.Ingestion;
+using Parking.Application.Lifecycle;
 using Parking.Application.Messaging;
 using Parking.Application.Parks;
 using Parking.Application.Persistence;
@@ -52,6 +53,7 @@ public static class PostgresServiceCollectionExtensions
         services.AddSingleton<IInbox, PostgresInbox>();
         services.AddSingleton<IRevenueLedger, PostgresRevenueLedger>();
         services.AddSingleton<IAnalyticsReports, PostgresAnalyticsReports>();
+        services.AddSingleton<IArchiveCatalog, PostgresArchiveCatalog>();
         services.AddSingleton<IAnalyticsSlotSource, PostgresAnalyticsSlotSource>();
         services.AddSingleton<IOccupancySummaryStore, PostgresOccupancySummaryStore>();
         services.AddSingleton<IOutboxReconciliationStore, PostgresOutboxReconciliationStore>();

@@ -3,10 +3,12 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using MongoDB.Driver;
 using Parking.Application.Analytics;
 using Parking.Application.Ingestion;
+using Parking.Application.Lifecycle;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
 using Parking.Application.Security;
 using Parking.Infrastructure.Mongo.Analytics;
+using Parking.Infrastructure.Mongo.Archive;
 using Parking.Infrastructure.Mongo.Ingestion;
 
 namespace Parking.Infrastructure.Mongo;
@@ -53,6 +55,18 @@ public static class MongoServiceCollectionExtensions
         services.AddHealthChecks()
             .AddCheck<MongoHealthCheck>("mongo", failureStatus: null, tags: [readinessTag], timeout: checkTimeout);
 
+        return services;
+    }
+
+    /// <summary>
+    /// The lifecycle's access to the events and its compressed files (spec section 7.4). Only the
+    /// Workers host calls it; the file archive needs <see cref="LifecycleSettings.ArchiveDirectory"/>
+    /// when it is used, which is only when the lifecycle is enabled.
+    /// </summary>
+    public static IServiceCollection AddMongoArchive(this IServiceCollection services)
+    {
+        services.AddSingleton<IArchivableEvents, MongoArchivableEvents>();
+        services.AddSingleton<IEventArchive, GzipEventArchive>();
         return services;
     }
 }

@@ -1,3 +1,5 @@
+using Parking.Application.Diagnostics;
+
 namespace Parking.Application.Analytics;
 
 /// <summary>
@@ -15,6 +17,7 @@ public sealed class OccupancyAggregator(
     IOccupancyHistory history,
     IOccupancySummaryStore store,
     AggregationSettings settings,
+    AnalyticsMetrics metrics,
     TimeProvider clock)
 {
     private static readonly long HourMs = (long)TimeSpan.FromHours(1).TotalMilliseconds;
@@ -44,10 +47,10 @@ public sealed class OccupancyAggregator(
         // The first hour each slot needs: the hours not computed yet (all of them for events older than
         // anything computed so far, which extend the history of every slot), or the hour of its late events.
         var newFrom = state is not null && from < state.From ? from : until;
-        var late = received.ToDictionary(slot => slot.SlotId, slot => Max(FloorHour(slot.EarliestOccurredAt), floor));
+        var lateStart = received.ToDictionary(slot => slot.SlotId, slot => Max(FloorHour(slot.EarliestOccurredAt), floor));
         var needed = catalog.ToDictionary(
             slot => slot.SlotId,
-            slot => late.TryGetValue(slot.SlotId, out var first) ? Min(first, newFrom) : newFrom);
+            slot => lateStart.TryGetValue(slot.SlotId, out var first) ? Min(first, newFrom) : newFrom);
 
         var written = 0;
         var progress = new AggregationState(from, until, state?.ReceivedWatermark ?? DateTimeOffset.UnixEpoch, state?.ArchivedBefore);
@@ -64,7 +67,9 @@ public sealed class OccupancyAggregator(
         }
 
         await store.SaveAsync([], progress with { ReceivedWatermark = startedAt }, cancellationToken);
-        return new AggregationResult(written, received.Sum(slot => slot.BeforeBoundary));
+        var late = received.Sum(slot => slot.BeforeBoundary);
+        metrics.RecordLateBeforeArchive(late);
+        return new AggregationResult(written, late);
     }
 
     private async Task<List<OccupancyHour>> ComputeAsync(

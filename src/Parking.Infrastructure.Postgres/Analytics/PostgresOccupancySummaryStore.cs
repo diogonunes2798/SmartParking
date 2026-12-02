@@ -91,6 +91,18 @@ internal sealed class PostgresOccupancySummaryStore(NpgsqlDataSource dataSource)
         await transaction.CommitAsync(cancellationToken);
     }
 
+    public async Task<DateTimeOffset> AdvanceArchivedBoundaryAsync(DateTimeOffset boundary, CancellationToken cancellationToken)
+    {
+        // GREATEST ignores the null of a boundary never set.
+        await using var command = dataSource.CreateCommand(
+            "UPDATE analytics.aggregation_state SET archived_before = GREATEST(archived_before, $1) RETURNING archived_before");
+        command.Parameters.Add(Instant(boundary));
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        return await reader.ReadAsync(cancellationToken)
+            ? reader.GetFieldValue<DateTimeOffset>(0)
+            : throw new InvalidOperationException("The archived boundary cannot be set before the first aggregation.");
+    }
+
     private static async Task WriteHoursAsync(
         NpgsqlConnection connection, NpgsqlTransaction transaction, string sql, IReadOnlyCollection<OccupancyHour> hours, CancellationToken cancellationToken)
     {

@@ -40,25 +40,37 @@ internal sealed class AggregationWorld : IAsyncDisposable
     private NpgsqlDataSource DataSource => workers.GetRequiredService<NpgsqlDataSource>();
 
     public static async Task<AggregationWorld> CreateAsync(
-        PostgresFixture postgres, MongoFixture mongo, RedisFixture redis, DateTimeOffset now, string postgresOptions = "")
+        PostgresFixture postgres,
+        MongoFixture mongo,
+        RedisFixture redis,
+        DateTimeOffset now,
+        string postgresOptions = "",
+        Dictionary<string, string?>? settings = null,
+        Action<IServiceCollection>? configure = null)
     {
         var name = $"aggregation_{Guid.CreateVersion7():N}";
         var connectionString = await postgres.CreateMigratedDatabaseAsync(name, TestContext.Current.CancellationToken);
-        var configuration = new ConfigurationBuilder().AddInMemoryCollection(new Dictionary<string, string?>
+        var values = new Dictionary<string, string?>
         {
             ["Persistence:Variant"] = "H",
             ["ConnectionStrings:Postgres"] = connectionString + postgresOptions,
             ["ConnectionStrings:Mongo"] = mongo.ConnectionString,
             ["ConnectionStrings:Redis"] = redis.ConnectionString,
             ["Mongo:Database"] = name,
-        }).Build();
+        };
+        foreach (var (key, value) in settings ?? [])
+        {
+            values[key] = value;
+        }
+
+        var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
         var clock = new FakeTimeProvider(now);
-        var services = new ServiceCollection()
+        var collection = new ServiceCollection()
             .AddLogging()
             .AddWorkers(configuration)
-            .AddSingleton<TimeProvider>(clock)
-            .BuildServiceProvider();
-        return new AggregationWorld(services, clock, name);
+            .AddSingleton<TimeProvider>(clock);
+        configure?.Invoke(collection);
+        return new AggregationWorld(collection.BuildServiceProvider(), clock, name);
     }
 
     /// <summary>A park with its zone and one slot per entry (vehicle type, active).</summary>

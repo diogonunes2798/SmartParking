@@ -2,6 +2,7 @@ using Microsoft.Extensions.Diagnostics.HealthChecks;
 using Parking.Application.Analytics;
 using Parking.Application.Diagnostics;
 using Parking.Application.DomainProjection;
+using Parking.Application.Lifecycle;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
@@ -165,11 +166,24 @@ internal static class WorkerComposition
         ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.Overlap, TimeSpan.Zero, "Aggregation:Overlap");
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(settings.ChunkHours, "Aggregation:ChunkHours");
 
+        var lifecycle = configuration.GetSection(LifecycleSettings.SectionName).Get<LifecycleSettings>() ?? new LifecycleSettings();
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(lifecycle.RetentionDays, "Lifecycle:RetentionDays");
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(lifecycle.Interval, TimeSpan.Zero, "Lifecycle:Interval");
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(lifecycle.BatchSize, "Lifecycle:BatchSize");
+        if (lifecycle.Enabled)
+        {
+            ArgumentException.ThrowIfNullOrWhiteSpace(lifecycle.ArchiveDirectory, "Lifecycle:ArchiveDirectory");
+        }
+
         services.AddSingleton(settings);
+        services.AddSingleton(lifecycle);
+        services.AddSingleton<AnalyticsMetrics>();
         services.AddSingleton<OccupancyAggregator>();
+        services.AddMongoArchive();
+        services.AddSingleton<LifecycleRunner>();
         if (runWorker)
         {
-            services.AddHostedService<OccupancyAggregationWorker>();
+            services.AddHostedService<AnalyticsWorker>();
         }
 
         return services;

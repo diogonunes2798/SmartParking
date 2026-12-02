@@ -57,6 +57,25 @@ public sealed class MongoOccupancyHistoryTests(PostgresFixture postgres, MongoFi
 
         AssertPlan(atLatest, "ix_slot_occurred_desc");
         Assert.DoesNotContain("\"indexName\" : \"ix_park_occurred\"", atLatest, StringComparison.Ordinal);
+        // The lifecycle's selection: one branch per slot, older than its anchor.
+        var selection = (await database.RunCommandAsync<BsonDocument>(
+            new BsonDocument
+            {
+                {
+                    "explain", new BsonDocument
+                    {
+                        { "find", "occupancy_events" },
+                        { "filter", Parking.Infrastructure.Mongo.Archive.MongoArchivableEvents.SelectFilter(branches, now.UtcDateTime) },
+                        { "hint", Parking.Infrastructure.Mongo.Archive.MongoArchivableEvents.SelectIndex },
+                    }
+                },
+                { "verbosity", "queryPlanner" },
+            },
+            cancellationToken: Ct))["queryPlanner"]["winningPlan"].ToJson();
+
+        AssertPlan(selection, "ix_slot_occurred_desc");
+        Assert.DoesNotContain("ttl_expire_at", selection, StringComparison.Ordinal);
+        Assert.DoesNotContain("\"indexName\" : \"ix_received\"", selection, StringComparison.Ordinal);
         AssertPlan(received, "ix_received");
         AssertPlan(latest, "ix_slot_occurred_desc");
         // One index seek per slot, not a read of its whole history.

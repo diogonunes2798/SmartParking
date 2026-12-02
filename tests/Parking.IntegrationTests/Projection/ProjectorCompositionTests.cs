@@ -40,7 +40,7 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         Assert.NotNull(services.GetRequiredService<OutboxReconciler>());
         Assert.Single(services.GetServices<IHostedService>().OfType<RevenueProjectorWorker>());
         Assert.NotNull(services.GetRequiredService<RevenueProjector>());
-        Assert.Single(services.GetServices<IHostedService>().OfType<OccupancyAggregationWorker>());
+        Assert.Single(services.GetServices<IHostedService>().OfType<AnalyticsWorker>());
         Assert.NotNull(services.GetRequiredService<OccupancyAggregator>());
     }
 
@@ -71,7 +71,7 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         Assert.Single(hosted.OfType<OccupancyProjectorWorker>());
         Assert.Single(hosted.OfType<ConfigurationProjectorWorker>());
         Assert.Single(hosted.OfType<RevenueProjectorWorker>());
-        Assert.Empty(hosted.OfType<OccupancyAggregationWorker>());
+        Assert.Empty(hosted.OfType<AnalyticsWorker>());
         Assert.Empty(hosted.OfType<OutboxPublisherWorker>());
         Assert.Empty(hosted.OfType<OccupancyRepublisherWorker>());
         Assert.Empty(hosted.OfType<OutboxReconcilerWorker>());
