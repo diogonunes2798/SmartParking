@@ -327,7 +327,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **5. Ciclo de vida:** arquivo, verificação, `expireAt`, interruptor, relógio simulado.  
   **Skills:** `tdd`, `configuration`  
   **Pronto:** teste que prova que nada expira sem arquivo verificado.
-- [ ] **6. Reconstrução do estado** e `scripts/fault-redis.ps1`, incluindo as mensagens de domínio por consumir (Q10).  
+- [x] **6. Reconstrução do estado** e `scripts/fault-redis.ps1`, incluindo as mensagens de domínio por consumir (Q10).  
   **Skills:** `tdd`, `resilience`  
   **Pronto:** H1 verde.
 - [ ] **7. Evolução do esquema:** campos novos em `metadata`, novo tipo de sensor e sonda de 100 ms.  

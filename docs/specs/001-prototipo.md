@@ -143,6 +143,7 @@ Coleção `occupancy_events` (coleção normal, para permitir `_id` único):
 | `stream:occupancy` | stream | eventos de sensores a projetar |
 | `stream:domain` | stream | eventos publicados pelo outbox |
 | `state:ready` | string | marca de estado reconstruído |
+| `state:rebuild` | string | *token* da reconstrução em curso (F4-REBUILD) |
 
 `appendfsync always`, primário com réplica, instância sem *cluster*. Os *streams* têm comprimento máximo aproximado, configurável.
 
@@ -177,7 +178,7 @@ Garantia: um evento com resposta `202` está confirmado na maioria dos nós do M
 
 ### 7.3 Reconstrução do estado (H1)
 
-Se `state:ready` não existir: marcar o serviço de disponibilidade como indisponível (503), recriar os grupos de consumidores, carregar a configuração do PostgreSQL, aplicar o último evento de cada lugar a partir do MongoDB com o mesmo *script* Lua, correr o reconciliador do outbox (Q10) e definir `state:ready`. Um lugar sem eventos ativos fica livre. Alvo: menos de 60 s para 5 000 lugares.
+Um serviço em `workers-1` verifica `state:ready` a cada segundo, também no arranque a frio. Se não existir, a disponibilidade responde 503 e o serviço (F4-REBUILD): grava um *token* em `state:rebuild`; cria os grupos de consumidores; carrega parques e lugares do PostgreSQL com a versão da entidade; aplica os eventos do último instante de cada lugar a partir do MongoDB com o mesmo *script* Lua; corre o reconciliador do outbox (Q10) com idade zero; e define `state:ready` só se o *token* ainda existir. Um lugar sem eventos fica livre. Os projetores continuam a consumir, porque o resultado não depende da ordem. Alvo: menos de 60 s para 5 000 lugares.
 
 ### 7.4 Agregação e ciclo de vida
 
