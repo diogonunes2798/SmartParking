@@ -330,7 +330,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **6. Reconstrução do estado** e `scripts/fault-redis.ps1`, incluindo as mensagens de domínio por consumir (Q10).  
   **Skills:** `tdd`, `resilience`  
   **Pronto:** H1 verde.
-- [ ] **7. Evolução do esquema:** campos novos em `metadata`, novo tipo de sensor e sonda de 100 ms.  
+- [x] **7. Evolução do esquema:** campos novos em `metadata`, novo tipo de sensor e sonda de 100 ms.  
   **Skills:** `tdd`  
   **Pronto:** I1 e I2 verdes.
 - [ ] **8. Pesquisa por raio.**  

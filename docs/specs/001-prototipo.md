@@ -124,6 +124,7 @@ Coleção `occupancy_events` (coleção normal, para permitir `_id` único):
 }
 ```
 
+- `sensorType` é texto livre e `metadata` não tem esquema: um novo tipo de sensor não exige migração, índice nem reinício (I1), e os eventos antigos, sem estes campos, continuam legíveis (I2). O que a sonda e o I1 contam como indisponibilidade está em F4-I1.
 - Índices: `{parkId, occurredAt}`, `{slotId, occurredAt desc}`, `{receivedAt}`, parcial `{pending, receivedAt}` com filtro `pending: true`, TTL em `expireAt`.
 - Coleção `rejected_events` para mensagens inválidas (A4), com TTL de 30 dias pelo relógio real (F3-D8).
 - Conjunto replicado de três nós, escrita com `w: majority` e `j: true`, leituras no primário.
