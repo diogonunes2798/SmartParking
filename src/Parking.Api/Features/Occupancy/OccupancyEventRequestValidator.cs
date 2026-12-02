@@ -28,6 +28,8 @@ internal sealed class OccupancyEventRequestValidator : AbstractValidator<Occupan
         RuleFor(request => request.SensorType).MaximumLength(64);
         RuleFor(request => request.Metadata)
             .Must(metadata => metadata is null || metadata.Value.ValueKind == JsonValueKind.Object)
-            .WithMessage("'Metadata' must be a JSON object.");
+            .WithMessage("'Metadata' must be a JSON object.")
+            .Must(metadata => metadata is not { ValueKind: JsonValueKind.Object } value || MetadataRules.IsStorable(value))
+            .WithMessage("'Metadata' names must be unique and not start with '$'; numbers must fit a 64-bit integer or a finite double.");
     }
 }

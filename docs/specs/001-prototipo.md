@@ -221,7 +221,7 @@ Evento de ocupação:
   "sensorType": "multi-v2", "metadata": { "co2Ppm": 520 } }
 ```
 
-Obrigatórios: `eventId`, `sensorId`, `slotId`, `type`, `occurredAt`.
+Obrigatórios: `eventId`, `sensorId`, `slotId`, `type`, `occurredAt`. `metadata` é um objeto JSON com qualquer campo, exceto nomes começados por `$`, repetidos ou com carácter nulo, e números fora de inteiro de 64 bits ou `double` finito (F4-META). Um `sensorType` ou um campo novo não exige alteração ao sistema.
 
 Códigos de erro mínimos: `validation-failed`, `not-found`, `sessions.slot-already-occupied`, `sessions.invalid-state`, `stale-version`, `tariffs.overlap`, `availability.rebuilding`.
 
