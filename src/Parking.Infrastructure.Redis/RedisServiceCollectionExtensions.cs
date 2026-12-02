@@ -5,6 +5,7 @@ using Parking.Application.DomainProjection;
 using Parking.Application.Ingestion;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
+using Parking.Application.Rebuild;
 using Parking.Application.Republishing;
 using Parking.Infrastructure.Redis.DomainProjection;
 using Parking.Infrastructure.Redis.Ingestion;
@@ -88,6 +89,16 @@ public static class RedisServiceCollectionExtensions
         services.AddSingleton<IConfigurationProjection, RedisConfigurationProjection>();
         services.AddSingleton<IDomainBacklog, RedisDomainBacklog>();
         services.AddSingleton<IDomainStreamHistory, RedisDomainStreamHistory>();
+        return services;
+    }
+
+    /// <summary>
+    /// Variant H, Workers host: the writes of the availability rebuild (spec section 7.3). Needs the
+    /// projection settings, whose group it creates.
+    /// </summary>
+    public static IServiceCollection AddAvailabilityRebuildInfrastructure(this IServiceCollection services)
+    {
+        services.AddSingleton<IAvailabilityRebuildStore, RedisAvailabilityRebuildStore>();
         return services;
     }
 

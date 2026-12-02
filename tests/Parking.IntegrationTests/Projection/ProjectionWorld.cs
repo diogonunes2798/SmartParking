@@ -55,7 +55,7 @@ internal sealed class ProjectionWorld : IAsyncDisposable
 
     public string StreamKey { get; } = $"stream:occupancy:test:{Guid.CreateVersion7():N}";
 
-    /// <summary>The <c>state:ready</c> marker of this world, which a test sets as the rebuild (F5) will.</summary>
+    /// <summary>The <c>state:ready</c> marker of this world, which a test sets as the rebuild does.</summary>
     public string ReadyKey { get; } = $"state:ready:test:{Guid.CreateVersion7():N}";
 
     public string Group { get; } = $"projectors-{Guid.CreateVersion7():N}";

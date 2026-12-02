@@ -215,6 +215,8 @@ internal sealed class DomainWorld : IAsyncDisposable
             ["Projection:GroupName"] = $"projectors-{Guid.CreateVersion7():N}",
             ["DomainProjection:ClaimInterval"] = "00:00:00",
             ["OutboxReconciler:Age"] = "00:01:00",
+            // A host built from these values would otherwise rebuild into the shared Redis.
+            ["Rebuild:Enabled"] = "false",
         };
         foreach (var (key, value) in settings)
         {

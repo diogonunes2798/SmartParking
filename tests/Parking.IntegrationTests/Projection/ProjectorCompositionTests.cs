@@ -6,6 +6,7 @@ using Parking.Application.Analytics;
 using Parking.Application.DomainProjection;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
+using Parking.Application.Rebuild;
 using Parking.Application.Republishing;
 using Parking.IntegrationTests.Api;
 using Parking.IntegrationTests.Fixtures;
@@ -14,6 +15,7 @@ using workers::Parking.Workers.Composition;
 using workers::Parking.Workers.DomainProjection;
 using workers::Parking.Workers.Outbox;
 using workers::Parking.Workers.Projection;
+using workers::Parking.Workers.Rebuild;
 
 namespace Parking.IntegrationTests.Projection;
 
@@ -42,6 +44,8 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         Assert.NotNull(services.GetRequiredService<RevenueProjector>());
         Assert.Single(services.GetServices<IHostedService>().OfType<AnalyticsWorker>());
         Assert.NotNull(services.GetRequiredService<OccupancyAggregator>());
+        Assert.Single(services.GetServices<IHostedService>().OfType<AvailabilityRebuildWorker>());
+        Assert.NotNull(services.GetRequiredService<AvailabilityRebuilder>());
     }
 
     [Fact]
@@ -72,6 +76,7 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         Assert.Single(hosted.OfType<ConfigurationProjectorWorker>());
         Assert.Single(hosted.OfType<RevenueProjectorWorker>());
         Assert.Empty(hosted.OfType<AnalyticsWorker>());
+        Assert.Empty(hosted.OfType<AvailabilityRebuildWorker>());
         Assert.Empty(hosted.OfType<OutboxPublisherWorker>());
         Assert.Empty(hosted.OfType<OccupancyRepublisherWorker>());
         Assert.Empty(hosted.OfType<OutboxReconcilerWorker>());

@@ -10,4 +10,7 @@ public sealed record RedisAvailabilitySettings
     public const string SectionName = "Redis:Availability";
 
     public string ReadyKey { get; init; } = "state:ready";
+
+    /// <summary>Holds the token of the rebuild under way (F4-REBUILD).</summary>
+    public string RebuildKey { get; init; } = "state:rebuild";
 }

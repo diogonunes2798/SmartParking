@@ -13,7 +13,7 @@ namespace Parking.Application.Messaging;
 /// while MAXLEN trims real entries. The round ends by deleting the messages every consumer recorded.
 /// Messages republished while still in flight only cause duplicate deliveries.
 /// What the inbox does not cover: an inbox row for the configuration consumer asserts a write that
-/// lives in Redis; after a Redis loss only the F5 rebuild, which loads the configuration from
+/// lives in Redis; after a Redis loss only the rebuild, which loads the configuration from
 /// PostgreSQL (spec section 7.3), restores it, not this reconciler (F3-DOMAIN).
 /// </summary>
 public sealed class OutboxReconciler(
@@ -23,9 +23,13 @@ public sealed class OutboxReconciler(
     OutboxReconcilerSettings settings,
     TimeProvider clock)
 {
-    public async Task<OutboxReconcileResult> ReconcileAsync(CancellationToken cancellationToken)
+    public Task<OutboxReconcileResult> ReconcileAsync(CancellationToken cancellationToken) =>
+        ReconcileAsync(settings.Age, cancellationToken);
+
+    /// <summary>One round with another age; the rebuild uses zero (F4-D6).</summary>
+    public async Task<OutboxReconcileResult> ReconcileAsync(TimeSpan age, CancellationToken cancellationToken)
     {
-        var publishedBefore = clock.GetUtcNow() - settings.Age;
+        var publishedBefore = clock.GetUtcNow() - age;
         var (republished, stop) = await RepublishAsync(publishedBefore, cancellationToken);
 
         var deleted = 0;

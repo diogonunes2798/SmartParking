@@ -5,6 +5,7 @@ using Parking.Application.DomainProjection;
 using Parking.Application.Lifecycle;
 using Parking.Application.Messaging;
 using Parking.Application.Projection;
+using Parking.Application.Rebuild;
 using Parking.Application.Republishing;
 using Parking.Infrastructure.Mongo;
 using Parking.Infrastructure.Postgres;
@@ -15,6 +16,7 @@ using Parking.Workers.DomainProjection;
 using Parking.Workers.Health;
 using Parking.Workers.Outbox;
 using Parking.Workers.Projection;
+using Parking.Workers.Rebuild;
 
 namespace Parking.Workers.Composition;
 
@@ -49,6 +51,7 @@ internal static class WorkerComposition
                 services.AddOccupancyRepublishing(configuration, singletons);
                 services.AddDomainProjection(configuration, singletons);
                 services.AddAggregation(configuration, singletons);
+                services.AddAvailabilityRebuild(configuration, singletons);
                 break;
             case "VPG":
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
@@ -186,6 +189,23 @@ internal static class WorkerComposition
         if (runWorker)
         {
             services.AddHostedService<AnalyticsWorker>();
+        }
+
+        return services;
+    }
+
+    private static IServiceCollection AddAvailabilityRebuild(this IServiceCollection services, IConfiguration configuration, bool runWorker)
+    {
+        var settings = configuration.GetSection(RebuildSettings.SectionName).Get<RebuildSettings>() ?? new RebuildSettings();
+        ArgumentOutOfRangeException.ThrowIfLessThanOrEqual(settings.PollInterval, TimeSpan.Zero, "Rebuild:PollInterval");
+
+        services.AddSingleton(settings);
+        services.AddSingleton(configuration.GetSection(RedisAvailabilitySettings.SectionName).Get<RedisAvailabilitySettings>() ?? new RedisAvailabilitySettings());
+        services.AddAvailabilityRebuildInfrastructure();
+        services.AddSingleton<AvailabilityRebuilder>();
+        if (runWorker && settings.Enabled)
+        {
+            services.AddHostedService<AvailabilityRebuildWorker>();
         }
 
         return services;

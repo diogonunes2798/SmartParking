@@ -40,7 +40,10 @@ public sealed class RedisAclTests(PostgresFixture postgres, MongoFixture mongo, 
             ["Projection:GroupName"] = null,
             ["Republisher:Interval"] = "00:00:01",
             ["OutboxReconciler:Interval"] = "00:00:01",
+            // The rebuild runs too, as parking_workers: it must find the state missing.
+            ["Rebuild:Enabled"] = "true",
         });
+        await admin.KeyDeleteAsync("state:ready");
         using var host = world.BuildHost();
         await using var factory = new ApiFactory(postgres, mongo, shared);
         await using var api = factory.WithWebHostBuilder(builder =>
@@ -61,7 +64,7 @@ public sealed class RedisAclTests(PostgresFixture postgres, MongoFixture mongo, 
 
             // outbox -> workers (publisher, configuration projector, Lua script) -> Redis
             await WaitAsync(async () => (await admin.HashGetAsync($"slot:{slotId}", "parkId")).HasValue, "the slot configuration did not reach Redis");
-            await admin.StringSetAsync("state:ready", "1");   // what the F5 rebuild will do
+            await WaitAsync(async () => await admin.KeyExistsAsync("state:ready"), "the rebuild did not mark the state ready");
 
             using var sensor = Client(api, factory, "Sensor");
             var eventId = Guid.CreateVersion7();
