@@ -32,6 +32,8 @@ param(
     [ValidateRange(1, 256)] [int] $Concurrency = 32,
     # More than the aggregation overlap (5 min): until then the seeded events are not eligible.
     [ValidateRange(330, 3600)] [int] $SettleSeconds = 360,
+    # The UTC day the history ends (default: today). Give a pair's first day to repeat one half later.
+    [ValidatePattern('^d{4}-d{2}-d{2}$')] [string] $Day,
     [string] $OutputDirectory
 )
 
@@ -54,7 +56,10 @@ $OutputDirectory = (Resolve-Path $OutputDirectory).Path
 $run = [DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')
 
 # The same window for both conditions, computed once.
-$today = [DateTime]::SpecifyKind([DateTime]::UtcNow.Date, 'Utc')
+$today = if ($Day) {
+    [DateTime]::SpecifyKind([DateTime]::ParseExact($Day, 'yyyy-MM-dd', [Globalization.CultureInfo]::InvariantCulture), 'Utc')
+}
+else { [DateTime]::SpecifyKind([DateTime]::UtcNow.Date, 'Utc') }
 $historyStart = $today.AddDays(-$Days).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
 # Whole days certainly older than the retention: what the summaries must keep unchanged.
 $oldBefore = $today.AddDays(-90).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
@@ -270,7 +275,10 @@ try {
         $remaining = $SettleSeconds - ([DateTime]::UtcNow - $seeded).TotalSeconds
         if ($remaining -gt 0) { Write-Host "Waiting $([int]$remaining) s until the seeded events are eligible."; Start-Sleep -Seconds ([int][Math]::Ceiling($remaining)) }
         $watermark = "select coalesce(max(received_watermark) > '$($seeded.ToString('o'))', false) from analytics.aggregation_state"
-        Wait-Until { (Invoke-Sql $watermark) -eq 't' } 900 'The aggregation did not catch up with the seeded events.'
+        # At full size the pass after the seeding recomputes up to 120 days of every slot.
+        Wait-Until { (Invoke-Sql $watermark) -eq 't' } 2700 'The aggregation did not catch up with the seeded events.'
+        # At least the settle wait: the true catch-up is no longer than this (a Q6 data point).
+        $catchUpSeconds = ([DateTime]::UtcNow - $seeded).TotalSeconds
         if (@(Get-Manifest).Count -ne 0) { throw 'Something was archived while the lifecycle was off.' }
 
         $before = Get-Storage
@@ -324,8 +332,9 @@ try {
             lifecycle = $name
             commit = $commit
             uncommittedChanges = $changes
-            parameters = [ordered]@{ durationSeconds = $DurationSeconds; slots = $Slots; eventsPerDay = $EventsPerDay; days = $Days; seed = $Seed; historyStart = $historyStart; settleSeconds = $SettleSeconds; concurrency = $Concurrency }
+            parameters = [ordered]@{ durationSeconds = $DurationSeconds; slots = $Slots; eventsPerDay = $EventsPerDay; days = $Days; seed = $Seed; historyStart = $historyStart; historyEndDay = $today.ToString('yyyy-MM-dd'); settleSeconds = $SettleSeconds; concurrency = $Concurrency }
             resetSeconds = [Math]::Round($resetSeconds, 1)
+            seededToCaughtUpSeconds = [Math]::Round($catchUpSeconds, 1)
             window = [ordered]@{ workersRecreatedAtUtc = $windowStart.ToString('o'); loadStartUtc = $loadStart.ToString('o'); loadEndUtc = $loadEnd.ToString('o') }
             liveEventsStored = $live
             sendFailures = [ordered]@{ load = $send.result.load.failed; probeRequests = $send.result.probe.failedRequests }
