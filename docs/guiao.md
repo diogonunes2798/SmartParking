@@ -316,7 +316,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   ```
 
   **Pronto:** plano apresentado.
-- [ ] **2. Rever e aprovar o plano.**
+- [x] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
 - [ ] **3. Agregação** idempotente e tabelas de resumo.  
   **Skills:** `tdd`, `ef-core`  
