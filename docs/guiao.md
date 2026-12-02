@@ -280,7 +280,7 @@ Continuamos a fase F_. Lê docs/guiao.md e diz-me o que está feito e qual é o 
 - [x] **11. Consulta de disponibilidade.**  
   **Skills:** `tdd`, `minimal-api`  
   **Pronto:** C1 verde.
-- [ ] **12. Rastreio de ponta a ponta** e janela de consistência.  
+- [x] **12. Rastreio de ponta a ponta** e janela de consistência.  
   **Skills:** `tdd`, `opentelemetry`  
   **Pronto:** um evento visível no rastreio da API até ao Redis; G1 verde.
 - [ ] **13. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
