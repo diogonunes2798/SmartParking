@@ -306,7 +306,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Antes de começar:** ponto de controlo decidido.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [x] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F4 do guião. Segue os passos 3 a 10 por ordem, com o teste antes da
