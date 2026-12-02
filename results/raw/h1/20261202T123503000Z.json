@@ -1,0 +1,16 @@
+{
+    "scenario":  "H1",
+    "kind":  "formative",
+    "startedAtUtc":  "2026-12-02T12:35:03.0003317+00:00",
+    "commit":  "1fe01afb42c1fe04e427eee1ff76bd7680725682",
+    "uncommittedChanges":  false,
+    "stateKeys":  5,
+    "slotKeys":  1,
+    "secondsToRemoveRedis":  1.08,
+    "secondsToStartContainers":  4.66,
+    "secondsLossToReady":  4.91,
+    "identicalState":  true,
+    "workerLog":  [
+                      "Availability state rebuilt: 1 parks, 1 slots, 1 events, 0 messages republished, in 0.0498798 s"
+                  ]
+}
