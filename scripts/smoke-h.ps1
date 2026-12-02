@@ -100,6 +100,20 @@ function Invoke-Sql([string] $Sql) {
   return ($output -join "`n").Trim()
 }
 
+function Get-DomainMessages([string] $SessionId) {
+  # The session's messages in stream:domain, one per messageId, ordered by occurredAt. The outbox is not
+  # read: the reconciler deletes a row as soon as every consumer has recorded it.
+  # Without a terminal, redis-cli prints one element per line: field name, then value.
+  $lines = @((Invoke-Redis @('XRANGE', 'stream:domain', '-', '+')) -split "`n")
+  $found = @{}
+  for ($i = 0; $i + 7 -lt $lines.Count; $i++) {
+    if ($lines[$i] -eq 'messageId' -and $lines[$i + 2] -eq 'type' -and $lines[$i + 5].Contains($SessionId)) {
+      $found[$lines[$i + 1]] = [pscustomobject]@{ Id = $lines[$i + 1]; Type = $lines[$i + 3]; OccurredAt = $lines[$i + 7] }
+    }
+  }
+  return @($found.Values | Sort-Object OccurredAt)
+}
+
 function Get-UtcText([double] $OffsetSeconds) {
   return [DateTimeOffset]::UtcNow.AddSeconds($OffsetSeconds).ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'")
 }
@@ -175,10 +189,13 @@ Assert-That ($read.Status -eq 200 -and $read.Body.status -eq 'Paid') 'GET /sessi
 
 $audit = Invoke-Sql "SELECT string_agg(action, ',' ORDER BY occurred_at) FROM audit.entries WHERE entity_id = '$sessionId'"
 Assert-That ($audit -eq 'opened,extended,closed,paid') "the audit log has the four changes in order ($audit)"
-$types = Invoke-Sql "SELECT string_agg(type, ',' ORDER BY occurred_at) FROM messaging.outbox WHERE payload->>'sessionId' = '$sessionId'"
-Assert-That ($types -eq 'sessions.opened,sessions.extended,sessions.closed,sessions.paid') "the outbox has the four session messages ($types)"
-Wait-Until { (Invoke-Sql "SELECT count(*) FROM messaging.outbox o JOIN messaging.inbox i ON i.message_id = o.id AND i.consumer = 'configuration' WHERE o.payload->>'sessionId' = '$sessionId' AND o.published_at IS NOT NULL") -eq '4' } 'the session messages were not published and consumed'
-Assert-That $true 'the four session messages were published to stream:domain and recorded by its consumer'
+Wait-Until { @(Get-DomainMessages $sessionId).Count -eq 4 } 'the four session messages did not reach stream:domain'
+$messages = @(Get-DomainMessages $sessionId)
+$types = $messages.Type -join ','
+Assert-That ($types -eq 'sessions.opened,sessions.extended,sessions.closed,sessions.paid') "the four session messages were published to stream:domain ($types)"
+$ids = ($messages | ForEach-Object { "'$($_.Id)'" }) -join ','
+Wait-Until { (Invoke-Sql "SELECT count(*) FROM messaging.inbox WHERE consumer = 'configuration' AND message_id IN ($ids)") -eq '4' } 'the session messages were not consumed'
+Assert-That $true 'the consumer of stream:domain recorded the four messages in its inbox'
 
 Start-Sleep -Seconds 6   # one republisher round (5 s) and the reconcilers run their Redis commands too
 $denied = Invoke-Redis @('ACL', 'LOG')
