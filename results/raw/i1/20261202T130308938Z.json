@@ -1,0 +1,39 @@
+{
+  "scenario": "I1",
+  "kind": "formative",
+  "startedAtUtc": "2026-12-02T13:03:11.9726606+00:00",
+  "commit": "caac162c75058cea1e135970ac7bdd1beccbb982",
+  "uncommittedChanges": false,
+  "eventsPerSecond": 17,
+  "timeoutMs": 1000,
+  "result": {
+    "durationSeconds": 180,
+    "changeStartedAtSeconds": 60.0024563,
+    "changeDurationSeconds": 0.0547366,
+    "newSensors": 3,
+    "unavailableSeconds": 0,
+    "probe": {
+      "intervalMs": 100,
+      "ticks": 1800,
+      "requests": 4799,
+      "failedRequests": 0,
+      "failedTicks": 0,
+      "longestFailedRun": 0,
+      "meanGapMs": 99.99791639799886,
+      "maxGapMs": 111.0856
+    },
+    "load": {
+      "sent": 3060,
+      "accepted": 3060,
+      "failed": 0,
+      "newTypeAccepted": 267,
+      "achievedPerSecond": 17
+    },
+    "failures": [],
+    "newSlotIds": [
+      "01a236db-0af3-747d-a6a0-4fb81f794dee",
+      "01a236db-0b05-74cb-abf0-985e4d23c0ed",
+      "01a236db-0b15-7c61-aede-40f101d81c07"
+    ]
+  }
+}
