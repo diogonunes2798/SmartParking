@@ -30,7 +30,8 @@ $directory = Join-Path $root 'results\raw\i1'
 New-Item -ItemType Directory -Force $directory | Out-Null
 $output = Join-Path $directory "$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')).json"
 $commit = (& git -C $root rev-parse HEAD)
-$changes = [bool](& git -C $root status --porcelain)
+# About the code under test: results of earlier runs, not yet committed, are not changes to it.
+$changes = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
 
 & dotnet build (Join-Path $root 'tools\Parking.Simulator') -c Release --nologo -v quiet
 if ($LASTEXITCODE -ne 0) { throw 'The simulator did not build.' }

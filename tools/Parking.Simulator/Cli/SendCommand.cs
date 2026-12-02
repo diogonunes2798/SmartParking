@@ -20,7 +20,7 @@ internal static class SendCommand
 
     public static Command Create()
     {
-        Option<Uri> baseUrl = new("--base-url") { Description = "API address, e.g. https://localhost:8443", Required = true };
+        Option<string> baseUrl = new("--base-url") { Description = "API address, e.g. https://localhost:8443", Required = true };
         Option<FileInfo> ca = new("--ca") { Description = "Certificate authority of the API's certificate" };
         Option<double> rate = new("--rate") { Description = "Events per second", DefaultValueFactory = _ => 17 };
         Option<int> duration = new("--duration-seconds") { Description = "Length of the run", DefaultValueFactory = _ => 180 };
@@ -63,15 +63,20 @@ internal static class SendCommand
                 return ExitCodes.ValidationFailed;
             }
 
-            // Opened first, so a run never overwrites a result and never ends with nowhere to write.
-            await using var file = new FileStream(parseResult.GetValue(output)!.FullName, FileMode.CreateNew, FileAccess.Write);
+            var target = parseResult.GetValue(output)!;
+            if (target.Exists || !Uri.TryCreate(parseResult.GetValue(baseUrl), UriKind.Absolute, out var address))
+            {
+                await stderr.WriteLineAsync("--out must not exist yet and --base-url must be an absolute address.");
+                return ExitCodes.ValidationFailed;
+            }
+
             using var handler = new SocketsHttpHandler();
             if (parseResult.GetValue(ca) is { } authority)
             {
                 handler.SslOptions = TrustOnly(authority.FullName);
             }
 
-            using var api = new HttpClient(handler) { BaseAddress = parseResult.GetValue(baseUrl) };
+            using var api = new HttpClient(handler) { BaseAddress = address };
             var startedAt = TimeProvider.System.GetUtcNow();
             var result = await new SensorLoad(api, new IssuerTokens(key, TimeProvider.System), TimeProvider.System)
                 .RunAsync(options, cancellationToken);
@@ -86,7 +91,12 @@ internal static class SendCommand
                 timeoutMs = options.Timeout.TotalMilliseconds,
                 result,
             };
-            await JsonSerializer.SerializeAsync(file, report, ResultJson, cancellationToken);
+            // Created only now, so a run that fails leaves no file; CreateNew never overwrites one.
+            await using (var file = new FileStream(target.FullName, FileMode.CreateNew, FileAccess.Write))
+            {
+                await JsonSerializer.SerializeAsync(file, report, ResultJson, cancellationToken);
+            }
+
             await stdout.WriteLineAsync(JsonSerializer.Serialize(report, ResultJson));
             return result.Failures.Count == 0 ? ExitCodes.Success : ExitCodes.Failure;
         });
