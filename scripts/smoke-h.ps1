@@ -194,8 +194,10 @@ $messages = @(Get-DomainMessages $sessionId)
 $types = $messages.Type -join ','
 Assert-That ($types -eq 'sessions.opened,sessions.extended,sessions.closed,sessions.paid') "the four session messages were published to stream:domain ($types)"
 $ids = ($messages | ForEach-Object { "'$($_.Id)'" }) -join ','
-Wait-Until { (Invoke-Sql "SELECT count(*) FROM messaging.inbox WHERE consumer = 'configuration' AND message_id IN ($ids)") -eq '4' } 'the session messages were not consumed'
-Assert-That $true 'the consumer of stream:domain recorded the four messages in its inbox'
+Wait-Until { (Invoke-Sql "SELECT count(*) FROM messaging.inbox WHERE consumer IN ('configuration', 'revenue') AND message_id IN ($ids)") -eq '8' } 'the session messages were not consumed by both consumers'
+Assert-That $true 'both consumers of stream:domain recorded the four messages in their inbox'
+$revenue = Invoke-Sql "SELECT sum(amount) FROM analytics.revenue_month WHERE slot_id = '$($slot.Body.id)'"
+Assert-That ($revenue -eq '1.00') "the revenue projector added the payment once to the month ($revenue)"
 
 Start-Sleep -Seconds 6   # one republisher round (5 s) and the reconcilers run their Redis commands too
 $denied = Invoke-Redis @('ACL', 'LOG')

@@ -73,13 +73,18 @@ public static class RedisServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Variant H, Workers host: the stream:domain consumer of the configuration projector, its Lua
-    /// projection and the group backlog the reconciler checks (spec section 7.2, steps 3 and 4).
+    /// Variant H, Workers host: the stream:domain consumers of the configuration and revenue
+    /// projectors (keyed by their group name), the Lua configuration projection and the group backlog the reconciler checks (spec section 7.2, steps 3 and 4).
     /// Needs <see cref="Parking.Application.DomainProjection.DomainProjectionSettings"/>.
     /// </summary>
     public static IServiceCollection AddDomainProjectionInfrastructure(this IServiceCollection services)
     {
-        services.AddSingleton<IDomainStreamConsumer, RedisDomainStreamConsumer>();
+        foreach (var group in new[] { ConfigurationProjector.ConsumerName, RevenueProjector.ConsumerName })
+        {
+            services.AddKeyedSingleton<IDomainStreamConsumer>(group, (provider, _) =>
+                ActivatorUtilities.CreateInstance<RedisDomainStreamConsumer>(provider, group));
+        }
+
         services.AddSingleton<IConfigurationProjection, RedisConfigurationProjection>();
         services.AddSingleton<IDomainBacklog, RedisDomainBacklog>();
         return services;

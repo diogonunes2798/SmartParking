@@ -139,9 +139,13 @@ internal static class WorkerComposition
         services.AddSingleton(projection);
         services.AddSingleton(reconciler);
         services.AddDomainProjectionInfrastructure();
-        services.AddSingleton<ConfigurationProjector>();
+        services.AddSingleton(provider => ActivatorUtilities.CreateInstance<ConfigurationProjector>(
+            provider, provider.GetRequiredKeyedService<IDomainStreamConsumer>(ConfigurationProjector.ConsumerName)));
+        services.AddSingleton(provider => ActivatorUtilities.CreateInstance<RevenueProjector>(
+            provider, provider.GetRequiredKeyedService<IDomainStreamConsumer>(RevenueProjector.ConsumerName)));
         services.AddSingleton<OutboxReconciler>();
         services.AddHostedService<ConfigurationProjectorWorker>();
+        services.AddHostedService<RevenueProjectorWorker>();
         if (runReconciler)
         {
             services.AddHostedService<OutboxReconcilerWorker>();

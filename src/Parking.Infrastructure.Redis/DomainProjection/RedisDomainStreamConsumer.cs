@@ -6,7 +6,7 @@ using StackExchange.Redis;
 namespace Parking.Infrastructure.Redis.DomainProjection;
 
 /// <summary>
-/// One consumer of the configuration group on stream:domain (F3-DOMAIN): the group handling is in
+/// One consumer of one group on stream:domain, one group per projector (F3-DOMAIN, F4-AGG): the group handling is in
 /// <see cref="RedisStreamGroupReader"/>; this class reads the entries written by the outbox
 /// publisher (<c>messageId</c>, <c>type</c>, <c>payload</c>, <c>occurredAt</c>; F2-PUBLISHER). An
 /// entry without a readable envelope is reported as malformed.
@@ -15,12 +15,13 @@ internal sealed partial class RedisDomainStreamConsumer(
     RedisConnection connection,
     RedisStreamSettings streams,
     DomainProjectionSettings settings,
-    ILogger<RedisDomainStreamConsumer> logger) : IDomainStreamConsumer
+    ILogger<RedisDomainStreamConsumer> logger,
+    string group) : IDomainStreamConsumer
 {
     private readonly RedisStreamGroupReader reader = new(
         connection,
         streams.DomainStreamKey,
-        ConfigurationProjector.ConsumerName,
+        group,
         string.IsNullOrWhiteSpace(settings.ConsumerName) ? Environment.MachineName : settings.ConsumerName,
         settings.ClaimMinIdle,
         logger);

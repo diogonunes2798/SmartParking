@@ -80,6 +80,8 @@ internal sealed class DomainWorld : IAsyncDisposable
 
     public ConfigurationProjector Projector => Workers.GetRequiredService<ConfigurationProjector>();
 
+    public RevenueProjector Revenue => Workers.GetRequiredService<RevenueProjector>();
+
     public OutboxReconciler Reconciler => Workers.GetRequiredService<OutboxReconciler>();
 
     /// <summary>Enqueues the events in one transaction, as a command would.</summary>
@@ -111,8 +113,8 @@ internal sealed class DomainWorld : IAsyncDisposable
         }
     }
 
-    /// <summary>Runs projector passes until one reads nothing.</summary>
-    public async Task DrainProjectorAsync(CancellationToken ct)
+    /// <summary>Runs the configuration projector's passes until one reads nothing.</summary>
+    public async Task DrainConfigurationAsync(CancellationToken ct)
     {
         for (var pass = 0; pass < 100; pass++)
         {
@@ -123,6 +125,21 @@ internal sealed class DomainWorld : IAsyncDisposable
         }
 
         Assert.Fail("The configuration projector did not drain the stream in 100 passes.");
+    }
+
+    /// <summary>Drains every consumer of the outbox (Q10).</summary>
+    public async Task DrainProjectorAsync(CancellationToken ct)
+    {
+        await DrainConfigurationAsync(ct);
+        for (var pass = 0; pass < 100; pass++)
+        {
+            if ((await Revenue.ProjectAsync(ct)).Pass.Read == 0)
+            {
+                return;
+            }
+        }
+
+        Assert.Fail("The revenue projector did not drain the stream in 100 passes.");
     }
 
     public async Task<List<Guid>> InboxAsync(string consumer, CancellationToken ct)
@@ -158,16 +175,17 @@ internal sealed class DomainWorld : IAsyncDisposable
     public MongoDB.Driver.IMongoCollection<MongoDB.Bson.BsonDocument> Events() =>
         mongo.Client.GetDatabase(MongoDatabase).GetCollection<MongoDB.Bson.BsonDocument>("occupancy_events");
 
-    /// <summary>Outbox messages not yet published or not yet recorded by the configuration consumer.</summary>
+    /// <summary>Outbox messages not yet published or not yet recorded by every consumer.</summary>
     public async Task<long> UndeliveredOutboxCountAsync(CancellationToken ct)
     {
         await using var command = Workers.GetRequiredService<NpgsqlDataSource>().CreateCommand(
-            "SELECT count(*) FROM messaging.outbox o WHERE o.published_at IS NULL OR NOT EXISTS (SELECT 1 FROM messaging.inbox i WHERE i.consumer = 'configuration' AND i.message_id = o.id)");
+            "SELECT count(*) FROM messaging.outbox o WHERE o.published_at IS NULL OR (SELECT count(*) FROM messaging.inbox i WHERE i.consumer = ANY($1) AND i.message_id = o.id) < cardinality($1)");
+        command.Parameters.AddWithValue(OutboxConsumers.All.ToArray());
         return (long)(await command.ExecuteScalarAsync(ct))!;
     }
 
-    public async Task<long> StreamPendingAsync() =>
-        (await Redis.StreamPendingAsync(DomainStream, ConfigurationProjector.ConsumerName)).PendingMessageCount;
+    public async Task<long> StreamPendingAsync(string group = ConfigurationProjector.ConsumerName) =>
+        (await Redis.StreamPendingAsync(DomainStream, group)).PendingMessageCount;
 
     public static ParkChanged Park(Guid parkId, long version, Guid zoneId, DateTimeOffset at) =>
         new(Guid.CreateVersion7(), at, parkId, "Baixa", 38.7107, -9.1366, 100, ParkType.Garage, Guid.CreateVersion7(), zoneId, version);

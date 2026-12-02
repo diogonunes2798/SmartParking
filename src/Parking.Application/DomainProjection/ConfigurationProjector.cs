@@ -28,49 +28,13 @@ public sealed class ConfigurationProjector(
     /// <summary>The inbox name and the consumer group of this projector.</summary>
     public const string ConsumerName = "configuration";
 
-    private bool readOwnHistory = true;
-    private DateTimeOffset lastClaim = DateTimeOffset.MinValue;
+    private readonly DomainStreamPass pass = new(stream, settings, clock);
 
-    public async Task<ProjectionResult> ProjectAsync(CancellationToken cancellationToken)
+    public Task<ProjectionResult> ProjectAsync(CancellationToken cancellationToken) =>
+        pass.RunAsync(ApplyAsync, cancellationToken);
+
+    private async Task ApplyAsync(DomainBatch batch, CancellationToken cancellationToken)
     {
-        var completed = false;
-        try
-        {
-            var result = ProjectionResult.Empty;
-            if (readOwnHistory)
-            {
-                var own = await stream.ReadOwnPendingAsync(settings.BatchSize, cancellationToken);
-                result += await ProcessAsync(own, cancellationToken);
-                readOwnHistory = own.Count >= settings.BatchSize;
-            }
-
-            var now = clock.GetUtcNow();
-            if (now - lastClaim >= settings.ClaimInterval)
-            {
-                lastClaim = now;
-                result += await ProcessAsync(await stream.ClaimIdleAsync(settings.BatchSize, cancellationToken), cancellationToken);
-            }
-
-            result += await ProcessAsync(await stream.ReadNewAsync(settings.BatchSize, cancellationToken), cancellationToken);
-            completed = true;
-            return result;
-        }
-        finally
-        {
-            if (!completed)
-            {
-                readOwnHistory = true;
-            }
-        }
-    }
-
-    private async Task<ProjectionResult> ProcessAsync(DomainBatch batch, CancellationToken cancellationToken)
-    {
-        if (batch.Count == 0)
-        {
-            return ProjectionResult.Empty;
-        }
-
         foreach (var message in batch.Messages)
         {
             if (await projection.ApplyAsync(message, cancellationToken) == ConfigurationOutcome.Applied)
@@ -81,6 +45,5 @@ public sealed class ConfigurationProjector(
 
         await inbox.RecordAsync(ConsumerName, [.. batch.Messages.Select(message => message.MessageId).Distinct()], cancellationToken);
         await stream.AcknowledgeAsync([.. batch.Messages.Select(message => message.EntryId), .. batch.MalformedIds], cancellationToken);
-        return new ProjectionResult(batch.Count, batch.Messages.Count, batch.MalformedIds.Count);
     }
 }
