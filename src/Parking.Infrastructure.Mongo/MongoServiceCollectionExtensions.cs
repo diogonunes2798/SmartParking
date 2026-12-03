@@ -48,6 +48,7 @@ public static class MongoServiceCollectionExtensions
         services.AddSingleton<MongoIndexInitializer>();
         services.AddHostedService<MongoIndexWorker>();
         services.AddSingleton<IOccupancyEventStore, MongoOccupancyEventStore>();
+        services.AddSingleton<IOccupancyHistoryImport, MongoOccupancyHistoryImport>();
         services.AddSingleton<IRejectedEventStore, MongoRejectedEventStore>();
         services.AddSingleton<IPendingEvents, MongoPendingEvents>();
         services.AddSingleton<IStalePendingEvents, MongoStalePendingEvents>();
