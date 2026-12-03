@@ -1,0 +1,239 @@
+2026-12-03T17:51:52.641761070Z info: Parking.Telemetry.ClockReport[1076080545]
+2026-12-03T17:51:52.641800850Z       Clock offset 00:00:00; application time 2026-12-03T17:51:52.6309784+00:00
+2026-12-03T17:51:52.649504639Z info: Microsoft.Hosting.Lifetime[0]
+2026-12-03T17:51:52.649536428Z       Application started. Press Ctrl+C to shut down.
+2026-12-03T17:51:52.707355843Z info: Microsoft.Hosting.Lifetime[0]
+2026-12-03T17:51:52.707379183Z       Hosting environment: Production
+2026-12-03T17:51:52.707381613Z info: Microsoft.Hosting.Lifetime[0]
+2026-12-03T17:51:52.707383743Z       Content root path: /app
+2026-12-03T17:51:53.005643568Z Cannot load library libgssapi_krb5.so.2 
+2026-12-03T17:51:53.005674047Z Error: libgssapi_krb5.so.2: cannot open shared object file: No such file or directory
+2026-12-03T17:52:23.097723440Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:52:23.097750420Z       Outbox reconciliation: republished 0, deleted 1931; stopped: Drained
+2026-12-03T17:52:53.658755427Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:52:53.658814926Z       Outbox reconciliation: republished 0, deleted 3000; stopped: Drained
+2026-12-03T17:53:23.211590468Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:53:23.211616378Z       Outbox reconciliation: republished 0, deleted 800; stopped: Drained
+2026-12-03T17:53:53.145751086Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:53:53.145780735Z       Outbox reconciliation: republished 0, deleted 700; stopped: Drained
+2026-12-03T17:54:23.218278904Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:54:23.218299163Z       Outbox reconciliation: republished 0, deleted 800; stopped: Drained
+2026-12-03T17:54:53.189680456Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:54:53.189700716Z       Outbox reconciliation: republished 0, deleted 800; stopped: Drained
+2026-12-03T17:55:23.139872910Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:55:23.139898910Z       Outbox reconciliation: republished 0, deleted 700; stopped: Drained
+2026-12-03T17:55:53.213136771Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:55:53.213159890Z       Outbox reconciliation: republished 0, deleted 800; stopped: Drained
+2026-12-03T17:56:23.224445650Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:56:23.224472390Z       Outbox reconciliation: republished 0, deleted 799; stopped: Drained
+2026-12-03T17:56:53.217891571Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:56:53.217911601Z       Outbox reconciliation: republished 0, deleted 701; stopped: Drained
+2026-12-03T17:57:23.261309448Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:57:23.261348617Z       Outbox reconciliation: republished 0, deleted 900; stopped: Drained
+2026-12-03T17:57:53.194018675Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:57:53.194062904Z       Outbox reconciliation: republished 0, deleted 900; stopped: Drained
+2026-12-03T17:58:23.841114187Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:58:23.841144396Z       Outbox reconciliation: republished 0, deleted 400; stopped: Drained
+2026-12-03T17:58:53.186587372Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:58:53.186621011Z       Outbox reconciliation: republished 0, deleted 800; stopped: Drained
+2026-12-03T17:59:23.229849328Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:59:23.229875317Z       Outbox reconciliation: republished 0, deleted 1000; stopped: Drained
+2026-12-03T17:59:53.245591334Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T17:59:53.245617843Z       Outbox reconciliation: republished 0, deleted 1000; stopped: Drained
+2026-12-03T18:00:23.217357535Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:00:23.217378125Z       Outbox reconciliation: republished 0, deleted 900; stopped: Drained
+2026-12-03T18:00:53.276833952Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:00:53.276857732Z       Outbox reconciliation: republished 0, deleted 1000; stopped: Drained
+2026-12-03T18:01:23.194694339Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:01:23.194717279Z       Outbox reconciliation: republished 0, deleted 1000; stopped: Drained
+2026-12-03T18:01:53.211112381Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:01:53.211140400Z       Outbox reconciliation: republished 0, deleted 900; stopped: Drained
+2026-12-03T18:02:23.293230320Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:02:23.293252660Z       Outbox reconciliation: republished 0, deleted 1000; stopped: Drained
+2026-12-03T18:02:53.252696368Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:02:53.252719628Z       Outbox reconciliation: republished 0, deleted 1000; stopped: Drained
+2026-12-03T18:03:23.255901803Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:03:23.255927883Z       Outbox reconciliation: republished 0, deleted 900; stopped: Drained
+2026-12-03T18:03:53.277220978Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:03:53.277243307Z       Outbox reconciliation: republished 0, deleted 1000; stopped: Drained
+2026-12-03T18:04:23.259601915Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:04:23.259623215Z       Outbox reconciliation: republished 0, deleted 1000; stopped: Drained
+2026-12-03T18:04:53.258317995Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:04:53.258348895Z       Outbox reconciliation: republished 0, deleted 900; stopped: Drained
+2026-12-03T18:05:23.378041338Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:05:23.378080467Z       Outbox reconciliation: republished 0, deleted 1000; stopped: Drained
+2026-12-03T18:05:53.044920255Z info: Parking.Workers.DomainProjection.OutboxReconcilerWorker[1485138529]
+2026-12-03T18:05:53.044941945Z       Outbox reconciliation: republished 0, deleted 429; stopped: Drained
+2026-12-03T18:05:56.288046392Z info: Microsoft.Hosting.Lifetime[0]
+2026-12-03T18:05:56.288094521Z       Application is shutting down...
+2026-12-03T18:10:36.862492511Z info: Parking.Telemetry.ClockReport[1076080545]
+2026-12-03T18:10:36.862519940Z       Clock offset 00:00:00; application time 2026-12-03T18:10:36.8529955+00:00
+2026-12-03T18:10:36.868836282Z info: Microsoft.Hosting.Lifetime[0]
+2026-12-03T18:10:36.868865122Z       Application started. Press Ctrl+C to shut down.
+2026-12-03T18:10:36.871129369Z info: Microsoft.Hosting.Lifetime[0]
+2026-12-03T18:10:36.871156699Z       Hosting environment: Production
+2026-12-03T18:10:36.871160569Z info: Microsoft.Hosting.Lifetime[0]
+2026-12-03T18:10:36.871164289Z       Content root path: /app
+2026-12-03T18:10:37.150409677Z Cannot load library libgssapi_krb5.so.2 
+2026-12-03T18:10:37.150443146Z Error: libgssapi_krb5.so.2: cannot open shared object file: No such file or directory
+2026-12-03T18:10:45.508665362Z warn: Parking.Workers.Rebuild.AvailabilityRebuildWorker[1860829484]
+2026-12-03T18:10:45.508685131Z       Availability state rebuilt: 50 parks, 5000 slots, 5000 events, 0 messages republished, in 8.049862 s
+2026-12-03T18:11:52.013869607Z fail: Parking.Workers.Analytics.AnalyticsWorker[1851032607]
+2026-12-03T18:11:52.013906277Z       Aggregation or lifecycle run failed; retrying on the next tick
+2026-12-03T18:11:52.013910327Z       System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.
+2026-12-03T18:11:52.013914067Z          at System.Collections.Generic.List`1.AddWithResize(T item)
+2026-12-03T18:11:52.013917207Z          at MongoDB.Bson.Serialization.Serializers.BsonDocumentSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:11:52.013920877Z          at MongoDB.Driver.Core.Operations.CursorBatchDeserializationHelper.DeserializeBatch[TDocument](RawBsonArray batch, IBsonSerializer`1 documentSerializer, MessageEncoderSettings messageEncoderSettings)
+2026-12-03T18:11:52.013942486Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.CreateCursorBatch(BsonDocument result)
+2026-12-03T18:11:52.013944386Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.ExecuteGetMoreCommandAsync(IChannelHandle channel, CancellationToken cancellationToken)
+2026-12-03T18:11:52.013946706Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.GetNextBatchAsync(CancellationToken cancellationToken)
+2026-12-03T18:11:52.013948866Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.MoveNextAsync(CancellationToken cancellationToken)
+2026-12-03T18:11:52.013950646Z          at MongoDB.Driver.IAsyncCursorExtensions.ToListAsync[TDocument](IAsyncCursor`1 source, CancellationToken cancellationToken)
+2026-12-03T18:11:52.013952356Z          at MongoDB.Driver.IAsyncCursorSourceExtensions.ToListAsync[TDocument](IAsyncCursorSource`1 source, CancellationToken cancellationToken)
+2026-12-03T18:11:52.013954096Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.FindAsync(BsonDocument filter, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 104
+2026-12-03T18:11:52.013963316Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.BetweenAsync(IReadOnlyCollection`1 slotIds, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 93
+2026-12-03T18:11:52.013967686Z          at Parking.Application.Analytics.OccupancyAggregator.ComputeAsync(List`1 chunkSlots, Dictionary`2 needed, DateTimeOffset chunkStart, DateTimeOffset chunkEnd, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 93
+2026-12-03T18:11:52.013970166Z          at Parking.Application.Analytics.OccupancyAggregator.RunAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 65
+2026-12-03T18:11:52.013972236Z          at Parking.Workers.Analytics.AnalyticsWorker.ExecuteAsync(CancellationToken stoppingToken) in C:\SmartParking\src\Parking.Workers\Analytics\AnalyticsWorker.cs:line 32
+2026-12-03T18:12:50.115373194Z fail: Parking.Workers.Analytics.AnalyticsWorker[1851032607]
+2026-12-03T18:12:50.115425373Z       Aggregation or lifecycle run failed; retrying on the next tick
+2026-12-03T18:12:50.115430843Z       System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.
+2026-12-03T18:12:50.115435183Z          at MongoDB.Bson.IO.BsonBinaryReader.ReadBinaryData()
+2026-12-03T18:12:50.115438903Z          at MongoDB.Bson.Serialization.Serializers.BsonDocumentSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:12:50.115443613Z          at MongoDB.Driver.Core.Operations.CursorBatchDeserializationHelper.DeserializeBatch[TDocument](RawBsonArray batch, IBsonSerializer`1 documentSerializer, MessageEncoderSettings messageEncoderSettings)
+2026-12-03T18:12:50.115448283Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.CreateCursorBatch(BsonDocument result)
+2026-12-03T18:12:50.115452463Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.ExecuteGetMoreCommandAsync(IChannelHandle channel, CancellationToken cancellationToken)
+2026-12-03T18:12:50.115460673Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.GetNextBatchAsync(CancellationToken cancellationToken)
+2026-12-03T18:12:50.115466333Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.MoveNextAsync(CancellationToken cancellationToken)
+2026-12-03T18:12:50.115470243Z          at MongoDB.Driver.IAsyncCursorExtensions.ToListAsync[TDocument](IAsyncCursor`1 source, CancellationToken cancellationToken)
+2026-12-03T18:12:50.115474713Z          at MongoDB.Driver.IAsyncCursorSourceExtensions.ToListAsync[TDocument](IAsyncCursorSource`1 source, CancellationToken cancellationToken)
+2026-12-03T18:12:50.115501872Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.FindAsync(BsonDocument filter, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 104
+2026-12-03T18:12:50.115509102Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.BetweenAsync(IReadOnlyCollection`1 slotIds, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 93
+2026-12-03T18:12:50.115515932Z          at Parking.Application.Analytics.OccupancyAggregator.ComputeAsync(List`1 chunkSlots, Dictionary`2 needed, DateTimeOffset chunkStart, DateTimeOffset chunkEnd, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 93
+2026-12-03T18:12:50.115519332Z          at Parking.Application.Analytics.OccupancyAggregator.RunAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 65
+2026-12-03T18:12:50.115523502Z          at Parking.Workers.Analytics.AnalyticsWorker.ExecuteAsync(CancellationToken stoppingToken) in C:\SmartParking\src\Parking.Workers\Analytics\AnalyticsWorker.cs:line 32
+2026-12-03T18:13:49.949090843Z fail: Parking.Workers.Analytics.AnalyticsWorker[1851032607]
+2026-12-03T18:13:49.949123433Z       Aggregation or lifecycle run failed; retrying on the next tick
+2026-12-03T18:13:49.949127253Z       System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.
+2026-12-03T18:13:49.949131043Z          at MongoDB.Bson.IO.BsonBinaryReader.ReadBinaryData()
+2026-12-03T18:13:49.949134293Z          at MongoDB.Bson.Serialization.Serializers.BsonDocumentSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:13:49.949137863Z          at MongoDB.Driver.Core.Operations.CursorBatchDeserializationHelper.DeserializeBatch[TDocument](RawBsonArray batch, IBsonSerializer`1 documentSerializer, MessageEncoderSettings messageEncoderSettings)
+2026-12-03T18:13:49.949141443Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.CreateCursorBatch(BsonDocument result)
+2026-12-03T18:13:49.949144533Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.ExecuteGetMoreCommandAsync(IChannelHandle channel, CancellationToken cancellationToken)
+2026-12-03T18:13:49.949148102Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.GetNextBatchAsync(CancellationToken cancellationToken)
+2026-12-03T18:13:49.949151732Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.MoveNextAsync(CancellationToken cancellationToken)
+2026-12-03T18:13:49.949154832Z          at MongoDB.Driver.IAsyncCursorExtensions.ToListAsync[TDocument](IAsyncCursor`1 source, CancellationToken cancellationToken)
+2026-12-03T18:13:49.949157902Z          at MongoDB.Driver.IAsyncCursorSourceExtensions.ToListAsync[TDocument](IAsyncCursorSource`1 source, CancellationToken cancellationToken)
+2026-12-03T18:13:49.949161002Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.FindAsync(BsonDocument filter, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 104
+2026-12-03T18:13:49.949171662Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.BetweenAsync(IReadOnlyCollection`1 slotIds, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 93
+2026-12-03T18:13:49.949182152Z          at Parking.Application.Analytics.OccupancyAggregator.ComputeAsync(List`1 chunkSlots, Dictionary`2 needed, DateTimeOffset chunkStart, DateTimeOffset chunkEnd, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 93
+2026-12-03T18:13:49.949188292Z          at Parking.Application.Analytics.OccupancyAggregator.RunAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 65
+2026-12-03T18:13:49.949214282Z          at Parking.Workers.Analytics.AnalyticsWorker.ExecuteAsync(CancellationToken stoppingToken) in C:\SmartParking\src\Parking.Workers\Analytics\AnalyticsWorker.cs:line 32
+2026-12-03T18:14:49.803755132Z fail: Parking.Workers.Analytics.AnalyticsWorker[1851032607]
+2026-12-03T18:14:49.803787141Z       Aggregation or lifecycle run failed; retrying on the next tick
+2026-12-03T18:14:49.803791271Z       System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.
+2026-12-03T18:14:49.803794941Z          at MongoDB.Bson.IO.ByteBufferStream.ReadString(UTF8Encoding encoding)
+2026-12-03T18:14:49.803798071Z          at MongoDB.Bson.Serialization.Serializers.BsonValueSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:14:49.803801691Z          at MongoDB.Bson.Serialization.Serializers.BsonDocumentSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:14:49.803804801Z          at MongoDB.Driver.Core.Operations.CursorBatchDeserializationHelper.DeserializeBatch[TDocument](RawBsonArray batch, IBsonSerializer`1 documentSerializer, MessageEncoderSettings messageEncoderSettings)
+2026-12-03T18:14:49.803808331Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.CreateCursorBatch(BsonDocument result)
+2026-12-03T18:14:49.803811411Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.ExecuteGetMoreCommandAsync(IChannelHandle channel, CancellationToken cancellationToken)
+2026-12-03T18:14:49.803814931Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.GetNextBatchAsync(CancellationToken cancellationToken)
+2026-12-03T18:14:49.803818481Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.MoveNextAsync(CancellationToken cancellationToken)
+2026-12-03T18:14:49.803823791Z          at MongoDB.Driver.IAsyncCursorExtensions.ToListAsync[TDocument](IAsyncCursor`1 source, CancellationToken cancellationToken)
+2026-12-03T18:14:49.803826951Z          at MongoDB.Driver.IAsyncCursorSourceExtensions.ToListAsync[TDocument](IAsyncCursorSource`1 source, CancellationToken cancellationToken)
+2026-12-03T18:14:49.803830081Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.FindAsync(BsonDocument filter, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 104
+2026-12-03T18:14:49.803835481Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.BetweenAsync(IReadOnlyCollection`1 slotIds, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 93
+2026-12-03T18:14:49.803839841Z          at Parking.Application.Analytics.OccupancyAggregator.ComputeAsync(List`1 chunkSlots, Dictionary`2 needed, DateTimeOffset chunkStart, DateTimeOffset chunkEnd, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 93
+2026-12-03T18:14:49.803844041Z          at Parking.Application.Analytics.OccupancyAggregator.RunAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 65
+2026-12-03T18:14:49.803848460Z          at Parking.Workers.Analytics.AnalyticsWorker.ExecuteAsync(CancellationToken stoppingToken) in C:\SmartParking\src\Parking.Workers\Analytics\AnalyticsWorker.cs:line 32
+2026-12-03T18:15:48.524200568Z fail: Parking.Workers.Analytics.AnalyticsWorker[1851032607]
+2026-12-03T18:15:48.524233688Z       Aggregation or lifecycle run failed; retrying on the next tick
+2026-12-03T18:15:48.524237618Z       System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.
+2026-12-03T18:15:48.524241358Z          at MongoDB.Bson.Serialization.Serializers.BsonDateTimeSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:15:48.524245288Z          at MongoDB.Bson.Serialization.Serializers.BsonDocumentSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:15:48.524262558Z          at MongoDB.Driver.Core.Operations.CursorBatchDeserializationHelper.DeserializeBatch[TDocument](RawBsonArray batch, IBsonSerializer`1 documentSerializer, MessageEncoderSettings messageEncoderSettings)
+2026-12-03T18:15:48.524265018Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.CreateCursorBatch(BsonDocument result)
+2026-12-03T18:15:48.524267008Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.ExecuteGetMoreCommandAsync(IChannelHandle channel, CancellationToken cancellationToken)
+2026-12-03T18:15:48.524269068Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.GetNextBatchAsync(CancellationToken cancellationToken)
+2026-12-03T18:15:48.524271297Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.MoveNextAsync(CancellationToken cancellationToken)
+2026-12-03T18:15:48.524273027Z          at MongoDB.Driver.IAsyncCursorExtensions.ToListAsync[TDocument](IAsyncCursor`1 source, CancellationToken cancellationToken)
+2026-12-03T18:15:48.524276547Z          at MongoDB.Driver.IAsyncCursorSourceExtensions.ToListAsync[TDocument](IAsyncCursorSource`1 source, CancellationToken cancellationToken)
+2026-12-03T18:15:48.524278327Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.FindAsync(BsonDocument filter, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 104
+2026-12-03T18:15:48.524282147Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.BetweenAsync(IReadOnlyCollection`1 slotIds, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 93
+2026-12-03T18:15:48.524285027Z          at Parking.Application.Analytics.OccupancyAggregator.ComputeAsync(List`1 chunkSlots, Dictionary`2 needed, DateTimeOffset chunkStart, DateTimeOffset chunkEnd, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 93
+2026-12-03T18:15:48.524287237Z          at Parking.Application.Analytics.OccupancyAggregator.RunAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 65
+2026-12-03T18:15:48.524289477Z          at Parking.Workers.Analytics.AnalyticsWorker.ExecuteAsync(CancellationToken stoppingToken) in C:\SmartParking\src\Parking.Workers\Analytics\AnalyticsWorker.cs:line 32
+2026-12-03T18:16:49.509957534Z fail: Parking.Workers.Analytics.AnalyticsWorker[1851032607]
+2026-12-03T18:16:49.510008603Z       Aggregation or lifecycle run failed; retrying on the next tick
+2026-12-03T18:16:49.510014083Z       System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.
+2026-12-03T18:16:49.510018233Z          at MongoDB.Bson.Serialization.Serializers.BsonDocumentSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:16:49.510021973Z          at MongoDB.Driver.Core.Operations.CursorBatchDeserializationHelper.DeserializeBatch[TDocument](RawBsonArray batch, IBsonSerializer`1 documentSerializer, MessageEncoderSettings messageEncoderSettings)
+2026-12-03T18:16:49.510025703Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.CreateCursorBatch(BsonDocument result)
+2026-12-03T18:16:49.510028973Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.ExecuteGetMoreCommandAsync(IChannelHandle channel, CancellationToken cancellationToken)
+2026-12-03T18:16:49.510032683Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.GetNextBatchAsync(CancellationToken cancellationToken)
+2026-12-03T18:16:49.510036223Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.MoveNextAsync(CancellationToken cancellationToken)
+2026-12-03T18:16:49.510039343Z          at MongoDB.Driver.IAsyncCursorExtensions.ToListAsync[TDocument](IAsyncCursor`1 source, CancellationToken cancellationToken)
+2026-12-03T18:16:49.510042442Z          at MongoDB.Driver.IAsyncCursorSourceExtensions.ToListAsync[TDocument](IAsyncCursorSource`1 source, CancellationToken cancellationToken)
+2026-12-03T18:16:49.510062272Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.FindAsync(BsonDocument filter, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 104
+2026-12-03T18:16:49.510065692Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.BetweenAsync(IReadOnlyCollection`1 slotIds, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 93
+2026-12-03T18:16:49.510069432Z          at Parking.Application.Analytics.OccupancyAggregator.ComputeAsync(List`1 chunkSlots, Dictionary`2 needed, DateTimeOffset chunkStart, DateTimeOffset chunkEnd, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 93
+2026-12-03T18:16:49.510072292Z          at Parking.Application.Analytics.OccupancyAggregator.RunAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 65
+2026-12-03T18:16:49.510077492Z          at Parking.Workers.Analytics.AnalyticsWorker.ExecuteAsync(CancellationToken stoppingToken) in C:\SmartParking\src\Parking.Workers\Analytics\AnalyticsWorker.cs:line 32
+2026-12-03T18:17:48.540885690Z fail: Parking.Workers.Analytics.AnalyticsWorker[1851032607]
+2026-12-03T18:17:48.540942099Z       Aggregation or lifecycle run failed; retrying on the next tick
+2026-12-03T18:17:48.540948399Z       System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.
+2026-12-03T18:17:48.540954609Z          at System.Collections.Generic.List`1.AddWithResize(T item)
+2026-12-03T18:17:48.540958069Z          at MongoDB.Bson.Serialization.Serializers.BsonDocumentSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:17:48.540961709Z          at MongoDB.Driver.Core.Operations.CursorBatchDeserializationHelper.DeserializeBatch[TDocument](RawBsonArray batch, IBsonSerializer`1 documentSerializer, MessageEncoderSettings messageEncoderSettings)
+2026-12-03T18:17:48.540965409Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.CreateCursorBatch(BsonDocument result)
+2026-12-03T18:17:48.540968579Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.ExecuteGetMoreCommandAsync(IChannelHandle channel, CancellationToken cancellationToken)
+2026-12-03T18:17:48.540972009Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.GetNextBatchAsync(CancellationToken cancellationToken)
+2026-12-03T18:17:48.540975769Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.MoveNextAsync(CancellationToken cancellationToken)
+2026-12-03T18:17:48.540979149Z          at MongoDB.Driver.IAsyncCursorExtensions.ToListAsync[TDocument](IAsyncCursor`1 source, CancellationToken cancellationToken)
+2026-12-03T18:17:48.540982289Z          at MongoDB.Driver.IAsyncCursorSourceExtensions.ToListAsync[TDocument](IAsyncCursorSource`1 source, CancellationToken cancellationToken)
+2026-12-03T18:17:48.540985389Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.FindAsync(BsonDocument filter, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 104
+2026-12-03T18:17:48.540988929Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.BetweenAsync(IReadOnlyCollection`1 slotIds, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 93
+2026-12-03T18:17:48.541006749Z          at Parking.Application.Analytics.OccupancyAggregator.ComputeAsync(List`1 chunkSlots, Dictionary`2 needed, DateTimeOffset chunkStart, DateTimeOffset chunkEnd, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 93
+2026-12-03T18:17:48.541014258Z          at Parking.Application.Analytics.OccupancyAggregator.RunAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 65
+2026-12-03T18:17:48.541032888Z          at Parking.Workers.Analytics.AnalyticsWorker.ExecuteAsync(CancellationToken stoppingToken) in C:\SmartParking\src\Parking.Workers\Analytics\AnalyticsWorker.cs:line 32
+2026-12-03T18:18:48.148802814Z fail: Parking.Workers.Analytics.AnalyticsWorker[1851032607]
+2026-12-03T18:18:48.148836523Z       Aggregation or lifecycle run failed; retrying on the next tick
+2026-12-03T18:18:48.148840553Z       System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.
+2026-12-03T18:18:48.148844323Z          at MongoDB.Bson.Serialization.Serializers.BsonDocumentSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:18:48.148848263Z          at MongoDB.Driver.Core.Operations.CursorBatchDeserializationHelper.DeserializeBatch[TDocument](RawBsonArray batch, IBsonSerializer`1 documentSerializer, MessageEncoderSettings messageEncoderSettings)
+2026-12-03T18:18:48.148851833Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.CreateCursorBatch(BsonDocument result)
+2026-12-03T18:18:48.148854993Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.ExecuteGetMoreCommandAsync(IChannelHandle channel, CancellationToken cancellationToken)
+2026-12-03T18:18:48.148862423Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.GetNextBatchAsync(CancellationToken cancellationToken)
+2026-12-03T18:18:48.148866083Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.MoveNextAsync(CancellationToken cancellationToken)
+2026-12-03T18:18:48.148869183Z          at MongoDB.Driver.IAsyncCursorExtensions.ToListAsync[TDocument](IAsyncCursor`1 source, CancellationToken cancellationToken)
+2026-12-03T18:18:48.148872273Z          at MongoDB.Driver.IAsyncCursorSourceExtensions.ToListAsync[TDocument](IAsyncCursorSource`1 source, CancellationToken cancellationToken)
+2026-12-03T18:18:48.148875533Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.FindAsync(BsonDocument filter, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 104
+2026-12-03T18:18:48.148879102Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.BetweenAsync(IReadOnlyCollection`1 slotIds, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 93
+2026-12-03T18:18:48.148883452Z          at Parking.Application.Analytics.OccupancyAggregator.ComputeAsync(List`1 chunkSlots, Dictionary`2 needed, DateTimeOffset chunkStart, DateTimeOffset chunkEnd, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 93
+2026-12-03T18:18:48.148887202Z          at Parking.Application.Analytics.OccupancyAggregator.RunAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 65
+2026-12-03T18:18:48.148891092Z          at Parking.Workers.Analytics.AnalyticsWorker.ExecuteAsync(CancellationToken stoppingToken) in C:\SmartParking\src\Parking.Workers\Analytics\AnalyticsWorker.cs:line 32
+2026-12-03T18:19:49.537341319Z fail: Parking.Workers.Analytics.AnalyticsWorker[1851032607]
+2026-12-03T18:19:49.537390948Z       Aggregation or lifecycle run failed; retrying on the next tick
+2026-12-03T18:19:49.537397028Z       System.OutOfMemoryException: Exception of type 'System.OutOfMemoryException' was thrown.
+2026-12-03T18:19:49.537400898Z          at MongoDB.Bson.Serialization.Serializers.BsonDocumentSerializer.DeserializeValue(BsonDeserializationContext context, BsonDeserializationArgs args)
+2026-12-03T18:19:49.537404748Z          at MongoDB.Driver.Core.Operations.CursorBatchDeserializationHelper.DeserializeBatch[TDocument](RawBsonArray batch, IBsonSerializer`1 documentSerializer, MessageEncoderSettings messageEncoderSettings)
+2026-12-03T18:19:49.537408828Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.CreateCursorBatch(BsonDocument result)
+2026-12-03T18:19:49.537434768Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.ExecuteGetMoreCommandAsync(IChannelHandle channel, CancellationToken cancellationToken)
+2026-12-03T18:19:49.537439358Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.GetNextBatchAsync(CancellationToken cancellationToken)
+2026-12-03T18:19:49.537442798Z          at MongoDB.Driver.Core.Operations.AsyncCursor`1.MoveNextAsync(CancellationToken cancellationToken)
+2026-12-03T18:19:49.537445608Z          at MongoDB.Driver.IAsyncCursorExtensions.ToListAsync[TDocument](IAsyncCursor`1 source, CancellationToken cancellationToken)
+2026-12-03T18:19:49.537447738Z          at MongoDB.Driver.IAsyncCursorSourceExtensions.ToListAsync[TDocument](IAsyncCursorSource`1 source, CancellationToken cancellationToken)
+2026-12-03T18:19:49.537449738Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.FindAsync(BsonDocument filter, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 104
+2026-12-03T18:19:49.537452708Z          at Parking.Infrastructure.Mongo.Analytics.MongoOccupancyHistory.BetweenAsync(IReadOnlyCollection`1 slotIds, DateTimeOffset from, DateTimeOffset until, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Analytics\MongoOccupancyHistory.cs:line 93
+2026-12-03T18:19:49.537456777Z          at Parking.Application.Analytics.OccupancyAggregator.ComputeAsync(List`1 chunkSlots, Dictionary`2 needed, DateTimeOffset chunkStart, DateTimeOffset chunkEnd, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 93
+2026-12-03T18:19:49.537459807Z          at Parking.Application.Analytics.OccupancyAggregator.RunAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Analytics\OccupancyAggregator.cs:line 65
+2026-12-03T18:19:49.537470677Z          at Parking.Workers.Analytics.AnalyticsWorker.ExecuteAsync(CancellationToken stoppingToken) in C:\SmartParking\src\Parking.Workers\Analytics\AnalyticsWorker.cs:line 32
+2026-12-03T18:21:00.954671206Z Fatal error.
+2026-12-03T18:21:00.954706266Z Internal CLR error. (0x80131506)
+2026-12-03T18:21:01.261654522Z    at System.Runtime.ExceptionServices.InternalCalls.RhpAppendExceptionStackFrame(System.Runtime.CompilerServices.ObjectHandleOnStack, IntPtr, UIntPtr, Int32, ExInfo*)
+2026-12-03T18:21:01.261684052Z    at System.Runtime.EH.DispatchEx(System.Runtime.StackFrameIterator ByRef, ExInfo ByRef)
+2026-12-03T18:21:01.261690531Z    at MongoDB.Driver.Core.Connections.HelloHelper.CreateCommand(MongoDB.Driver.ServerApi, Boolean, MongoDB.Driver.Core.Servers.TopologyVersion, System.Nullable`1<System.TimeSpan>, Boolean)
+2026-12-03T18:21:01.261694901Z    at MongoDB.Driver.Core.Servers.RoundTripTimeMonitor.MonitorServer()
+2026-12-03T18:21:01.261699501Z    at MongoDB.Driver.Core.Servers.RoundTripTimeMonitor.<Start>g__ThreadStart|20_0()
+2026-12-03T18:21:01.261702631Z    at System.Threading.Thread.StartCallback()
