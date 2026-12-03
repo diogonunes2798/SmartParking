@@ -99,12 +99,24 @@ internal sealed class MongoOccupancyHistory(IMongoDatabase database) : IOccupanc
         return await cursor.ToListAsync(cancellationToken);
     }
 
+    /// <summary>
+    /// Maps each cursor batch as it arrives: only one batch of documents is alive at a time. A whole
+    /// chunk of documents does not fit in the memory of the worker (F5-7d-MEM).
+    /// </summary>
     private async Task<List<SlotStateEvent>> FindAsync(BsonDocument filter, CancellationToken cancellationToken)
     {
-        var documents = await collection.Find(filter).Project(Fields).ToListAsync(cancellationToken);
-        return [.. documents.Select(document => new SlotStateEvent(
-            Uuid(document["slotId"]), Uuid(document["_id"]), document["type"].AsString == "occupied", Instant(document["occurredAt"])))];
+        using var cursor = await collection.Find(filter).Project(Fields).ToCursorAsync(cancellationToken);
+        var events = new List<SlotStateEvent>();
+        while (await cursor.MoveNextAsync(cancellationToken))
+        {
+            events.AddRange(cursor.Current.Select(Event));
+        }
+
+        return events;
     }
+
+    private static SlotStateEvent Event(BsonDocument document) =>
+        new(Uuid(document["slotId"]), Uuid(document["_id"]), document["type"].AsString == "occupied", Instant(document["occurredAt"]));
 
     private static BsonDocument In(IReadOnlyCollection<Guid> ids) =>
         new("$in", new BsonArray(ids.Select(id => new BsonBinaryData(id, GuidRepresentation.Standard))));

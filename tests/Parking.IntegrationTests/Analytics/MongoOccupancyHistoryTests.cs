@@ -1,12 +1,13 @@
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
+using Parking.Application.Analytics;
 using Parking.Infrastructure.Mongo;
 using Parking.Infrastructure.Mongo.Analytics;
 using Parking.IntegrationTests.Fixtures;
 
 namespace Parking.IntegrationTests.Analytics;
 
-/// <summary>The plans of the aggregation's queries (mongodb.md: every new query states and tests its index).</summary>
+/// <summary>The aggregation's reads: their plans (mongodb.md: every new query states and tests its index) and their results.</summary>
 [Trait("Category", "Integration")]
 public sealed class MongoOccupancyHistoryTests(PostgresFixture postgres, MongoFixture mongo, RedisFixture redis)
 {
@@ -84,6 +85,26 @@ public sealed class MongoOccupancyHistoryTests(PostgresFixture postgres, MongoFi
         // One index seek per slot, not a read of its whole history.
         Assert.Contains("DISTINCT_SCAN", latest, StringComparison.Ordinal);
         AssertPlan(between, "ix_slot_occurred_desc");
+    }
+
+    [Fact]
+    public async Task BetweenAsync_MoreEventsThanOneCursorBatch_ReturnsEveryEvent()
+    {
+        var now = new DateTimeOffset(2027, 4, 1, 2, 30, 0, TimeSpan.Zero);
+        await using var world = await AggregationWorld.CreateAsync(postgres, mongo, redis, now);
+        var slot = Guid.CreateVersion7();
+        // The first batch of a find holds 101 documents: these take more than one.
+        var expected = Enumerable.Range(0, 250)
+            .Select(i => new SlotStateEvent(slot, Guid.CreateVersion7(), i % 2 == 0, now.AddSeconds(i - 300)))
+            .ToList();
+        foreach (var e in expected)
+        {
+            await world.AppendAsync(Guid.CreateVersion7(), Guid.CreateVersion7(), slot, e.Occupied ? "occupied" : "free", e.OccurredAt, e.EventId);
+        }
+
+        var read = await world.Services.GetRequiredService<IOccupancyHistory>().BetweenAsync([slot], now.AddHours(-1), now, Ct);
+
+        Assert.Equal(expected, read.OrderBy(e => e.OccurredAt));
     }
 
     private static async Task<string> ExplainAggregateAsync(MongoDB.Driver.IMongoDatabase database, BsonDocument[] pipeline)
