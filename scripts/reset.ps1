@@ -29,6 +29,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
+Import-Module (Join-Path $PSScriptRoot 'ParkingStack.psm1') -Force -DisableNameChecking
 
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $deploy = Join-Path $root 'deploy'
@@ -89,34 +90,12 @@ function Initialize-EnvFile {
     Write-Host "Added to ${envFile}: $($added -join ', ')."
 }
 
-# The simulated clock (F5-7A). A reset environment has no history, so it runs on the real time; only the
-# restore of a snapshot sets another value. Compose requires it, so it is written before any compose call.
-function Set-ClockOffset([string] $Offset) {
-    $utf8 = New-Object System.Text.UTF8Encoding $false
-    $lines = @(Get-Content -Path $envFile | Where-Object { $_ -notmatch '^\s*CLOCK_OFFSET\s*=' })
-    [System.IO.File]::WriteAllText($envFile, ((($lines + "CLOCK_OFFSET=$Offset") -join "`n") + "`n"), $utf8)
-}
-
-function Wait-MongoPrimary {
-    $ErrorActionPreference = 'Continue'   # see Invoke-Compose
-    $deadline = (Get-Date).AddSeconds($PrimaryTimeoutSeconds)
-    $probe = 'quit(db.hello().isWritablePrimary ? 0 : 1)'
-    while ((Get-Date) -lt $deadline) {
-        & docker compose -f $composeFile exec -T mongo1 mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt --host localhost --eval $probe | Out-Null
-        if ($LASTEXITCODE -eq 0) {
-            Write-Host 'mongo1 is PRIMARY.'
-            return
-        }
-        Start-Sleep -Seconds 2
-    }
-    throw "mongo1 did not become PRIMARY within $PrimaryTimeoutSeconds s."
-}
-
 if (-not (Test-Path $composeFile)) { throw "Compose file not found: $composeFile" }
 
 $started = Get-Date
 
 Initialize-EnvFile
+# A reset environment has no history, so it runs on the real time (F5-7A).
 Set-ClockOffset '00:00:00'
 & (Join-Path $PSScriptRoot 'new-certs.ps1') -Force:$RegenerateCertificates
 
@@ -131,7 +110,7 @@ foreach ($image in 'parking-api:local', 'parking-workers:local', 'parking-migrat
 
 Invoke-Compose @('down', '--volumes', '--remove-orphans')
 Invoke-Compose @('up', '--detach', '--wait')
-if ($Variant -eq 'H') { Wait-MongoPrimary }
+if ($Variant -eq 'H') { Wait-MongoPrimary -TimeoutSeconds $PrimaryTimeoutSeconds }
 
 Invoke-Compose @('ps', '--format', 'table {{.Name}}\t{{.Status}}')
 Write-Host ("Variant {0} reset in {1:N0} s." -f $Variant, ((Get-Date) - $started).TotalSeconds)
