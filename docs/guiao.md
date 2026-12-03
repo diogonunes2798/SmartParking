@@ -341,7 +341,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** L2 verde.
 - [x] **10. Ensaio curto do J1** (1 h) para medir armazenamento e CPU.
   **Pronto:** valores gravados em `results/`.
-- [ ] **11. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [x] **11. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
 - [ ] **12. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9, início do Capítulo 6 e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
