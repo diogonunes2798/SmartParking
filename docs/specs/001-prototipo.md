@@ -348,7 +348,8 @@ O armazenamento conta-se como uma cópia lógica de cada repositório (dados e �
 | R11 | 5.3, 5.6.2 | reconciliador entre outbox e inbox; conta para o orçamento (Q10) |
 | R12 | 5.3 | enriquecimento dos eventos a partir de um mapa de configuração em memória (Q11) |
 | R13 | 7.6, 8 | âmbito do RNF-03 limitado ao H1 e ao G2; falha dos primários como limitação (Q18) |
-| R14 | 7.1.3 | a Tabela 9 não tem a «duração média das ocupações»; o gerador usa as ocupações por lugar e por dia (6) e a duração é um resultado (F5-6A) |
+| R14 | 7.1.3 | a Tabela 9 não tem a «duração média das ocupações»; o gerador é calibrado para as 6 «sessões de estacionamento por lugar e por dia», lidas como ocupações do sensor (interpretação aprovada pelo autor, F5-6A), e a duração é um resultado que se mede |
+| R15 | 3 (Tabela 9) | «um evento a cada 5 min (288 por dia)» e «cerca de 17 eventos por segundo» diferem em 2 %; o protótipo segue os 17/s (um relatório a cada 294,12 s, 293,8 por sensor e 1 468 800 eventos por dia; F5-6A): o relatório deve usar estes valores ou declarar o arredondamento |
 
 ## 14. Questões em aberto
 
