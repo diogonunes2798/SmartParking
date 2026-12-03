@@ -2,9 +2,12 @@ extern alias seeder;
 
 using System.Text.Json;
 using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using MongoDB.Driver;
 using Npgsql;
+using Parking.Application.Analytics;
+using Parking.Application.Ingestion;
 using Parking.IntegrationTests.Api;
 using Parking.IntegrationTests.Fixtures;
 using seeder::Parking.Seeder;
@@ -88,6 +91,29 @@ public sealed class SeederTests(PostgresFixture postgres, MongoFixture mongo) : 
         Assert.Contains("aggregat", late.Error, StringComparison.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    public async Task History_WhenAggregationRunsDuringTheLoad_IsRefused()
+    {
+        var configuration = await ConfigurationAsync();
+        Assert.Equal(0, (await RunAsync(configuration, Catalogue(FileIn("catalogue.json")))).Exit);
+        var catalogue = JsonSerializer.Deserialize<CatalogueManifest>(
+            await File.ReadAllTextAsync(FileIn("catalogue.json"), Ct), JsonSerializerOptions.Web)!;
+        await using var provider = SeederComposition.Build(configuration);
+        await using var scope = provider.CreateAsyncScope();
+        var services = scope.ServiceProvider;
+        await using var data = NpgsqlDataSource.Create(postgres.OwnerConnectionStringFor(name));
+        var loader = new HistoryLoader(
+            services.GetRequiredService<ITopologySource>(),
+            services.GetRequiredService<IOccupancySummaryStore>(),
+            new ImportWithAConcurrentAggregation(services.GetRequiredService<IOccupancyHistoryImport>(), data),
+            TimeProvider.System);
+
+        var refusal = await Assert.ThrowsAsync<SeedingRefusedException>(() => loader.LoadAsync(
+            catalogue, new HistoryOptions(7, 1, TimeSpan.FromHours(1), new DateTimeOffset(2026, 12, 1, 0, 0, 0, TimeSpan.Zero)), _ => { }, Ct));
+
+        Assert.Contains("while", refusal.Message, StringComparison.Ordinal);
+    }
+
     public void Dispose() => directory.Delete(recursive: true);
 
     private static string[] Catalogue(string output) =>
@@ -121,5 +147,23 @@ public sealed class SeederTests(PostgresFixture postgres, MongoFixture mongo) : 
         var exit = await SeederCommand.Create(configuration).Parse(arguments)
             .InvokeAsync(new() { Output = output, Error = error }, Ct);
         return (exit, error.ToString());
+    }
+
+    private static async Task MarkAggregatedAsync(NpgsqlDataSource data, CancellationToken cancellationToken)
+    {
+        await using var command = data.CreateCommand(
+            "INSERT INTO analytics.aggregation_state (id, aggregated_from, aggregated_until, received_watermark) VALUES (1, now(), now(), now()) ON CONFLICT (id) DO NOTHING");
+        await command.ExecuteNonQueryAsync(cancellationToken);
+    }
+
+    /// <summary>The real import, with the aggregation of a worker finishing while it runs.</summary>
+    private sealed class ImportWithAConcurrentAggregation(IOccupancyHistoryImport import, NpgsqlDataSource data)
+        : IOccupancyHistoryImport
+    {
+        public async Task ImportAsync(IReadOnlyList<OccupancyEvent> events, CancellationToken cancellationToken)
+        {
+            await import.ImportAsync(events, cancellationToken);
+            await MarkAggregatedAsync(data, cancellationToken);
+        }
     }
 }

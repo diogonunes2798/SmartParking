@@ -11,7 +11,8 @@ namespace Parking.Seeder;
 /// <summary>
 /// Streams a catalogue's history into the event store, as already received and projected
 /// (<c>receivedAt = occurredAt</c>). It must run before the first aggregation: the aggregation reads
-/// new events by <c>receivedAt</c> after its watermark and would never see these.
+/// new events by <c>receivedAt</c> after its watermark and would never see these. The state is checked
+/// before and after the load; a run still computing at the end is not seen, so stop the workers.
 /// </summary>
 internal sealed class HistoryLoader(
     ITopologySource topology, IOccupancySummaryStore summaries, IOccupancyHistoryImport import, TimeProvider clock)
@@ -79,6 +80,11 @@ internal sealed class HistoryLoader(
 
         await import.ImportAsync(batch, cancellationToken);
         count += batch.Count;
+        if (await summaries.GetStateAsync(cancellationToken) is not null)
+        {
+            throw new SeedingRefusedException(
+                "The occupancy was aggregated while the history was loading, so part of it may never be aggregated; reset the environment first.");
+        }
 
         return new HistoryManifest(
             options.Seed, options.Days, options.ReportInterval.TotalSeconds, start, end, slots.Count, count,

@@ -18,6 +18,17 @@ public sealed class OffsetTimeProviderTests
     }
 
     [Fact]
+    public void Create_ANegativeOffsetAsARestoreWritesIt_IsAccepted()
+    {
+        // What a .NET TimeSpan prints, with days and seven fraction digits (scripts/restore.ps1).
+        var offset = -new TimeSpan(12, 3, 4, 5, 678);
+
+        var clock = Assert.IsType<OffsetTimeProvider>(ClockSetting.Create(offset.ToString()));
+
+        Assert.InRange(clock.GetUtcNow() - DateTimeOffset.UtcNow, offset - TimeSpan.FromMinutes(1), offset + TimeSpan.FromMinutes(1));
+    }
+
+    [Fact]
     public async Task ElapsedTimeAndTimers_WithAnOffset_FollowTheSystemClock()
     {
         var ct = TestContext.Current.CancellationToken;
