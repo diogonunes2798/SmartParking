@@ -350,10 +350,11 @@ O armazenamento conta-se como uma cópia lógica de cada repositório (dados e �
 | R13 | 7.6, 8 | âmbito do RNF-03 limitado ao H1 e ao G2; falha dos primários como limitação (Q18) |
 | R14 | 7.1.3 | a Tabela 9 não tem a «duração média das ocupações»; o gerador é calibrado para as 6 «sessões de estacionamento por lugar e por dia», lidas como ocupações do sensor (interpretação aprovada pelo autor, F5-6A), e a duração é um resultado que se mede |
 | R15 | 3 (Tabela 9) | «um evento a cada 5 min (288 por dia)» e «cerca de 17 eventos por segundo» diferem em 2 %; o protótipo segue os 17/s (um relatório a cada 294,12 s, 293,8 por sensor e 1 468 800 eventos por dia; F5-6A): o relatório deve usar estes valores ou declarar o arredondamento |
+| R16 | 7.1.3 | os utilizadores, veículos, matrículas e meios de pagamento fictícios são gerados com o gerador de semente do protótipo, sem biblioteca de dados sintéticos (F5-7A) |
 
 ## 14. Questões em aberto
 
-Q1 a Q19 têm resposta em `docs/decisions.md`, já integrada nesta especificação. Em aberto, da secção 7.1.3 do v43 (F5-6A), a decidir no passo 7 da F5: o relógio simulado no J1 (a F4-5 usa o real) e a biblioteca de dados sintéticos para os dados fictícios. As marcadas (O) são provisórias até o orientador responder: Q1, Q4, Q5, Q6, Q7, Q9a, Q18 e Q19.
+Q1 a Q19 têm resposta em `docs/decisions.md`, já integrada nesta especificação. As divergências com a secção 7.1.3 do v43 ficaram decididas na F5-7A (relógio simulado no J1; dados fictícios sem biblioteca). As marcadas (O) são provisórias até o orientador responder: Q1, Q4, Q5, Q6, Q7, Q9a, Q18 e Q19.
 
 ## 15. Riscos aceites na aprovação
 
