@@ -27,6 +27,18 @@ public sealed class ToolReferenceTests
         Assert.DoesNotContain(references, name => name is "Parking.Migrator" or "Parking.Simulator");
     }
 
+    /// <summary>
+    /// The simulator computes the expected results (guião F5, step 5): it must not share code with
+    /// the prototype, or a defect would agree with itself.
+    /// </summary>
+    [Fact]
+    public void Simulator_ReferencesNoProject()
+    {
+        var references = ProjectReferences(Path.Combine(RepositoryRoot.Path, "tools", "Parking.Simulator", "Parking.Simulator.csproj"));
+
+        Assert.Empty(references);
+    }
+
     private static List<string> ProjectReferences(string path) =>
         [.. XDocument.Load(path).Descendants("ProjectReference")
             .Select(element => (string?)element.Attribute("Include"))
