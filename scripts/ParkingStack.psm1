@@ -46,12 +46,30 @@ function Invoke-ComposeLive {
     if ($LASTEXITCODE -ne 0) { throw "docker compose $($Arguments -join ' ') failed with exit code $LASTEXITCODE." }
 }
 
+function Set-EnvValue {
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [string] $Value)
+
+    $lines = @(Get-Content -Path $script:EnvFile | Where-Object { $_ -notmatch "^\s*$Name\s*=" })
+    [System.IO.File]::WriteAllText($script:EnvFile, ((($lines + "$Name=$Value") -join "`n") + "`n"), $script:Utf8)
+}
+
 # The simulated clock (F5-7A). Compose requires it, so it is written before any compose call.
 function Set-ClockOffset {
     param([Parameter(Mandatory)] [string] $Offset)
 
-    $lines = @(Get-Content -Path $script:EnvFile | Where-Object { $_ -notmatch '^\s*CLOCK_OFFSET\s*=' })
-    [System.IO.File]::WriteAllText($script:EnvFile, ((($lines + "CLOCK_OFFSET=$Offset") -join "`n") + "`n"), $script:Utf8)
+    Set-EnvValue 'CLOCK_OFFSET' $Offset
+}
+
+# The lifecycle of workers-1 (the J1 switch). Kept in deploy/.env so that a later 'compose up' by hand
+# does not turn it back on over restored data: what it expires does not come back. A variable of the
+# same name in the shell would still win over the file, so it is removed from this process.
+function Set-Lifecycle {
+    param([Parameter(Mandatory)] [bool] $Enabled)
+
+    if ($env:LIFECYCLE_ENABLED) {
+        Write-Warning "LIFECYCLE_ENABLED=$($env:LIFECYCLE_ENABLED) of the shell is ignored by this script, but wins in later compose calls."
+    }
+    Set-EnvValue 'LIFECYCLE_ENABLED' $Enabled.ToString().ToLowerInvariant()
 }
 
 function Get-EnvValue {
@@ -273,5 +291,5 @@ return left
 
 Export-ModuleMember -Variable AppServices, WorkerServices, StoreServices -Function Invoke-Docker, Invoke-Compose,
     Get-DataFingerprint, Get-ComposeProject, Invoke-Helper, Invoke-ComposeLive,
-    Set-ClockOffset, Get-EnvValue, Get-TextHash, Wait-MongoPrimary, Wait-Until, Invoke-Sql, Invoke-Mongo,
+    Set-ClockOffset, Set-Lifecycle, Get-EnvValue, Get-TextHash, Wait-MongoPrimary, Wait-Until, Invoke-Sql, Invoke-Mongo,
     Invoke-RedisScript, Invoke-Redis, Get-PostgresHash, Get-MongoHash, Get-RedisHash, Get-StreamBacklog

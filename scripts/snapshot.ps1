@@ -31,7 +31,9 @@ param(
     [ValidateRange(0, 400)] [int] $HistoryDays = 0,
     [ValidateRange(0, 86400)] [double] $ReportSeconds = 0,
     [ValidateRange(60, 86400)] [int] $TimeoutSeconds = 7200,
-    [switch] $Record
+    [switch] $Record,
+    # Only to rehearse -Record away from results/.
+    [string] $RecordDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -44,6 +46,7 @@ $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $culture = [Globalization.CultureInfo]::InvariantCulture
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $volume = "parking-snapshot-$Name"
+if (-not $RecordDirectory) { $RecordDirectory = Join-Path $root 'results\raw\history' }
 $stamp = [DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')
 $workDirectory = Join-Path $root "deploy\seed\$Name-$stamp"
 $timings = [ordered]@{}
@@ -75,11 +78,14 @@ if ($Record -and $dirty) { throw '-Record needs a clean working tree.' }
 
 # --- Build -------------------------------------------------------------------
 
-# The environment wins over deploy/.env in compose; restored on exit.
+# A variable of the shell would win over deploy/.env; removed while this script runs.
 $previousLifecycle = $env:LIFECYCLE_ENABLED
-$env:LIFECYCLE_ENABLED = 'false'
+$env:LIFECYCLE_ENABLED = $null
 try {
     Measure-Step 'reset' { & (Join-Path $PSScriptRoot 'reset.ps1') }
+    # The reset turns it on; no container of workers-1 may expire anything while the data is built.
+    Set-Lifecycle $false
+    Invoke-Compose @('up', '--detach', '--wait') | Out-Null
     New-Item -ItemType Directory -Force $workDirectory | Out-Null
     $out = "/out/$Name-$stamp"
 
@@ -249,9 +255,8 @@ return ids
     Invoke-Helper $project.HelperImage @("${workDirectory}:/work:ro", "${volume}:/snapshot") $files | Out-Null
 
     if ($Record) {
-        $directory = Join-Path $root 'results\raw\history'
-        New-Item -ItemType Directory -Force $directory | Out-Null
-        $path = Join-Path $directory "snapshot-$Name-$stamp.json"
+        New-Item -ItemType Directory -Force $RecordDirectory | Out-Null
+        $path = Join-Path $RecordDirectory "snapshot-$Name-$stamp.json"
         if (Test-Path $path) { throw "$path already exists: raw results are never overwritten." }
         [System.IO.File]::WriteAllText($path, $json, $utf8)
         Write-Host "Written $path"

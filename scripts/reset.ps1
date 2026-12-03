@@ -97,6 +97,7 @@ $started = Get-Date
 Initialize-EnvFile
 # A reset environment has no history, so it runs on the real time (F5-7A).
 Set-ClockOffset '00:00:00'
+Set-Lifecycle $true
 & (Join-Path $PSScriptRoot 'new-certs.ps1') -Force:$RegenerateCertificates
 
 # The application services use images built locally (F3 step 12c); without them compose tries to pull

@@ -9,7 +9,8 @@
     3. Starts the stores only and compares their content with the capture, replicas included.
     4. Sets the simulated clock to go on from the instant of the capture (F5-7A) and starts the rest.
 
-    The snapshot is only read. -Lifecycle sets LIFECYCLE_ENABLED of workers-1 for this start.
+    The snapshot is only read. -Lifecycle writes LIFECYCLE_ENABLED in deploy/.env, where it stays until
+    the next reset or restore. With -Record the local images must be those of the snapshot.
 .EXAMPLE
     powershell -File scripts/restore.ps1 -Name catalogue
 .EXAMPLE
@@ -19,7 +20,9 @@
 param(
     [Parameter(Mandatory)] [ValidatePattern('^[a-z0-9][a-z0-9-]{0,40}$')] [string] $Name,
     [ValidateSet('on', 'off')] [string] $Lifecycle = 'on',
-    [switch] $Record
+    [switch] $Record,
+    # Only to rehearse -Record away from results/.
+    [string] $RecordDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -30,6 +33,7 @@ $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $culture = [Globalization.CultureInfo]::InvariantCulture
 $utf8 = New-Object System.Text.UTF8Encoding $false
 $volume = "parking-snapshot-$Name"
+if (-not $RecordDirectory) { $RecordDirectory = Join-Path $root 'results\raw\history' }
 $stamp = [DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')
 $timings = [ordered]@{}
 $total = [System.Diagnostics.Stopwatch]::StartNew()
@@ -72,7 +76,11 @@ $archived = @($manifest.archives.PSObject.Properties | ForEach-Object { $_.Name 
 if (Compare-Object $keys $archived) { throw "The compose volumes ($($keys -join ', ')) are not those of the snapshot ($($archived -join ', '))." }
 foreach ($image in $manifest.images.PSObject.Properties) {
     $current = @(Invoke-Docker @('image', 'inspect', "$($image.Name):local", '--format', '{{.Id}}'))[0]
-    if ($current -ne $image.Value) { Write-Warning "$($image.Name):local is not the image the snapshot was built with." }
+    if ($current -ne $image.Value) {
+        $message = "$($image.Name):local is not the image the snapshot was built with."
+        if ($Record) { throw $message }
+        Write-Warning $message
+    }
 }
 
 Measure-Step 'verify' {
@@ -80,6 +88,8 @@ Measure-Step 'verify' {
     Invoke-Helper $project.HelperImage @("${volume}:/snapshot:ro") "cd /snapshot && printf '$list\n' | sha256sum --check --quiet" | Out-Null
 }
 
+# The containers are created below: the value must be in place first.
+Set-Lifecycle ($Lifecycle -eq 'on')
 Measure-Step 'recreate' {
     Invoke-Compose @('down', '--volumes', '--remove-orphans') | Out-Null
     Invoke-Compose @('up', '--no-start') | Out-Null
@@ -115,7 +125,7 @@ Measure-Step 'compare' {
 }
 
 $previousLifecycle = $env:LIFECYCLE_ENABLED
-$env:LIFECYCLE_ENABLED = if ($Lifecycle -eq 'on') { 'true' } else { 'false' }
+$env:LIFECYCLE_ENABLED = $null
 try {
     $offset = Get-Offset
     Set-ClockOffset $offset
@@ -131,9 +141,8 @@ Invoke-Helper $project.HelperImage @("${volume}:/snapshot:ro", "${directory}:/ou
 
 $timings['total'] = [Math]::Round($total.Elapsed.TotalSeconds, 1)
 if ($Record) {
-    $results = Join-Path $root 'results\raw\history'
-    New-Item -ItemType Directory -Force $results | Out-Null
-    $path = Join-Path $results "restore-$Name-$stamp.json"
+    New-Item -ItemType Directory -Force $RecordDirectory | Out-Null
+    $path = Join-Path $RecordDirectory "restore-$Name-$stamp.json"
     if (Test-Path $path) { throw "$path already exists: raw results are never overwritten." }
     $record = [ordered]@{
         snapshot = $Name; snapshotCapturedAt = $manifest.capturedAt; restoredAtUtc = [DateTimeOffset]::UtcNow.ToString('o', $culture)
