@@ -372,7 +372,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** proporções confirmadas por contagem.
 - [x] **5. Agregados esperados,** calculados sem usar código do protótipo.
   **Pronto:** coincidem com os do protótipo num conjunto pequeno.
-- [ ] **6. Verificar o realismo dos dados** (7.1.3).
+- [x] **6. Verificar o realismo dos dados** (7.1.3).
   **Pronto:** verificação registada.
 - [ ] **7. Histórico** de ~120 dias a 10 % da densidade e cópias de segurança do histórico de 1 dia.
   **Pronto:** histórico carregado e reposto a partir da cópia.
