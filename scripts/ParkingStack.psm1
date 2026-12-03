@@ -104,18 +104,36 @@ function Wait-MongoPrimary {
     throw "mongo1 did not become PRIMARY within $TimeoutSeconds s."
 }
 
+# Throws unless every service has a running container. No service restarts on its own, so one that
+# died stays exited. The exit code says more than OOMKilled: .NET can run out of managed memory and die
+# without the kernel killing it.
+function Assert-ServicesRunning {
+    param([Parameter(Mandatory)] [string[]] $Services)
+
+    $containers = @(Invoke-Compose @('ps', '--all', '--format', 'json') | Where-Object { $_ } | ForEach-Object { $_ | ConvertFrom-Json })
+    $down = @(foreach ($service in $Services) {
+            $container = @($containers | Where-Object { $_.Service -eq $service })
+            if ($container.Count -eq 0) { "$service has no container" }
+            elseif ($container[0].State -ne 'running') { "$service is $($container[0].State), exit code $($container[0].ExitCode)" }
+        })
+    if ($down.Count -gt 0) { throw "Required services are not running: $($down -join '; '). See docker compose logs." }
+}
+
 function Wait-Until {
-    # Polls a condition that returns $null when met, or a text saying what is still missing.
+    # Polls a condition that returns $null when met, or a text saying what is still missing. Fails at
+    # once if one of -Services stops: what is awaited would never happen.
     param(
         [Parameter(Mandatory)] [string] $What,
         [Parameter(Mandatory)] [scriptblock] $Missing,
         [int] $TimeoutSeconds = 600,
-        [int] $PollSeconds = 5
+        [int] $PollSeconds = 5,
+        [string[]] $Services = @()
     )
 
     $watch = [System.Diagnostics.Stopwatch]::StartNew()
     $reported = 0
     while ($true) {
+        if ($Services.Count -gt 0) { Assert-ServicesRunning $Services }
         $left = & $Missing
         if (-not $left) {
             Write-Host ("{0}: done after {1:N0} s." -f $What, $watch.Elapsed.TotalSeconds)
@@ -291,5 +309,5 @@ return left
 
 Export-ModuleMember -Variable AppServices, WorkerServices, StoreServices -Function Invoke-Docker, Invoke-Compose,
     Get-DataFingerprint, Get-ComposeProject, Invoke-Helper, Invoke-ComposeLive,
-    Set-ClockOffset, Set-Lifecycle, Get-EnvValue, Get-TextHash, Wait-MongoPrimary, Wait-Until, Invoke-Sql, Invoke-Mongo,
+    Set-ClockOffset, Set-Lifecycle, Get-EnvValue, Get-TextHash, Wait-MongoPrimary, Wait-Until, Assert-ServicesRunning, Invoke-Sql, Invoke-Mongo,
     Invoke-RedisScript, Invoke-Redis, Get-PostgresHash, Get-MongoHash, Get-RedisHash, Get-StreamBacklog

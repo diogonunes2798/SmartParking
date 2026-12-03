@@ -96,12 +96,15 @@ try {
     }
     $catalogue = Get-Content -Raw (Join-Path $workDirectory 'catalogue.json') | ConvertFrom-Json
 
+    # Every wait below fails as soon as one of these stops.
+    $everything = $AppServices + $StoreServices
+
     # Published, consumed by every consumer and then deleted by the reconciler: no fixed sleep.
     $outboxEmpty = {
         $count = Invoke-Sql 'select count(*) from messaging.outbox;'
         if ($count -ne '0') { "$count outbox messages" }
     }
-    Measure-Step 'outbox' { Wait-Until 'Outbox empty' $outboxEmpty -TimeoutSeconds $TimeoutSeconds }
+    Measure-Step 'outbox' { Wait-Until 'Outbox empty' $outboxEmpty -TimeoutSeconds $TimeoutSeconds -Services $everything }
 
     $history = $null
     if ($HistoryDays -gt 0) {
@@ -118,11 +121,11 @@ try {
             Invoke-Redis 'DEL state:ready' | Out-Null
             Invoke-Compose (@('up', '--detach', '--wait', '--no-deps') + $WorkerServices) | Out-Null
             $end = ([DateTimeOffset]$history.end).ToUniversalTime().ToString('o', $culture)
-            Wait-Until 'State rebuilt' -TimeoutSeconds $TimeoutSeconds {
+            Wait-Until 'State rebuilt' -TimeoutSeconds $TimeoutSeconds -Services $everything {
                 if (((Invoke-Redis 'EXISTS state:ready') -join '') -ne '1') { 'state:ready missing' }
             }
             # The clock offset is zero while building, so now() is the application's time.
-            Wait-Until 'Aggregation caught up' -TimeoutSeconds $TimeoutSeconds {
+            Wait-Until 'Aggregation caught up' -TimeoutSeconds $TimeoutSeconds -Services $everything {
                 $done = Invoke-Sql "select count(*) from analytics.aggregation_state where aggregated_until >= date_trunc('hour', now() - interval '2 minutes', 'UTC') and received_watermark > '$end';"
                 if ($done -ne '1') { 'aggregation behind' }
             }
@@ -140,7 +143,7 @@ try {
         if ($pending -ne 0) { $missing += "$pending pending events" }
         if ($missing.Count -gt 0) { $missing -join ', ' }
     }
-    Measure-Step 'quiet' { Wait-Until 'Stores quiet' $quiet -TimeoutSeconds $TimeoutSeconds }
+    Measure-Step 'quiet' { Wait-Until 'Stores quiet' $quiet -TimeoutSeconds $TimeoutSeconds -Services $everything }
 
     # --- Checks --------------------------------------------------------------
 
@@ -163,6 +166,8 @@ print(JSON.stringify({
     if ($counts.events -ne $expectedEvents) { throw "MongoDB holds $($counts.events) events, expected $expectedEvents." }
 
     $checks = [ordered]@{ events = $counts.events }
+    # Peak of the worker that aggregates, since its last start (cgroup v2; includes page cache).
+    $peak = [long](@(Invoke-Compose @('exec', '-T', 'workers-1', 'cat', '/sys/fs/cgroup/memory.peak'))[0])
     if ($history) {
         $occupied = @(Invoke-RedisScript @'
 local ids = {}
@@ -188,6 +193,7 @@ return ids
 
     # --- Stop, hash and copy -------------------------------------------------
 
+    Assert-ServicesRunning $everything
     Invoke-Compose (@('stop') + $AppServices) | Out-Null
     $capturedAt = [DateTimeOffset]::UtcNow
     $left = & $outboxEmpty
@@ -200,7 +206,7 @@ return ids
                 @{ Store = 'mongo'; Service = 'mongo2'; Read = { Get-MongoHash 'mongo2' } },
                 @{ Store = 'mongo'; Service = 'mongo3'; Read = { Get-MongoHash 'mongo3' } },
                 @{ Store = 'redis'; Service = 'redis-replica'; Read = { Get-RedisHash 'redis-replica' } })) {
-            Wait-Until "$($replica.Service) in sync" -TimeoutSeconds 300 {
+            Wait-Until "$($replica.Service) in sync" -TimeoutSeconds 300 -Services $StoreServices {
                 if ((@(& $replica.Read) -join "`n") -cne ($script:hashes[$replica.Store] -join "`n")) { 'content differs from the primary' }
             }
         }
@@ -240,6 +246,7 @@ return ids
         history            = $null
         fingerprint        = Get-DataFingerprint
         checks             = $checks
+        workers1MemoryPeakBytes = $peak
         hashes             = $script:hashes
         archives           = $archives
         seconds            = $timings
