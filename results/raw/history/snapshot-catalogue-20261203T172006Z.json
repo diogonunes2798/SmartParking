@@ -1,0 +1,137 @@
+{
+    "name":  "catalogue",
+    "createdAtUtc":  "2026-12-03T17:36:01.1801001+00:00",
+    "capturedAt":  "2026-12-03T17:35:18.8439272+00:00",
+    "commit":  "6a71718fa3197d4902a03f1811da2d2a3ba063d4",
+    "uncommittedChanges":  false,
+    "images":  {
+                   "parking-api":  "sha256:ee968b8fb49fe2b322b5b1021ade44f062d9d7a0724f7991285022359403040a",
+                   "parking-workers":  "sha256:fdf8edb4d3141512e66d513c065537f3e5725022be6ff9086eaca4fcda5ecdc4",
+                   "parking-migrator":  "sha256:baa7a96e765a5beb95a98c2010ce8a6215a91fd4d0dd5a085fee91559cedaa13",
+                   "parking-seeder":  "sha256:16e1784f939adb8bf27e41d993f5a0f167447568b8c241d0a5219ac228b7bc41"
+               },
+    "composeSha256":  "86ffd113e0d0a9fb9bb9afe6be457e0d4d7addef5003b62bc59b1e5bad7ae4a4",
+    "helperImage":  "redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed",
+    "lifecycleEnabled":  false,
+    "parameters":  {
+                       "seed":  20261203,
+                       "zones":  10,
+                       "parksPerZone":  5,
+                       "slotsPerPark":  100,
+                       "drivers":  5000,
+                       "openSessions":  2000,
+                       "historyDays":  0,
+                       "reportSeconds":  0
+                   },
+    "catalogueSha256":  "fd73d769ee1443db47a49ac94a8ba8a0c986be981d69caf52b97f769c6907d28",
+    "history":  null,
+    "fingerprint":  {
+                        "envSha256":  "4ece4ced33ec400af8a7b60b33eb8a96cbaf8d9665e20ace4a913c4269f21737",
+                        "dataProtectionCertificateSha256":  "af8fa85cc980b15cd7c2964719c2a9ada6acd65cbff8450bd8c5382b2f60b443"
+                    },
+    "checks":  {
+                   "events":  0
+               },
+    "hashes":  {
+                   "postgres":  [
+                                    "analytics.aggregation_state|0|0",
+                                    "analytics.archive_batches|0|0",
+                                    "analytics.occupancy_day|0|0",
+                                    "analytics.occupancy_hour|0|0",
+                                    "analytics.occupancy_month|0|0",
+                                    "analytics.occupancy_week|0|0",
+                                    "analytics.revenue_day|0|0",
+                                    "analytics.revenue_hour|0|0",
+                                    "analytics.revenue_month|0|0",
+                                    "analytics.revenue_week|0|0",
+                                    "audit.entries|27060|15612342229740093503093",
+                                    "core.parks|50|29989140879497869935",
+                                    "core.payment_methods|5000|2879832112938879530658",
+                                    "core.payments|0|0",
+                                    "core.sensors|5000|2876993522682227743728",
+                                    "core.sessions|2000|1158428309241075375735",
+                                    "core.slots|5000|2917789945105880291281",
+                                    "core.tariffs|10|5693828697464508382",
+                                    "core.users|5000|2955655711710103255970",
+                                    "core.vehicles|5000|2876898638801820048968",
+                                    "messaging.inbox|54120|31183710283877913283625",
+                                    "messaging.outbox|0|0",
+                                    "public.__ef_migrations_history|10|5732172837330908534",
+                                    "public.spatial_ref_sys|8500|4896611662696419242993",
+                                    "topology.layer|0|0",
+                                    "topology.topology|0|0"
+                                ],
+                   "mongo":  [
+                                 "occupancy_events 0 d41d8cd98f00b204e9800998ecf8427e",
+                                 "rejected_events 0 d41d8cd98f00b204e9800998ecf8427e"
+                             ],
+                   "redis":  [
+                                 "state keys 5162",
+                                 "state sha256 22b5a543c1d21faf98b4f970079b40edda078e2da892fd2f9d7528da3548f902",
+                                 "dbsize 5165",
+                                 "stream:domain 27060 1796319279746-0",
+                                 "stream:domain group configuration 0 1796319279746-0",
+                                 "stream:domain group revenue 0 1796319279746-0",
+                                 "stream:occupancy 0 0-0",
+                                 "stream:occupancy group projectors 0 0-0"
+                             ]
+               },
+    "archives":  {
+                     "data-protection-keys":  {
+                                                  "sha256":  "b12ab88a5085cdbf785fce31fbebb47c403bcee271a2e927592f37bf09a0f0f9",
+                                                  "bytes":  20480
+                                              },
+                     "events-archive":  {
+                                            "sha256":  "94c9b1c0ffa861f2097c0b289b6c8f8e1adda75f91798bc3cc12433e62a6ae99",
+                                            "bytes":  10240
+                                        },
+                     "mongo1-config":  {
+                                           "sha256":  "cd14044202ec4c3cfb6ff71d111a99e893eae506beaa27292419b77f4559d15d",
+                                           "bytes":  10240
+                                       },
+                     "mongo1-data":  {
+                                         "sha256":  "1e73aa72c0865a41aec12ee3c7578b7ede620b9523ce199ab4dec3a9fbac814d",
+                                         "bytes":  212398080
+                                     },
+                     "mongo2-config":  {
+                                           "sha256":  "cd14044202ec4c3cfb6ff71d111a99e893eae506beaa27292419b77f4559d15d",
+                                           "bytes":  10240
+                                       },
+                     "mongo2-data":  {
+                                         "sha256":  "bdf4e675c0785803e3bd6eb45dc9d27d06823b697bda1429e7367ced171b4547",
+                                         "bytes":  212326400
+                                     },
+                     "mongo3-config":  {
+                                           "sha256":  "cd14044202ec4c3cfb6ff71d111a99e893eae506beaa27292419b77f4559d15d",
+                                           "bytes":  10240
+                                       },
+                     "mongo3-data":  {
+                                         "sha256":  "0cb25c7eebab1046c6217024982b78b307e22a4dff0eb162998bdbae80914732",
+                                         "bytes":  212316160
+                                     },
+                     "pg-primary-data":  {
+                                             "sha256":  "b18855e0bc7f6a7836d9d8e7afd36b3b5be71dcf923ab8a5f856c4c14189f597",
+                                             "bytes":  227481600
+                                         },
+                     "pg-replica-data":  {
+                                             "sha256":  "f8b99ecf82a8bd7d2648a102e60b9b2aa99a4a8119767d1287e14fba8bb04a18",
+                                             "bytes":  240312320
+                                         },
+                     "redis-primary-data":  {
+                                                "sha256":  "949999820dd19f59d91da3926f0dde5e55cf7b05adc825bbd80bcdd9e7330172",
+                                                "bytes":  37857280
+                                            },
+                     "redis-replica-data":  {
+                                                "sha256":  "101489305269a7326a8989719eb8fc1fc9528c2d32931bcd0e96f8f5e54aa0b9",
+                                                "bytes":  37857280
+                                            }
+                 },
+    "seconds":  {
+                    "reset":  49,
+                    "catalogue":  317.1,
+                    "outbox":  516.1,
+                    "quiet":  3.5,
+                    "hash":  13.2,
+                    "copy":  12
+                }
+}
