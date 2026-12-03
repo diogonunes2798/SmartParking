@@ -82,6 +82,8 @@ docker compose -f deploy/compose.h.yml up -d --wait
 powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário); falha se faltarem as imagens
 powershell -File scripts/reset.ps1 -RegenerateCertificates         # idem, com certificados novos; necessário depois de alterar certificados ou utilizadores
 docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)
+powershell -File scripts/snapshot.ps1 -Name <nome> -Seed <n> [-HistoryDays <d> -ReportSeconds <s>] [-Record]   # constrói e copia um conjunto de dados para o volume parking-snapshot-<nome>; APAGA os dados da variante H
+powershell -File scripts/restore.ps1 -Name <nome> [-Lifecycle off] [-Record]   # restaura, confere o conteúdo e acerta CLOCK_OFFSET; APAGA os dados da variante H
 powershell -File scripts/smoke-h.ps1                                # prova de ponta a ponta no compose (HTTPS, ACL, MongoDB, workers)
 powershell -File scripts/fault-redis.ps1                            # H1 no compose: remove o Redis e os volumes e cronometra a reconstrução; grava em results/raw/h1/
 powershell -File scripts/run-i1.ps1                                 # I1 no compose (comando send do simulador); grava em results/raw/i1/
