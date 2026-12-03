@@ -348,10 +348,11 @@ O armazenamento conta-se como uma cópia lógica de cada repositório (dados e �
 | R11 | 5.3, 5.6.2 | reconciliador entre outbox e inbox; conta para o orçamento (Q10) |
 | R12 | 5.3 | enriquecimento dos eventos a partir de um mapa de configuração em memória (Q11) |
 | R13 | 7.6, 8 | âmbito do RNF-03 limitado ao H1 e ao G2; falha dos primários como limitação (Q18) |
+| R14 | 7.1.3 | a Tabela 9 não tem a «duração média das ocupações»; o gerador usa as ocupações por lugar e por dia (6) e a duração é um resultado (F5-6A) |
 
 ## 14. Questões em aberto
 
-Nenhuma. Q1 a Q19 têm resposta em `docs/decisions.md`, já integrada nesta especificação. As marcadas (O) são provisórias até o orientador responder: Q1, Q4, Q5, Q6, Q7, Q9a, Q18 e Q19.
+Q1 a Q19 têm resposta em `docs/decisions.md`, já integrada nesta especificação. Em aberto, da secção 7.1.3 do v43 (F5-6A), a decidir no passo 7 da F5: o relógio simulado no J1 (a F4-5 usa o real) e a biblioteca de dados sintéticos para os dados fictícios. As marcadas (O) são provisórias até o orientador responder: Q1, Q4, Q5, Q6, Q7, Q9a, Q18 e Q19.
 
 ## 15. Riscos aceites na aprovação
 
