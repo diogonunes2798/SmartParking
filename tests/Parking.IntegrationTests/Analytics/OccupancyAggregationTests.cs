@@ -1,3 +1,5 @@
+using Microsoft.Extensions.DependencyInjection;
+using Parking.Application.Analytics;
 using Parking.Application.Ingestion;
 using Parking.Domain.Common;
 using Parking.IntegrationTests.Fixtures;
@@ -103,6 +105,43 @@ public sealed class OccupancyAggregationTests(PostgresFixture postgres, MongoFix
         Assert.Equal((At(4, 1, 4, 0), 3600m, 3600m, 0), (await world.RowsAsync("hour", a))[^1]);
         Assert.Equal((At(4, 1, 4, 0), 0m, 3600m, 0), (await world.RowsAsync("hour", b))[^1]);
         await AssertRowsAsync(world, "day", a, (At(3, 31, 0, 0), 4500, 10800, 5), (At(4, 1, 0, 0), 18000, 18000, 0));
+    }
+
+    [Fact]
+    [Trait("Scenario", "D1")]
+    public async Task Run_InterruptedWhileExtendingTheHistoryBackwards_NextRunComputesEverySlot()
+    {
+        FailingSummaryStore? store = null;
+        await using var world = await AggregationWorld.CreateAsync(
+            postgres, mongo, redis, At(4, 10, 2, 30), configure: services =>
+            {
+                var real = services.Single(service => service.ServiceType == typeof(IOccupancySummaryStore));
+                services.Remove(real);
+                services.AddSingleton<IOccupancySummaryStore>(provider => store = new FailingSummaryStore(
+                    (IOccupancySummaryStore)ActivatorUtilities.CreateInstance(provider, real.ImplementationType!)));
+            });
+        var (park, slots) = await world.SeedAsync((VehicleType.Car, true), (VehicleType.Car, true));
+        var (late, quiet) = (slots[0].Id, slots[1].Id);
+        await world.AppendAsync(park.Id, park.ZoneId, late, Occupied, At(4, 10, 0, 30));
+        await world.Aggregator.RunAsync(Ct);
+
+        // An event three days older than anything computed extends the history of every slot, in
+        // chunks of one day. The run stops after the first chunk.
+        world.Clock.Advance(TimeSpan.FromMinutes(10));
+        await world.AppendAsync(park.Id, park.ZoneId, late, Occupied, At(4, 7, 0, 30));
+        store!.FailAfter = 1;
+        await Assert.ThrowsAsync<IOException>(() => world.Aggregator.RunAsync(Ct));
+
+        await world.Aggregator.RunAsync(Ct);
+
+        // The earlier start is recorded once the run completes.
+        Assert.Equal(At(4, 7, 0, 0), (await store.GetStateAsync(Ct))!.From);
+        // Every closed hour from 04-07 00:00 to 04-10 02:00, for both slots.
+        var hours = Enumerable.Range(0, 74).Select(hour => At(4, 7, 0, 0).AddHours(hour)).ToList();
+        Assert.Equal(hours, (await world.RowsAsync("hour", quiet)).Select(row => row.Period));
+        Assert.Equal(hours, (await world.RowsAsync("hour", late)).Select(row => row.Period));
+        await AssertRowsAsync(world, "day", quiet,
+            (At(4, 7, 0, 0), 0, 86400, 0), (At(4, 8, 0, 0), 0, 86400, 0), (At(4, 9, 0, 0), 0, 86400, 0), (At(4, 10, 0, 0), 0, 7200, 0));
     }
 
     [Fact]

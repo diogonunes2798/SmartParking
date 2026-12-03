@@ -7,10 +7,10 @@ namespace Parking.Application.Analytics;
 /// since the last run, for every active slot, with or without events; and it computes again, from the
 /// hour of the earliest one, the hours of the slots that received events since the last run (with an
 /// overlap), never before the archived boundary. Computing an hour again from the same events gives
-/// the same row, so an interrupted or repeated run is harmless. The watermark moves only with the
-/// last commit of a run. A slot without earlier events is free (spec section 7.3). The slot's park,
-/// zone, type and active flag are those at aggregation time: no history of configuration is kept.
-/// One instance runs one pass at a time.
+/// the same row, so an interrupted or repeated run is harmless. The watermark, and an earlier start of
+/// the history, move only with the last commit of a run. A slot without earlier events is free (spec
+/// section 7.3). The slot's park, zone, type and active flag are those at aggregation time: no history
+/// of configuration is kept. One instance runs one pass at a time.
 /// </summary>
 public sealed class OccupancyAggregator(
     IAnalyticsSlotSource slots,
@@ -53,7 +53,10 @@ public sealed class OccupancyAggregator(
             slot => lateStart.TryGetValue(slot.SlotId, out var first) ? Min(first, newFrom) : newFrom);
 
         var written = 0;
-        var progress = new AggregationState(from, until, state?.ReceivedWatermark ?? DateTimeOffset.UnixEpoch, state?.ArchivedBefore);
+        // An earlier start is saved only with the last commit: saved sooner, a run after an interruption
+        // would take the extension as done and leave the other slots without those hours.
+        var savedFrom = state is not null && from < state.From ? state.From : from;
+        var progress = new AggregationState(savedFrom, until, state?.ReceivedWatermark ?? DateTimeOffset.UnixEpoch, state?.ArchivedBefore);
         var chunkStart = needed.Count == 0 ? end : needed.Values.Min();
         while (chunkStart < end)
         {
@@ -66,7 +69,7 @@ public sealed class OccupancyAggregator(
             chunkStart = chunkEnd;
         }
 
-        await store.SaveAsync([], progress with { ReceivedWatermark = startedAt }, cancellationToken);
+        await store.SaveAsync([], progress with { From = from, ReceivedWatermark = startedAt }, cancellationToken);
         var late = received.Sum(slot => slot.BeforeBoundary);
         metrics.RecordLateBeforeArchive(late);
         return new AggregationResult(written, late);
