@@ -144,11 +144,11 @@ if ($Record) {
     New-Item -ItemType Directory -Force $RecordDirectory | Out-Null
     $path = Join-Path $RecordDirectory "restore-$Name-$stamp.json"
     if (Test-Path $path) { throw "$path already exists: raw results are never overwritten." }
-    $record = [ordered]@{
+    $entry = [ordered]@{
         snapshot = $Name; snapshotCapturedAt = $manifest.capturedAt; restoredAtUtc = [DateTimeOffset]::UtcNow.ToString('o', $culture)
         commit = (& git -C $root rev-parse HEAD); clockOffset = $offset; lifecycle = $Lifecycle; contentAsCaptured = $true; seconds = $timings
     }
-    [System.IO.File]::WriteAllText($path, ($record | ConvertTo-Json) + "`n", $utf8)
+    [System.IO.File]::WriteAllText($path, ($entry | ConvertTo-Json) + "`n", $utf8)
     Write-Host "Written $path"
 }
 Write-Host "Snapshot $Name restored; clock offset $offset. Identifiers in $directory."
