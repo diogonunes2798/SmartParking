@@ -354,7 +354,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Antes de começar:** F4 concluída.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [x] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F5 do guião. Segue os passos 3 a 11 por ordem. Quero que cada execução
@@ -364,7 +364,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   ```
 
   **Pronto:** plano apresentado.
-- [ ] **2. Rever e aprovar o plano.**
+- [x] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
 - [ ] **3. Perfis** diários e semanais por zona, com picos de grandes eventos.
   **Pronto:** perfis gerados a partir de uma semente.
