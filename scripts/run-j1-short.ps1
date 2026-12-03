@@ -33,7 +33,7 @@ param(
     # More than the aggregation overlap (5 min): until then the seeded events are not eligible.
     [ValidateRange(330, 3600)] [int] $SettleSeconds = 360,
     # The UTC day the history ends (default: today). Give a pair's first day to repeat one half later.
-    [ValidatePattern('^d{4}-d{2}-d{2}$')] [string] $Day,
+    [ValidatePattern('^\d{4}-\d{2}-\d{2}$')] [string] $Day,
     [string] $OutputDirectory
 )
 
