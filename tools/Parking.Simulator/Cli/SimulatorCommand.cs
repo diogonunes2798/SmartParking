@@ -68,7 +68,7 @@ internal static class SimulatorCommand
             return GenerateAsync(parseResult, parseResult.GetValue(slots)!, options, parseResult.GetValue(output)!, parseResult.GetValue(expected)!, cancellationToken);
         });
 
-        return new RootCommand("Deterministic occupancy event simulator (spec section 4, guião F3 step 3)") { generate, SendCommand.Create(), SeedCommand.Create() };
+        return new RootCommand("Deterministic occupancy event simulator (spec section 4, guião F3 step 3)") { generate, SendCommand.Create(), SeedCommand.Create(), ProfileCommand.Create() };
     }
 
     /// <summary>An ISO 8601 instant, read as UTC when it has no offset.</summary>
