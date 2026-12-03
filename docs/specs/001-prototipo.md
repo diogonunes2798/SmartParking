@@ -50,6 +50,7 @@ src/
   Parking.Infrastructure.Mongo/    registo de eventos, arquivo, V-MG
   Parking.Infrastructure.Redis/    estado, geo, pub/sub, Redis Streams
   Parking.Telemetry/               registo do OpenTelemetry (rastreio e métricas), partilhado pela API e pelos workers
+  Parking.PersonalData/            cifragem e índice dos dados pessoais, partilhados pela API e pela ferramenta de semente (F5-7B)
   Parking.Api/                     endpoints, ingestão, autenticação
   Parking.Workers/                 publicador, projetores, republicador, agregação, ciclo de vida
 tools/Parking.Simulator/           gerador determinístico e resultado de referência
@@ -65,7 +66,7 @@ results/                           dados brutos por execução
 docs/                              esta especificação, guião, registo de decisões
 ```
 
-Dependências: `Domain` não referencia nada; `Application` referencia `Domain`; as infraestruturas referenciam `Application` e `Domain`; só `Api` e `Workers` referenciam as infraestruturas e `Telemetry` (que só referencia `Application`, pelos nomes das fontes de rastreio).
+Dependências: `Domain` não referencia nada; `Application` referencia `Domain`; as infraestruturas referenciam `Application` e `Domain`; só `Api` e `Workers` referenciam as infraestruturas e `Telemetry` (que só referencia `Application`, pelos nomes das fontes de rastreio). `PersonalData` só referencia `Application`; referenciam-no a `Api` e a ferramenta de semente.
 
 Seleção da variante: `Persistence:Variant` = `H` | `VPG` | `VMG`.
 

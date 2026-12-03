@@ -233,6 +233,12 @@
           "StackExchange.Redis": "[3.4.35, )"
         }
       },
+      "parking.personaldata": {
+        "type": "Project",
+        "dependencies": {
+          "Parking.Application": "[1.0.0, )"
+        }
+      },
       "parking.telemetry": {
         "type": "Project",
         "dependencies": {

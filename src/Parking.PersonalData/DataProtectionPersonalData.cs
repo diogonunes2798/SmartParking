@@ -1,7 +1,7 @@
 using Microsoft.AspNetCore.DataProtection;
 using Parking.Application.Users;
 
-namespace Parking.Api.Security;
+namespace Parking.PersonalData;
 
 /// <summary>Personal data encrypted with the Data Protection API under one purpose (Q7, F4-SEC).</summary>
 internal sealed class DataProtectionPersonalData(IDataProtectionProvider provider) : IPersonalDataProtector
