@@ -38,6 +38,7 @@ internal sealed class FailingStartApiFactory(string setting, string value) : Web
         var host = builder.Build();
         var start = host.StartAsync();
         lifetime.Release();
+        // CreateHost is synchronous by contract: the base implementation's host.Start() blocks the same way.
         start.GetAwaiter().GetResult();
         return host;
     }
