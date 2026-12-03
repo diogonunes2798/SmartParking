@@ -370,7 +370,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** perfis gerados a partir de uma semente.
 - [x] **4. Anomalias:** 1 % de duplicados, 0,5 % fora de ordem, inválidos, novo sensor.
   **Pronto:** proporções confirmadas por contagem.
-- [ ] **5. Agregados esperados,** calculados sem usar código do protótipo.
+- [x] **5. Agregados esperados,** calculados sem usar código do protótipo.
   **Pronto:** coincidem com os do protótipo num conjunto pequeno.
 - [ ] **6. Verificar o realismo dos dados** (7.1.3).
   **Pronto:** verificação registada.

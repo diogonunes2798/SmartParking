@@ -9,8 +9,11 @@ namespace Parking.Simulator.Expected;
 /// one with the greatest canonical id counts (F3-PLAN); a slot is free before its first event
 /// (spec section 7.3) and a repeated state is not a transition; every active slot has every hour
 /// from that of the earliest event up to <c>until</c> (F4-3, F4-D5); a coarser period sums its hours
-/// (Q12) and a group's rate is the ratio of its sums, to six decimals (F4-REPORT). It assumes one
-/// aggregation over all the events and nothing archived.
+/// (Q12) and a group's rate is the ratio of its sums (F4-REPORT), to six decimals, half away from
+/// zero (spec section 8, F5-5: a convention first set by the prototype's query, then made part of
+/// the contract). It assumes one
+/// aggregation over all the events and nothing archived, and it is written for small sets: it walks
+/// every change of a slot for every hour.
 /// </summary>
 internal static class ExpectedOccupancy
 {

@@ -239,7 +239,7 @@ Latitude (F4-LAT): `POST` e `PUT /parks` e a pesquisa por raio aceitam só ±85,
 
 Apagamento (F4-SEC): `DELETE /users/{id}/personal-data` remove nome, email, matrículas e índices e responde 204; 404 para um utilizador que não existe; 409 `stale-version` quando outro comando alterou o mesmo utilizador entretanto, e o pedido repete-se; repetir responde 204 e fica auditado. Um veículo registado depois do apagamento é aceite (F4-ERASE). Utilizador, viaturas, sessões, pagamentos e o *token* fictício ficam; uma sessão aberta não o impede. Não há rotas para registar condutores ou viaturas. A API precisa de `PersonalData:KeyDirectory`, `Certificate`, `CertificateKey` e `PlateIndexKey` (pelo menos 32 bytes) para arrancar.
 
-Relatórios (F4-REPORT): `from` e `to` em UTC, intervalo `[from, to)`, ambos no início de um período da `granularity` (`hour`, `day`, `week`, `month`); `groupBy` obrigatório (`slot`, `park`, `zone`, `vehicleType`); `format` `json` (por omissão) ou `csv`; acima de 200 000 linhas, `400 validation-failed`. A ocupação traz `computedUntil`; a taxa de um grupo é a razão das somas.
+Relatórios (F4-REPORT): `from` e `to` em UTC, intervalo `[from, to)`, ambos no início de um período da `granularity` (`hour`, `day`, `week`, `month`); `groupBy` obrigatório (`slot`, `park`, `zone`, `vehicleType`); `format` `json` (por omissão) ou `csv`; acima de 200 000 linhas, `400 validation-failed`. A ocupação traz `computedUntil`; a taxa de um grupo é a razão das somas, arredondada a 6 casas decimais, com o meio para longe do zero (F5-5).
 
 Autenticação: JWT de um emissor de teste local. Funções: `Sensor`, `Driver`, `ParkOperator`, `MunicipalManager`, `Admin`.
 
