@@ -14,7 +14,7 @@ internal sealed class ErasePersonalDataEndpoint : IEndpoint
         endpoints.MapDelete("/users/{id:guid}/personal-data", HandleAsync)
             .RequireAuthorization(Roles.Admin)
             .WithName("ErasePersonalData")
-            .WithSummary("Erases a user's name, e-mail and plates, keeping the financial records (RNF-06).");
+            .WithSummary("Erases a user's name, e-mail and plates, keeping the financial records (RNF-06). A concurrent change to the user answers 409 stale-version.");
 
     private static async Task<Results<NoContent, ProblemHttpResult>> HandleAsync(
         Guid id, ClaimsPrincipal user, ErasePersonalData erase, CancellationToken cancellationToken)

@@ -402,6 +402,12 @@ namespace Parking.Infrastructure.Postgres.Persistence.Migrations
                         .HasColumnType("text")
                         .HasColumnName("encrypted_name");
 
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
                     b.HasKey("Id")
                         .HasName("pk_users");
 

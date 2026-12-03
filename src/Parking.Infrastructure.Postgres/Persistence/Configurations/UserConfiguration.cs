@@ -11,5 +11,6 @@ internal sealed class UserConfiguration : IEntityTypeConfiguration<User>
         builder.ToTable("users", Schemas.Core);
         builder.HasKey(user => user.Id);
         builder.Property(user => user.Id).ValueGeneratedNever();
+        builder.HasXminConcurrencyToken();
     }
 }

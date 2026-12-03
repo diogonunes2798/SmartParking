@@ -13,8 +13,19 @@ internal sealed class UserDirectory(ParkingDbContext db) : IUserDirectory
     public Task<PaymentMethod?> GetPaymentMethodAsync(Guid id, CancellationToken cancellationToken) =>
         db.PaymentMethods.AsNoTracking().FirstOrDefaultAsync(method => method.Id == id, cancellationToken);
 
-    public Task<User?> GetUserForUpdateAsync(Guid id, CancellationToken cancellationToken) =>
-        db.Users.FirstOrDefaultAsync(user => user.Id == id, cancellationToken);
+    public async Task<User?> GetUserForUpdateAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var user = await db.Users.FirstOrDefaultAsync(user => user.Id == id, cancellationToken);
+        if (user is not null)
+        {
+            // The commit writes the row even when no value changes, so two commands on one user
+            // conflict on xmin: a vehicle cannot slip past an erasure. One column is enough, and the
+            // token keeps this write from restoring a value another command removed.
+            db.Entry(user).Property(entity => entity.EncryptedName).IsModified = true;
+        }
+
+        return user;
+    }
 
     public async Task<IReadOnlyList<Vehicle>> ListVehiclesForUpdateAsync(Guid userId, CancellationToken cancellationToken) =>
         await db.Vehicles.Where(vehicle => vehicle.UserId == userId).ToListAsync(cancellationToken);

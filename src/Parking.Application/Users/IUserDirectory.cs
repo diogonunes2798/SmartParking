@@ -12,7 +12,10 @@ public interface IUserDirectory
 
     Task<PaymentMethod?> GetPaymentMethodAsync(Guid id, CancellationToken cancellationToken);
 
-    /// <summary>The user, tracked, so a change is saved with the unit of work.</summary>
+    /// <summary>
+    /// The user, tracked. The commit writes the user, changed or not, and answers stale-version when
+    /// another command committed one for the same user meanwhile, in every variant.
+    /// </summary>
     Task<User?> GetUserForUpdateAsync(Guid id, CancellationToken cancellationToken);
 
     /// <summary>The user's vehicles, tracked.</summary>

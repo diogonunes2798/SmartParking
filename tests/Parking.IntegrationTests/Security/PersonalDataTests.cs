@@ -12,6 +12,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
 using MongoDB.Driver;
+using Parking.Application.Common;
 using Parking.Application.Persistence;
 using Parking.Application.Users;
 using Parking.Domain.Common;
@@ -98,6 +99,56 @@ public sealed class PersonalDataTests(PostgresFixture postgres, MongoFixture mon
         Assert.Equal((HttpStatusCode.NoContent, HttpStatusCode.NoContent), (first.StatusCode, second.StatusCode));
         Assert.Equal(HttpStatusCode.OK, session.StatusCode);
         Assert.Contains("\"Open\"", await session.Content.ReadAsStringAsync(Ct), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    [Trait("Scenario", "L2")]
+    public async Task Erase_WithAVehicleAddedWhileItRuns_LeavesNoPlateOnceItSucceeds()
+    {
+        await using var scene = await Scene.CreateAsync(postgres, mongo, sharedRedis, redis);
+        var driver = await scene.DriverAsync(Name, Email, Plate);
+        await using var scope = scene.Services.CreateAsyncScope();
+        var added = false;
+        var directory = new InterleavingUserDirectory(
+            scope.ServiceProvider.GetRequiredService<IUserDirectory>(),
+            afterListingTheVehicles: async () => added = (await scene.AddVehicleAsync(driver.UserId, "aa-11 bb")).IsSuccess);
+        var erase = ActivatorUtilities.CreateInstance<ErasePersonalData>(scope.ServiceProvider, directory);
+
+        var first = await erase.HandleAsync(driver.UserId, null, Ct);
+        if (!first.IsSuccess)
+        {
+            // The erasure that lost is told so, and asked again.
+            Assert.Equal("stale-version", first.Error!.Code);
+            using var retry = await scene.EraseAsync(driver.UserId);
+            Assert.Equal(HttpStatusCode.NoContent, retry.StatusCode);
+        }
+
+        Assert.True(added);
+        Assert.Equal(0, await scene.PlatesOfAsync(driver.UserId));
+    }
+
+    [Fact]
+    [Trait("Scenario", "L2")]
+    public async Task AddVehicle_WithTheUserErasedWhileItRuns_DoesNotBringThePersonalDataBack()
+    {
+        await using var scene = await Scene.CreateAsync(postgres, mongo, sharedRedis, redis);
+        var driver = await scene.DriverAsync(Name, Email, Plate);
+        await using var scope = scene.Services.CreateAsyncScope();
+        var directory = new InterleavingUserDirectory(
+            scope.ServiceProvider.GetRequiredService<IUserDirectory>(),
+            afterReadingTheUser: async () =>
+            {
+                using var erased = await scene.EraseAsync(driver.UserId);
+                Assert.Equal(HttpStatusCode.NoContent, erased.StatusCode);
+            });
+        var add = ActivatorUtilities.CreateInstance<AddVehicle>(scope.ServiceProvider, directory);
+
+        var result = await add.HandleAsync(driver.UserId, VehicleType.Car, "aa-11 bb", null, Ct);
+
+        // Whether the vehicle is refused or kept, what the erasure removed stays removed.
+        Assert.True(result.IsSuccess || result.Error!.Code == "stale-version");
+        var user = await scene.UserRowAsync(driver.UserId);
+        Assert.Equal((null, null), (user.Name, user.Email));
     }
 
     [Theory]
@@ -235,6 +286,21 @@ public sealed class PersonalDataTests(PostgresFixture postgres, MongoFixture mon
             scope.ServiceProvider.GetRequiredService<IUserDirectory>().AddPaymentMethod(method);
             Assert.True((await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().CommitAsync(Ct)).IsCommitted);
             return new Driver(user.Value.Id, vehicle.Value.Id, method.Id, Client("Driver", user.Value.Id));
+        }
+
+        public async Task<Result<Vehicle>> AddVehicleAsync(Guid userId, string plate)
+        {
+            await using var scope = api.Services.CreateAsyncScope();
+            return await scope.ServiceProvider.GetRequiredService<AddVehicle>().HandleAsync(userId, VehicleType.Car, plate, null, Ct);
+        }
+
+        /// <summary>How many of the user's vehicles still hold a plate or its index.</summary>
+        public async Task<long> PlatesOfAsync(Guid userId)
+        {
+            await using var command = world.DataSource.CreateCommand(
+                "SELECT count(*) FROM core.vehicles WHERE user_id = $1 AND (encrypted_plate IS NOT NULL OR plate_index IS NOT NULL)");
+            command.Parameters.AddWithValue(userId);
+            return (long)(await command.ExecuteScalarAsync(Ct))!;
         }
 
         public async Task<Guid> OpenSessionAsync(Driver driver)
