@@ -91,7 +91,7 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 | Api | |
 | Microsoft.AspNetCore.OpenApi | 10.0.15 | Api | |
 | Scalar.AspNetCore | 3.4.0 | Api | MIT; alvo `net10.0` |
-| Microsoft.Extensions.Hosting | 10.0.15 | Workers, Simulator | |
+| Microsoft.Extensions.Hosting | 10.0.15 | Workers, Simulator, Seeder | |
 | OpenTelemetry.Extensions.Hosting | 1.21.0 | Telemetry | Apache-2.0 |
 | OpenTelemetry.Exporter.OpenTelemetryProtocol | 1.21.0 | Telemetry | `UseOtlpExporter()`, só com `OTEL_EXPORTER_OTLP_ENDPOINT` |
 | OpenTelemetry.Instrumentation.AspNetCore | 1.21.0 | Api | |

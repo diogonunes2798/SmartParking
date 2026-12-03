@@ -364,6 +364,33 @@ services:
       <<: *workers-environment
       Workers__Singletons: "false"
 
+  seeder:
+    # One-shot, only for building snapshots (guião F5, step 7): `run --rm seeder catalogue|history ...`.
+    # Same application credentials, key ring and clock as the API. Like the migrator it has no
+    # healthcheck; its result is its exit code. Not part of the measured topology (profile "seed").
+    image: parking-seeder:local
+    profiles: [seed]
+    hostname: seeder
+    cpus: 2.0
+    mem_limit: 1g
+    memswap_limit: 1g
+    restart: "no"
+    networks: [parking]
+    environment:
+      <<: *app-environment
+      PersonalData__KeyDirectory: /home/app/keys
+      PersonalData__Certificate: /tls/data-protection.crt
+      PersonalData__CertificateKey: /tls/data-protection.key
+      PersonalData__PlateIndexKey: ${PERSONAL_DATA_PLATE_KEY:?set PERSONAL_DATA_PLATE_KEY in deploy/.env}
+    volumes:
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - ./certs/data-protection.crt:/tls/data-protection.crt:ro
+      - ./certs/data-protection.key:/tls/data-protection.key:ro
+      - data-protection-keys:/home/app
+      # Manifests (identifiers and counts only), ignored by Git.
+      - ./seed:/out
+    depends_on: *app-depends-on
+
 networks:
   parking:
     name: parking-h

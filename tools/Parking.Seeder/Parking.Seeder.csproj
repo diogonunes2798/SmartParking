@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="System.CommandLine" />
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Parking.Application\Parking.Application.csproj" />
+    <ProjectReference Include="..\..\src\Parking.Infrastructure.Postgres\Parking.Infrastructure.Postgres.csproj" />
+    <ProjectReference Include="..\..\src\Parking.Infrastructure.Mongo\Parking.Infrastructure.Mongo.csproj" />
+    <ProjectReference Include="..\..\src\Parking.PersonalData\Parking.PersonalData.csproj" />
+    <ProjectReference Include="..\Parking.Simulator\Parking.Simulator.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="Parking.IntegrationTests" />
+  </ItemGroup>
+</Project>

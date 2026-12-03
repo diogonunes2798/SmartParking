@@ -55,6 +55,7 @@ src/
   Parking.Workers/                 publicador, projetores, republicador, agregação, ciclo de vida
 tools/Parking.Simulator/           gerador determinístico e resultado de referência
 tools/Parking.Migrator/            aplica as migrações como dono do esquema (serviço de execução única do compose)
+tools/Parking.Seeder/              semente das cópias de partida: catálogo, condutores, sessões abertas e histórico (F5-7B)
 load/Parking.LoadTests/            cenários NBomber
 tests/
   Parking.UnitTests/

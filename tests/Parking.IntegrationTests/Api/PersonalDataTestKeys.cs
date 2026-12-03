@@ -11,18 +11,20 @@ namespace Parking.IntegrationTests.Api;
 /// </summary>
 internal static class PersonalDataTestKeys
 {
-    private static readonly Lazy<(string Keys, string Certificate, string Key, string Index)> Material = new(Create);
+    private static readonly Lazy<Dictionary<string, string?>> Material = new(Create);
+
+    /// <summary>The <c>PersonalData</c> configuration of the run.</summary>
+    public static IReadOnlyDictionary<string, string?> Settings => Material.Value;
 
     public static void Apply(IWebHostBuilder builder)
     {
-        var (keys, certificate, key, index) = Material.Value;
-        builder.UseSetting("PersonalData:KeyDirectory", keys);
-        builder.UseSetting("PersonalData:Certificate", certificate);
-        builder.UseSetting("PersonalData:CertificateKey", key);
-        builder.UseSetting("PersonalData:PlateIndexKey", index);
+        foreach (var (name, value) in Settings)
+        {
+            builder.UseSetting(name, value);
+        }
     }
 
-    private static (string, string, string, string) Create()
+    private static Dictionary<string, string?> Create()
     {
         var directory = Directory.CreateTempSubdirectory("parking-personal-data-").FullName;
         using var rsa = RSA.Create(2048);
@@ -32,6 +34,12 @@ internal static class PersonalDataTestKeys
         var keyFile = Path.Combine(directory, "dp.key");
         File.WriteAllText(certificateFile, certificate.ExportCertificatePem());
         File.WriteAllText(keyFile, rsa.ExportPkcs8PrivateKeyPem());
-        return (Path.Combine(directory, "keys"), certificateFile, keyFile, Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
+        return new Dictionary<string, string?>
+        {
+            ["PersonalData:KeyDirectory"] = Path.Combine(directory, "keys"),
+            ["PersonalData:Certificate"] = certificateFile,
+            ["PersonalData:CertificateKey"] = keyFile,
+            ["PersonalData:PlateIndexKey"] = Convert.ToHexString(RandomNumberGenerator.GetBytes(32)),
+        };
     }
 }
