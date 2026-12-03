@@ -26,8 +26,7 @@ public sealed class StartupValidationTests(ApiFactory factory) : IClassFixture<A
     [InlineData("too-short-key")]
     public void Start_WithMissingOrShortSigningKey_Fails(string signingKey)
     {
-        using var misconfigured = factory.WithWebHostBuilder(builder =>
-            builder.UseSetting("Authentication:Jwt:SigningKey", signingKey));
+        using var misconfigured = new FailingStartApiFactory("Authentication:Jwt:SigningKey", signingKey);
 
         var exception = Assert.Throws<OptionsValidationException>(() => misconfigured.CreateClient());
 
