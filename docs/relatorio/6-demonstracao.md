@@ -35,6 +35,8 @@ Uma só máquina: Windows 11 Pro, Ryzen 5 3600X, 24 GB, Docker Desktop com a má
 
 A repartição é a inicial (Q9a) e fixa-se no ensaio formativo da F5. As versões exatas e os *digests* das imagens estão em `docs/versions.md`.
 
+Nas memórias, MB e GB são os limites do compose, em unidades binárias (MiB e GiB). O disco que contém o Docker está cifrado com BitLocker desde 02/12/2026; as execuções formativas do H1 e do I1 anteriores a essa data correram sem cifragem e não se comparam diretamente com as seguintes.
+
 ### Software
 
 .NET 10 (SDK 10.0.404, *runtime* 10.0.15), ASP.NET Core com Minimal APIs, EF Core 10.0.15 com Npgsql, *driver* MongoDB 3.14.1 e StackExchange.Redis 3.4.35. A API só serve HTTPS fora do ambiente de desenvolvimento, e as ligações aos motores usam TLS com a autoridade de certificação do projeto.
