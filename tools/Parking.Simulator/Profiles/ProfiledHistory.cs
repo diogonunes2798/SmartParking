@@ -32,7 +32,8 @@ internal static class ProfiledHistory
     {
         var intervalMs = (long)options.ReportInterval.TotalMilliseconds;
         var redrawPerMille = (int)Math.Min(1000, intervalMs / MemorySeconds);
-        var windowMs = (long)(profile.End - profile.Start).TotalMilliseconds;
+        var window = profile.End - profile.Start;
+        var windowMs = (long)(options.Duration < window ? options.Duration.Value : window).TotalMilliseconds;
 
         var master = new SplitMix64(unchecked((ulong)(long)options.Seed));
         var random = new SplitMix64[slots.Count];
