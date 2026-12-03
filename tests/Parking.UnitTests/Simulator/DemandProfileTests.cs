@@ -1,3 +1,4 @@
+using Parking.Simulator.Generation;
 using Parking.Simulator.Profiles;
 
 namespace Parking.UnitTests.Simulator;
@@ -14,6 +15,14 @@ public sealed class DemandProfileTests
     public void Generate_SameSeed_ProducesIdenticalProfile()
     {
         Assert.Equal(DemandProfileWriter.ToJson(Profile()), DemandProfileWriter.ToJson(Profile()));
+    }
+
+    [Fact]
+    public void Generate_Seed42_MatchesRecordedHash()
+    {
+        var hash = SimulationWriter.Sha256(DemandProfileWriter.ToJson(Profile()));
+
+        Assert.Equal(RecordedHashes.DemandProfileSeed42, hash);
     }
 
     [Fact]

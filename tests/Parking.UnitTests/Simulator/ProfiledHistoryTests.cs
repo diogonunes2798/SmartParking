@@ -73,13 +73,56 @@ public sealed class ProfiledHistoryTests
     }
 
     [Fact]
+    public void Events_OnASunday_FollowTheSundayCurve()
+    {
+        var sunday = Start.AddDays(6);
+        var profile = DemandProfiles.Generate(new ProfileOptions(42, sunday, 1, 3));
+        var commercial = profile.Zones.First(zone => zone.Kind == ZoneKind.Commercial);
+
+        var share = OccupiedShare(profile, commercial.Zone, sunday.AddHours(11));
+
+        Assert.InRange(share, commercial.Sunday[11] - 120, commercial.Sunday[11] + 120);
+        Assert.True(share < commercial.Weekday[11] - 300);
+    }
+
+    [Fact]
+    public void Events_DuringALargeEvent_FillTheZone()
+    {
+        var quiet = Profile(1) with { LargeEvents = [] };
+        var leisure = quiet.Zones.First(zone => zone.Kind == ZoneKind.Leisure).Zone;
+        var crowded = quiet with { LargeEvents = [new LargeEvent(leisure, Start.AddHours(18), Start.AddHours(21), 950)] };
+
+        // The last hour of the event: the slots have had two hours to follow it.
+        var during = OccupiedShare(crowded, leisure, Start.AddHours(20));
+        var without = OccupiedShare(quiet, leisure, Start.AddHours(20));
+
+        Assert.InRange(during, 860, 970);
+        Assert.True(during > without + 120);
+    }
+
+    [Fact]
     public void Events_Seed42_MatchesRecordedHash()
     {
+        // Two weeks: weekends and large events are inside the fixture.
+        var profile = Profile(14);
         var slots = ProfiledSlots.Synthetic(seed: 42, count: 3, zones: 3);
-        var events = ProfiledHistory.Events(Profile(2), slots, new ReportOptions(42, TimeSpan.FromSeconds(3000)));
+        var events = ProfiledHistory.Events(profile, slots, new ReportOptions(42, TimeSpan.FromSeconds(3000))).ToList();
+        Assert.Contains(events, e => profile.LargeEvents.Any(large =>
+            e.SlotId == slots[large.Zone].Slot.SlotId && e.OccurredAt >= large.Start && e.OccurredAt < large.End));
 
         var hash = SimulationWriter.Sha256(SimulationWriter.ToNdjson(events));
 
         Assert.Equal(RecordedHashes.ProfiledSeed42, hash);
+    }
+
+    /// <summary>Per mille of the zone's reports that say "occupied" in one hour (3 000 slots in the zone).</summary>
+    private static int OccupiedShare(DemandProfile profile, int zone, DateTimeOffset hour)
+    {
+        var slots = ProfiledSlots.Synthetic(seed: 42, count: 9000, zones: 3);
+        var inZone = slots.Where(s => s.Zone == zone).Select(s => s.Slot.SlotId).ToHashSet();
+        var reports = ProfiledHistory.Events(profile, slots, new ReportOptions(42, TimeSpan.FromSeconds(300)))
+            .Where(e => e.OccurredAt >= hour && e.OccurredAt < hour.AddHours(1) && inZone.Contains(e.SlotId))
+            .ToList();
+        return reports.Count(e => e.Type == OccupancyStates.Occupied) * 1000 / reports.Count;
     }
 }
