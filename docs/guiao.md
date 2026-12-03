@@ -366,7 +366,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** plano apresentado.
 - [x] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
-- [ ] **3. Perfis** diários e semanais por zona, com picos de grandes eventos.
+- [x] **3. Perfis** diários e semanais por zona, com picos de grandes eventos.
   **Pronto:** perfis gerados a partir de uma semente.
 - [ ] **4. Anomalias:** 1 % de duplicados, 0,5 % fora de ordem, inválidos, novo sensor.
   **Pronto:** proporções confirmadas por contagem.
