@@ -30,7 +30,9 @@ Qualquer alteração depois da etiqueta `eval-v1` exige uma razão registada em 
 |---|---|---|
 | Placa e BIOS | MSI MS-7B86, UEFI, BIOS M.70 | `Get-CimInstance Win32_ComputerSystem`, `Win32_BIOS` |
 | TPM | 2.0, ativo | `Get-PnpDevice -Class SecurityDevices` |
-| BitLocker no `C:` (disco do Docker) | proteção ativa; 100 % cifrado, segundo o autor. Método e âmbito (disco completo ou só o espaço usado) por confirmar com `manage-bde -status C:` | `scripts/check-bitlocker.ps1`, `results/raw/l2/20261202T181311081Z.json` |
+| BitLocker no `C:` (disco do Docker) | proteção ativa; XTS-AES 128; **só o espaço usado** cifrado (100 %); BitLocker 2.0, com os protetores TPM e palavra-passe numérica | `scripts/check-bitlocker.ps1`, `results/raw/l2/20261202T181311081Z.json`; saída de `manage-bde -status C:` fornecida pelo autor a 03/12/2026 |
+
+Como só o espaço usado foi cifrado, o que tenha sido apagado do disco antes de 02/12/2026 pode continuar legível no espaço livre até ser reescrito: é uma limitação a declarar (RNF-06, Q7).
 
 O estado da cifragem mantém-se até ao fim da avaliação. As execuções formativas do H1 e do I1 de 02/12/2026 são anteriores e correram com o disco por cifrar.
 
