@@ -339,7 +339,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **9. Segurança:** RBAC, cifragem dos dados pessoais e apagamento.  
   **Skills:** `tdd`, `authentication`  
   **Pronto:** L2 verde.
-- [ ] **10. Ensaio curto do J1** (1 h) para medir armazenamento e CPU.
+- [x] **10. Ensaio curto do J1** (1 h) para medir armazenamento e CPU.
   **Pronto:** valores gravados em `results/`.
 - [ ] **11. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.

@@ -1,0 +1,56 @@
+{
+  "scenario": "J1",
+  "kind": "formative",
+  "startedAtUtc": "2026-12-02T22:56:09.1459978+00:00",
+  "commit": "db1ccced254f1d94a6166fff05ee88cb2b4a2e4a",
+  "uncommittedChanges": false,
+  "eventsPerSecond": 17,
+  "timeoutMs": 1000,
+  "result": {
+    "durationSeconds": 1800,
+    "changeStartedAtSeconds": 0,
+    "changeDurationSeconds": 0,
+    "newSensors": 0,
+    "unavailableSeconds": 3,
+    "probe": {
+      "intervalMs": 1000,
+      "ticks": 1800,
+      "requests": 3600,
+      "failedRequests": 5,
+      "failedTicks": 3,
+      "longestFailedRun": 3,
+      "meanGapMs": 1000.003776542522,
+      "maxGapMs": 1015.7688
+    },
+    "load": {
+      "sent": 30600,
+      "accepted": 30562,
+      "failed": 38,
+      "newTypeAccepted": 0,
+      "achievedPerSecond": 17
+    },
+    "failures": [
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "probe event magnetic-v1 at tick 73: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "load magnetic-v1: no answer: TaskCanceledException",
+      "probe event magnetic-v1 at tick 74: no answer: TaskCanceledException"
+    ],
+    "newSlotIds": []
+  }
+}

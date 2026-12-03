@@ -1,0 +1,311 @@
+{
+    "scenario":  "J1",
+    "kind":  "formative",
+    "lifecycle":  "on",
+    "commit":  "db1ccced254f1d94a6166fff05ee88cb2b4a2e4a",
+    "uncommittedChanges":  false,
+    "parameters":  {
+                       "durationSeconds":  1800,
+                       "slots":  200,
+                       "eventsPerDay":  12,
+                       "days":  120,
+                       "seed":  20261202,
+                       "historyStart":  "2026-08-04T00:00:00Z",
+                       "historyEndDay":  "2026-12-02",
+                       "settleSeconds":  360,
+                       "concurrency":  32
+                   },
+    "resetSeconds":  64.8,
+    "seededToCaughtUpSeconds":  360.4,
+    "window":  {
+                   "workersRecreatedAtUtc":  "2026-12-02T22:55:55.2637460Z",
+                   "loadStartUtc":  "2026-12-02T22:56:08.1205664Z",
+                   "loadEndUtc":  "2026-12-02T23:26:14.9256888Z"
+               },
+    "liveEventsStored":  32383,
+    "sendFailures":  {
+                         "load":  38,
+                         "probeRequests":  5
+                     },
+    "cpuSeconds":  {
+                       "total":  1647.256,
+                       "perMillionLiveEvents":  50867.9,
+                       "byService":  {
+                                         "api":  108.308,
+                                         "workers-1":  93.858,
+                                         "workers-2":  68.02,
+                                         "workers-3":  68.403,
+                                         "workers-4":  67.696,
+                                         "postgres-primary":  36.268,
+                                         "postgres-replica":  29.642,
+                                         "mongo1":  314.134,
+                                         "mongo2":  317.743,
+                                         "mongo3":  397.254,
+                                         "redis-primary":  92.036,
+                                         "redis-replica":  53.894
+                                     }
+                   },
+    "restartedDuringWindow":  [
+
+                              ],
+    "storageBefore":  {
+                          "takenAtUtc":  "2026-12-02T22:55:52.6972342+00:00",
+                          "primaryTotalBytes":  332576397,
+                          "mongoInUseBytes":  59916288,
+                          "mongo":  {
+                                        "dataSize":  67391504,
+                                        "storageSize":  27996160,
+                                        "freeStorageSize":  1822720,
+                                        "indexSize":  54808576,
+                                        "indexFreeStorageSize":  21065728,
+                                        "events":  287997,
+                                        "pending":  0,
+                                        "expiring":  0,
+                                        "receivedSince":  0
+                                    },
+                          "postgresDatabaseBytes":  256292543,
+                          "redisDataBytes":  16367566,
+                          "archive":  {
+                                          "markedFiles":  0,
+                                          "markedBytes":  0,
+                                          "filesOnVolume":  0
+                                      },
+                          "volumeBytes":  {
+                                              "postgres-primary":  1096921981,
+                                              "postgres-replica":  1144447163,
+                                              "mongo1":  361422594,
+                                              "mongo2":  363695766,
+                                              "mongo3":  365056328,
+                                              "redis-primary":  16367566,
+                                              "redis-replica":  16350610
+                                          }
+                      },
+    "storageAfter":  {
+                         "takenAtUtc":  "2026-12-02T23:28:22.2049026+00:00",
+                         "primaryTotalBytes":  362192076,
+                         "mongoInUseBytes":  44748800,
+                         "mongo":  {
+                                       "dataSize":  58879187,
+                                       "storageSize":  33681408,
+                                       "freeStorageSize":  12566528,
+                                       "indexSize":  58122240,
+                                       "indexFreeStorageSize":  34488320,
+                                       "events":  246500,
+                                       "pending":  0,
+                                       "expiring":  0,
+                                       "receivedSince":  0
+                                   },
+                         "postgresDatabaseBytes":  256399039,
+                         "redisDataBytes":  58451928,
+                         "archive":  {
+                                         "markedFiles":  15,
+                                         "markedBytes":  2592309,
+                                         "filesOnVolume":  15
+                                     },
+                         "volumeBytes":  {
+                                             "postgres-primary":  1013143445,
+                                             "postgres-replica":  1010360507,
+                                             "mongo1":  379881372,
+                                             "mongo2":  368797721,
+                                             "mongo3":  385506114,
+                                             "redis-primary":  58451928,
+                                             "redis-replica":  58434972
+                                         }
+                     },
+    "expiredEvents":  73880,
+    "archiveCheck":  {
+                         "batches":  15,
+                         "documents":  73880,
+                         "distinctIds":  73880,
+                         "problems":  [
+
+                                      ]
+                     },
+    "lifecycleLog":  [
+                         "      Archived 73880 events and set them to expire"
+                     ],
+    "summariesOlderThan":  "2026-09-03T00:00:00Z",
+    "oldSummariesUnchanged":  true,
+    "oldSummaries":  [
+                         {
+                             "day":  "2026-08-04",
+                             "hours":  4800,
+                             "occupied_seconds":  8129013.162,
+                             "transitions":  2318
+                         },
+                         {
+                             "day":  "2026-08-05",
+                             "hours":  4800,
+                             "occupied_seconds":  8667658.813,
+                             "transitions":  2477
+                         },
+                         {
+                             "day":  "2026-08-06",
+                             "hours":  4800,
+                             "occupied_seconds":  8747803.138,
+                             "transitions":  2384
+                         },
+                         {
+                             "day":  "2026-08-07",
+                             "hours":  4800,
+                             "occupied_seconds":  8957278.722,
+                             "transitions":  2447
+                         },
+                         {
+                             "day":  "2026-08-08",
+                             "hours":  4800,
+                             "occupied_seconds":  8584503.089,
+                             "transitions":  2436
+                         },
+                         {
+                             "day":  "2026-08-09",
+                             "hours":  4800,
+                             "occupied_seconds":  8656442.615,
+                             "transitions":  2420
+                         },
+                         {
+                             "day":  "2026-08-10",
+                             "hours":  4800,
+                             "occupied_seconds":  8663313.615,
+                             "transitions":  2380
+                         },
+                         {
+                             "day":  "2026-08-11",
+                             "hours":  4800,
+                             "occupied_seconds":  8700757.438,
+                             "transitions":  2366
+                         },
+                         {
+                             "day":  "2026-08-12",
+                             "hours":  4800,
+                             "occupied_seconds":  8611896.610,
+                             "transitions":  2400
+                         },
+                         {
+                             "day":  "2026-08-13",
+                             "hours":  4800,
+                             "occupied_seconds":  8826506.402,
+                             "transitions":  2415
+                         },
+                         {
+                             "day":  "2026-08-14",
+                             "hours":  4800,
+                             "occupied_seconds":  8552733.474,
+                             "transitions":  2448
+                         },
+                         {
+                             "day":  "2026-08-15",
+                             "hours":  4800,
+                             "occupied_seconds":  8568003.344,
+                             "transitions":  2368
+                         },
+                         {
+                             "day":  "2026-08-16",
+                             "hours":  4800,
+                             "occupied_seconds":  8684191.273,
+                             "transitions":  2343
+                         },
+                         {
+                             "day":  "2026-08-17",
+                             "hours":  4800,
+                             "occupied_seconds":  8608827.469,
+                             "transitions":  2404
+                         },
+                         {
+                             "day":  "2026-08-18",
+                             "hours":  4800,
+                             "occupied_seconds":  8629177.935,
+                             "transitions":  2352
+                         },
+                         {
+                             "day":  "2026-08-19",
+                             "hours":  4800,
+                             "occupied_seconds":  8488689.005,
+                             "transitions":  2413
+                         },
+                         {
+                             "day":  "2026-08-20",
+                             "hours":  4800,
+                             "occupied_seconds":  8568719.503,
+                             "transitions":  2390
+                         },
+                         {
+                             "day":  "2026-08-21",
+                             "hours":  4800,
+                             "occupied_seconds":  8802619.267,
+                             "transitions":  2390
+                         },
+                         {
+                             "day":  "2026-08-22",
+                             "hours":  4800,
+                             "occupied_seconds":  8568625.549,
+                             "transitions":  2388
+                         },
+                         {
+                             "day":  "2026-08-23",
+                             "hours":  4800,
+                             "occupied_seconds":  8572022.982,
+                             "transitions":  2351
+                         },
+                         {
+                             "day":  "2026-08-24",
+                             "hours":  4800,
+                             "occupied_seconds":  8612464.313,
+                             "transitions":  2414
+                         },
+                         {
+                             "day":  "2026-08-25",
+                             "hours":  4800,
+                             "occupied_seconds":  8782339.066,
+                             "transitions":  2403
+                         },
+                         {
+                             "day":  "2026-08-26",
+                             "hours":  4800,
+                             "occupied_seconds":  8672141.300,
+                             "transitions":  2394
+                         },
+                         {
+                             "day":  "2026-08-27",
+                             "hours":  4800,
+                             "occupied_seconds":  8525082.320,
+                             "transitions":  2414
+                         },
+                         {
+                             "day":  "2026-08-28",
+                             "hours":  4800,
+                             "occupied_seconds":  8774925.957,
+                             "transitions":  2380
+                         },
+                         {
+                             "day":  "2026-08-29",
+                             "hours":  4800,
+                             "occupied_seconds":  8651351.628,
+                             "transitions":  2409
+                         },
+                         {
+                             "day":  "2026-08-30",
+                             "hours":  4800,
+                             "occupied_seconds":  8714151.538,
+                             "transitions":  2377
+                         },
+                         {
+                             "day":  "2026-08-31",
+                             "hours":  4800,
+                             "occupied_seconds":  8673083.776,
+                             "transitions":  2418
+                         },
+                         {
+                             "day":  "2026-09-01",
+                             "hours":  4800,
+                             "occupied_seconds":  8557750.635,
+                             "transitions":  2398
+                         },
+                         {
+                             "day":  "2026-09-02",
+                             "hours":  4800,
+                             "occupied_seconds":  8676406.736,
+                             "transitions":  2421
+                         }
+                     ]
+}

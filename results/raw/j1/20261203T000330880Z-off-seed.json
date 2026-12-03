@@ -1,0 +1,25 @@
+{
+  "scenario": "J1",
+  "kind": "formative",
+  "startedAtUtc": "2026-12-03T01:45:46.3299463+00:00",
+  "commit": "913e020e9cdfe61f8ce897ad965c150a114ac674",
+  "uncommittedChanges": false,
+  "history": {
+    "seed": 20261202,
+    "start": "2026-08-05T00:00:00+00:00",
+    "days": 120,
+    "slots": 200,
+    "eventsPerSlotPerDay": 12,
+    "end": "2026-12-03T00:00:00+00:00"
+  },
+  "concurrency": 32,
+  "result": {
+    "slots": 200,
+    "sent": 287997,
+    "accepted": 287997,
+    "duplicates": 0,
+    "failed": 0,
+    "seconds": 4055.5327213,
+    "failures": []
+  }
+}
