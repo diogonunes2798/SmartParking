@@ -102,7 +102,7 @@ Dados pessoais existem só em `core.users` e `core.vehicles`, cifrados. A audito
   - Uma linha por intervalo, lugar, parque, zona e tipo de viatura (na hora, uma por lugar); a taxa é uma coluna gerada e a de um grupo é a razão das somas (F4-D5, F4-3). A receita conta no instante do pagamento (F4-D3).
   - `analytics.aggregation_state`: intervalo já calculado, marca por `receivedAt` e limite arquivado (F4-D1).
   - `analytics.archive_batches`: manifesto de cada lote arquivado (estado `Exported`, `Verified`, `Marked` ou `Failed`, ficheiro, contagem, SHA-256 do conteúdo e limite).
-- Concorrência otimista com a coluna `xmin` como *token*.
+- Concorrência otimista com a coluna `xmin` como *token*; em `core.users`, o apagamento e o registo de viatura escrevem sempre na linha, para entrarem em conflito entre si (F4-ERASE).
 - Índice único parcial para sessões abertas, por lugar e por viatura.
 - Dados pessoais (F4-SEC), colunas opcionais: `core.users.encrypted_name` e `encrypted_email`; `core.vehicles.encrypted_plate` e `plate_index` (HMAC-SHA256, indexado). A cifragem é feita pela aplicação antes de gravar, igual nas três variantes.
 - PostGIS para a geografia dos parques.
@@ -212,7 +212,7 @@ Prefixo `/api/v1`. Erros em *ProblemDetails* com `code` estável.
 | `GET /reports/occupancy?from&to&granularity&groupBy&format=json\|csv` | MunicipalManager | RF-05 | 200, 400 |
 | `GET /reports/revenue?…` | MunicipalManager | RF-05 | 200, 400 |
 | `GET, POST, PUT /parks`, `/slots`, `/sensors`, `/tariffs` | ParkOperator | RF-06 | 200, 201, 400, 404, 409 |
-| `DELETE /users/{id}/personal-data` | Admin | RNF-06 | 204, 404 |
+| `DELETE /users/{id}/personal-data` | Admin | RNF-06 | 204, 404, 409 |
 | `GET /health/live`, `/health/ready` | anónimo | operação | 200, 503 |
 
 Evento de ocupação:
@@ -237,7 +237,7 @@ Pesquisa por raio (F4-NEARBY): `lat` e `lon` obrigatórios, `radiusM` entre 1 e 
 
 Latitude (F4-LAT): `POST` e `PUT /parks` e a pesquisa por raio aceitam só ±85,05112878, o limite do Redis GEO.
 
-Apagamento (F4-SEC): `DELETE /users/{id}/personal-data` remove nome, email, matrículas e índices e responde 204; 404 para um utilizador que não existe; repetir responde 204 e fica auditado. Utilizador, viaturas, sessões, pagamentos e o *token* fictício ficam; uma sessão aberta não o impede. Não há rotas para registar condutores ou viaturas. A API precisa de `PersonalData:KeyDirectory`, `Certificate`, `CertificateKey` e `PlateIndexKey` (pelo menos 32 bytes) para arrancar.
+Apagamento (F4-SEC): `DELETE /users/{id}/personal-data` remove nome, email, matrículas e índices e responde 204; 404 para um utilizador que não existe; 409 `stale-version` quando outro comando alterou o mesmo utilizador entretanto, e o pedido repete-se; repetir responde 204 e fica auditado. Um veículo registado depois do apagamento é aceite (F4-ERASE). Utilizador, viaturas, sessões, pagamentos e o *token* fictício ficam; uma sessão aberta não o impede. Não há rotas para registar condutores ou viaturas. A API precisa de `PersonalData:KeyDirectory`, `Certificate`, `CertificateKey` e `PlateIndexKey` (pelo menos 32 bytes) para arrancar.
 
 Relatórios (F4-REPORT): `from` e `to` em UTC, intervalo `[from, to)`, ambos no início de um período da `granularity` (`hour`, `day`, `week`, `month`); `groupBy` obrigatório (`slot`, `park`, `zone`, `vehicleType`); `format` `json` (por omissão) ou `csv`; acima de 200 000 linhas, `400 validation-failed`. A ocupação traz `computedUntil`; a taxa de um grupo é a razão das somas.
 
