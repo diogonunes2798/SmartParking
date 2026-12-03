@@ -89,6 +89,14 @@ function Initialize-EnvFile {
     Write-Host "Added to ${envFile}: $($added -join ', ')."
 }
 
+# The simulated clock (F5-7A). A reset environment has no history, so it runs on the real time; only the
+# restore of a snapshot sets another value. Compose requires it, so it is written before any compose call.
+function Set-ClockOffset([string] $Offset) {
+    $utf8 = New-Object System.Text.UTF8Encoding $false
+    $lines = @(Get-Content -Path $envFile | Where-Object { $_ -notmatch '^\s*CLOCK_OFFSET\s*=' })
+    [System.IO.File]::WriteAllText($envFile, ((($lines + "CLOCK_OFFSET=$Offset") -join "`n") + "`n"), $utf8)
+}
+
 function Wait-MongoPrimary {
     $ErrorActionPreference = 'Continue'   # see Invoke-Compose
     $deadline = (Get-Date).AddSeconds($PrimaryTimeoutSeconds)
@@ -109,6 +117,7 @@ if (-not (Test-Path $composeFile)) { throw "Compose file not found: $composeFile
 $started = Get-Date
 
 Initialize-EnvFile
+Set-ClockOffset '00:00:00'
 & (Join-Path $PSScriptRoot 'new-certs.ps1') -Force:$RegenerateCertificates
 
 # The application services use images built locally (F3 step 12c); without them compose tries to pull
