@@ -343,7 +343,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** valores gravados em `results/`.
 - [x] **11. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [ ] **12. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9, início do Capítulo 6 e `/dotnet-agent-kit:wrap-up`.
+- [x] **12. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9, início do Capítulo 6 e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** D1, H1, I1, I2, L1 e L2 verdes.
