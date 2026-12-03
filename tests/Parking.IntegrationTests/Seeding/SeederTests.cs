@@ -73,6 +73,15 @@ public sealed class SeederTests(PostgresFixture postgres, MongoFixture mongo) : 
             Assert.InRange(e["occurredAt"].ToUniversalTime(), end.AddDays(-1), end.AddMilliseconds(-1));
         });
 
+        // The manifest states which slots end occupied, to check the rebuilt state against.
+        using var catalogue = await ReadJsonAsync("catalogue.json");
+        var slotIds = catalogue.RootElement.GetProperty("slots").EnumerateArray()
+            .Select(slot => slot.GetProperty("slotId").GetGuid()).ToList();
+        var occupied = events.GroupBy(e => e["slotId"].AsGuid)
+            .Where(slot => slot.MaxBy(e => e["occurredAt"].ToUniversalTime())!["type"].AsString == "occupied")
+            .Select(slot => slotIds.IndexOf(slot.Key)).Order();
+        Assert.Equal(occupied, manifest.RootElement.GetProperty("occupiedAtEnd").EnumerateArray().Select(e => e.GetInt32()));
+
         // The same seed and window give the same stream on another database, whatever the ids.
         var other = new ConfigurationBuilder().AddConfiguration(configuration)
             .AddInMemoryCollection(new Dictionary<string, string?> { ["Mongo:Database"] = $"{name}_b" }).Build();

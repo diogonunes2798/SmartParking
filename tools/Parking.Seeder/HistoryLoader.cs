@@ -53,6 +53,7 @@ internal sealed class HistoryLoader(
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
         var batch = new List<OccupancyEvent>(BatchSize);
+        var latest = new (DateTimeOffset At, bool Occupied)[slots.Count];
         var count = 0;
         foreach (var report in ProfiledHistory.Events(profile, slots, reports))
         {
@@ -63,6 +64,11 @@ internal sealed class HistoryLoader(
 
             var position = positions[report.SlotId];
             var slot = catalogue.Slots[position];
+            if (report.OccurredAt >= latest[position].At)
+            {
+                latest[position] = (report.OccurredAt, report.Type == OccupancyEventTypes.Occupied);
+            }
+
             hash.AppendData(Encoding.ASCII.GetBytes(string.Create(
                 CultureInfo.InvariantCulture,
                 $"{report.EventId}|{position}|{report.Type}|{report.OccurredAt.ToUnixTimeMilliseconds()}\n")));
@@ -88,6 +94,8 @@ internal sealed class HistoryLoader(
 
         return new HistoryManifest(
             options.Seed, options.Days, options.ReportInterval.TotalSeconds, start, end, slots.Count, count,
-            Convert.ToHexStringLower(hash.GetHashAndReset()), Math.Round(clock.GetElapsedTime(started).TotalSeconds, 1));
+            Convert.ToHexStringLower(hash.GetHashAndReset()),
+            [.. Enumerable.Range(0, latest.Length).Where(position => latest[position].Occupied)],
+            Math.Round(clock.GetElapsedTime(started).TotalSeconds, 1));
     }
 }
