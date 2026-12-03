@@ -11,13 +11,13 @@ public sealed class AnomalyPlannerTests
 
     private static readonly IReadOnlyList<ProfiledSlot> Slots = ProfiledSlots.Synthetic(seed: 42, count: 500, zones: 3);
 
-    /// <summary>500 slots every 30 s for 17 minutes: 17 000 events.</summary>
+    /// <summary>The first 17 000 reports of 500 slots every 30 s.</summary>
     private static List<SimulatedEvent> Events() =>
     [
         .. ProfiledHistory.Events(
             DemandProfiles.Generate(new ProfileOptions(42, Start, 1, 3)),
             Slots,
-            new ReportOptions(42, TimeSpan.FromSeconds(30), Duration: TimeSpan.FromMinutes(17))),
+            new ReportOptions(42, TimeSpan.FromSeconds(30), Duration: TimeSpan.FromMinutes(18))).Take(17_000),
     ];
 
     private static AnomalyPlan Plan(AnomalyOptions? options = null) => AnomalyPlanner.Plan(Events(), options ?? new AnomalyOptions(Seed: 42));

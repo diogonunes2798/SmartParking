@@ -44,6 +44,7 @@ internal static class DemandProfileWriter
                 writer.WriteString("start", Format(large.Start));
                 writer.WriteString("end", Format(large.End));
                 writer.WriteNumber("occupancyPerMille", large.OccupancyPerMille);
+                writer.WriteNumber("afterPerMille", large.AfterPerMille);
                 writer.WriteEndObject();
             }
 

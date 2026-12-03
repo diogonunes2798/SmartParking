@@ -33,7 +33,8 @@ public sealed class LoadPlanCommandTests : IDisposable
     {
         using var output = new StringWriter();
         var exit = await SimulatorCommand.Create()
-            .Parse(["load-plan", "--seed", "42", "--slots", "100", "--zones", "3", "--report-seconds", "30",
+            .Parse(["load-plan", "--seed", "42", "--slots", "100", "--zones", "3", "--events-per-second", "3.5",
+                "--skewed-sensors", "2", "--silent-sensors", "1",
                 "--duration-seconds", "600", "--new-sensor-after-seconds", "300", "--out", Path(name)])
             .InvokeAsync(new() { Output = output, Error = TextWriter.Null }, TestContext.Current.CancellationToken);
         return (exit, output.ToString());
