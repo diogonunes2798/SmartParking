@@ -78,7 +78,7 @@ dotnet test tests/Parking.IntegrationTests --filter "Scenario=A1"
 dotnet test tests/Parking.IntegrationTests --filter-trait "Scenario=A1"   # equivalente (xUnit na MTP)
 dotnet format --verify-no-changes
 powershell -File scripts/build-images.ps1                           # imagens da API, dos workers e da migração (F3-COMPOSE); antes de subir a variante H
-docker compose -f deploy/compose.h.yml up -d --wait
+docker compose -f deploy/compose.h.yml up -d --wait                     # exige CLOCK_OFFSET em deploy/.env, que o reset.ps1 grava
 powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário); falha se faltarem as imagens
 powershell -File scripts/reset.ps1 -RegenerateCertificates         # idem, com certificados novos; necessário depois de alterar certificados ou utilizadores
 docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)

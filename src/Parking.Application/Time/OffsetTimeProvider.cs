@@ -15,7 +15,7 @@ public sealed class OffsetTimeProvider(TimeSpan offset) : TimeProvider
     public TimeSpan Offset { get; } = offset;
 
     /// <summary>
-    /// Reads <c>Clock:Offset</c> in the form <c>[-][d.]hh:mm[:ss]</c>. No value means no offset; a value
+    /// Reads <c>Clock:Offset</c> in the form <c>[-][d.]hh:mm:ss</c>. No value means no offset; a value
     /// that cannot be read stops the host, because a wrong clock can expire the history.
     /// </summary>
     public static OffsetTimeProvider FromSetting(string? value)
