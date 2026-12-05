@@ -30,7 +30,6 @@ public static class TelemetryComposition
 
         // IMeterFactory: the meters of a host are scoped to it (the consistency window).
         services.AddMetrics();
-        services.AddHostedService<ClockReport>();
 
         var telemetry = services.AddOpenTelemetry()
             .ConfigureResource(resource => resource.AddService(serviceName, serviceInstanceId: Environment.MachineName))

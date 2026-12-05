@@ -24,21 +24,7 @@ public sealed class ToolReferenceTests
     {
         var references = ProjectReferences(Path.Combine(RepositoryRoot.Path, "src", projectName, $"{projectName}.csproj"));
 
-        Assert.DoesNotContain(references, name => name is "Parking.Migrator" or "Parking.Simulator" or "Parking.Seeder");
-    }
-
-    /// <summary>
-    /// The seeding tool writes through the application and the infrastructures, never through a host,
-    /// and draws its history from the simulator's generator (F5-7B).
-    /// </summary>
-    [Fact]
-    public void Seeder_ReferencesTheApplicationItsInfrastructuresAndTheSimulator()
-    {
-        var references = ProjectReferences(Path.Combine(RepositoryRoot.Path, "tools", "Parking.Seeder", "Parking.Seeder.csproj"));
-
-        Assert.Equal(
-            [Layers.Application, Layers.Postgres, Layers.Mongo, Layers.PersonalData, "Parking.Simulator"],
-            references);
+        Assert.DoesNotContain(references, name => name is "Parking.Migrator" or "Parking.Simulator");
     }
 
     /// <summary>

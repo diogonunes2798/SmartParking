@@ -114,11 +114,8 @@ function Get-DomainMessages([string] $SessionId) {
   return @($found.Values | Sort-Object OccurredAt)
 }
 
-# Business instants follow the application's clock, behind the real one after a restore (F5-7A). Tokens
-# keep the real time.
 function Get-UtcText([double] $OffsetSeconds) {
-  $clock = [TimeSpan]::Parse((Get-EnvValue 'CLOCK_OFFSET'), [Globalization.CultureInfo]::InvariantCulture)
-  return [DateTimeOffset]::UtcNow.Add($clock).AddSeconds($OffsetSeconds).ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'")
+  return [DateTimeOffset]::UtcNow.AddSeconds($OffsetSeconds).ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'")
 }
 
 function Wait-Until([scriptblock] $Condition, [string] $Failure, [int] $Seconds = 30) {

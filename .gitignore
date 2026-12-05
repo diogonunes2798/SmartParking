@@ -486,6 +486,3 @@ $RECYCLE.BIN/
 
 # Project: generated TLS test material and secrets (scripts/new-certs.ps1)
 deploy/certs/
-
-# Manifests written by the seeding tool (deploy/compose.h.yml, service seeder)
-deploy/seed/

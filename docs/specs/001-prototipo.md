@@ -50,12 +50,10 @@ src/
   Parking.Infrastructure.Mongo/    registo de eventos, arquivo, V-MG
   Parking.Infrastructure.Redis/    estado, geo, pub/sub, Redis Streams
   Parking.Telemetry/               registo do OpenTelemetry (rastreio e métricas), partilhado pela API e pelos workers
-  Parking.PersonalData/            cifragem e índice dos dados pessoais, partilhados pela API e pela ferramenta de semente (F5-7B)
   Parking.Api/                     endpoints, ingestão, autenticação
   Parking.Workers/                 publicador, projetores, republicador, agregação, ciclo de vida
 tools/Parking.Simulator/           gerador determinístico e resultado de referência
 tools/Parking.Migrator/            aplica as migrações como dono do esquema (serviço de execução única do compose)
-tools/Parking.Seeder/              semente das cópias de partida: catálogo, condutores, sessões abertas e histórico (F5-7B)
 load/Parking.LoadTests/            cenários NBomber
 tests/
   Parking.UnitTests/
@@ -67,7 +65,7 @@ results/                           dados brutos por execução
 docs/                              esta especificação, guião, registo de decisões
 ```
 
-Dependências: `Domain` não referencia nada; `Application` referencia `Domain`; as infraestruturas referenciam `Application` e `Domain`; só `Api` e `Workers` referenciam as infraestruturas e `Telemetry` (que só referencia `Application`, pelos nomes das fontes de rastreio). `PersonalData` só referencia `Application`; referenciam-no a `Api` e a ferramenta de semente.
+Dependências: `Domain` não referencia nada; `Application` referencia `Domain`; as infraestruturas referenciam `Application` e `Domain`; só `Api` e `Workers` referenciam as infraestruturas e `Telemetry` (que só referencia `Application`, pelos nomes das fontes de rastreio).
 
 Seleção da variante: `Persistence:Variant` = `H` | `VPG` | `VMG`.
 
@@ -190,7 +188,6 @@ Um serviço em `workers-1` verifica `state:ready` a cada segundo, também no arr
 - A ocupação de um intervalo usa o último estado anterior ao seu início.
 - Eventos com mais de 90 dias, segundo o `TimeProvider`, já agregados e sem `pending`: exportar para ficheiros NDJSON comprimidos, verificar contagem e *hash*, e só então definir `expireAt`.
 - `expireAt` usa o relógio real do sistema, porque o TTL do MongoDB não conhece o relógio simulado.
-- Relógio simulado (7.1.3 do v43; F5-7A): a API e os *workers* usam o relógio do sistema deslocado por `Clock:Offset`, igual em todos os contentores, para um histórico restaurado de uma cópia continuar a partir da data da cópia. Só a hora muda: temporizadores, tempos decorridos, validade dos *tokens*, TTL de `rejected_events` e `expireAt` ficam no relógio real. O *compose* exige o valor, que `scripts/reset.ps1` põe a zero. O gerador de carga marca `occurredAt` no tempo simulado.
 - `Lifecycle:Enabled` liga ou desliga as políticas (J1), incluindo a retenção do inbox.
 - Um só serviço corre a agregação e depois o ciclo de vida, que nunca se sobrepõem. Antes de qualquer `expireAt`, o limite arquivado avança até à hora de há 90 dias, nunca além do já agregado; as horas anteriores não voltam a ser calculadas (F4-D1).
 - Nunca se arquivam os eventos do último instante de cada lugar anterior ao limite (F4-D2).
@@ -353,11 +350,10 @@ O armazenamento conta-se como uma cópia lógica de cada repositório (dados e �
 | R13 | 7.6, 8 | âmbito do RNF-03 limitado ao H1 e ao G2; falha dos primários como limitação (Q18) |
 | R14 | 7.1.3 | a Tabela 9 não tem a «duração média das ocupações»; o gerador é calibrado para as 6 «sessões de estacionamento por lugar e por dia», lidas como ocupações do sensor (interpretação aprovada pelo autor, F5-6A), e a duração é um resultado que se mede |
 | R15 | 3 (Tabela 9) | «um evento a cada 5 min (288 por dia)» e «cerca de 17 eventos por segundo» diferem em 2 %; o protótipo segue os 17/s (um relatório a cada 294,12 s, 293,8 por sensor e 1 468 800 eventos por dia; F5-6A): o relatório deve usar estes valores ou declarar o arredondamento |
-| R16 | 7.1.3 | os utilizadores, veículos, matrículas e meios de pagamento fictícios são gerados com o gerador de semente do protótipo, sem biblioteca de dados sintéticos (F5-7A) |
 
 ## 14. Questões em aberto
 
-Q1 a Q19 têm resposta em `docs/decisions.md`, já integrada nesta especificação. As divergências com a secção 7.1.3 do v43 ficaram decididas na F5-7A (relógio simulado no J1; dados fictícios sem biblioteca). As marcadas (O) são provisórias até o orientador responder: Q1, Q4, Q5, Q6, Q7, Q9a, Q18 e Q19.
+Q1 a Q19 têm resposta em `docs/decisions.md`, já integrada nesta especificação. Em aberto, da secção 7.1.3 do v43 (F5-6A), a decidir no passo 7 da F5: o relógio simulado no J1 (a F4-5 usa o real) e a biblioteca de dados sintéticos para os dados fictícios. As marcadas (O) são provisórias até o orientador responder: Q1, Q4, Q5, Q6, Q7, Q9a, Q18 e Q19.
 
 ## 15. Riscos aceites na aprovação
 

@@ -15,6 +15,5 @@
     <ProjectReference Include="..\..\src\Parking.Infrastructure.Redis\Parking.Infrastructure.Redis.csproj" />
     <ProjectReference Include="..\..\src\Parking.Api\Parking.Api.csproj" />
     <ProjectReference Include="..\..\src\Parking.Workers\Parking.Workers.csproj" />
-    <ProjectReference Include="..\..\src\Parking.PersonalData\Parking.PersonalData.csproj" />
   </ItemGroup>
 </Project>

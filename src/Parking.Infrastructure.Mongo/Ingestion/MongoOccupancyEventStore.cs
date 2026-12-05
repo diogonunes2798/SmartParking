@@ -25,7 +25,7 @@ internal sealed partial class MongoOccupancyEventStore(IMongoDatabase database, 
 
         try
         {
-            await collection.InsertOneAsync(ToDocument(occupancyEvent, pending: true), cancellationToken: cancellationToken);
+            await collection.InsertOneAsync(ToDocument(occupancyEvent), cancellationToken: cancellationToken);
             return AppendOutcome.Accepted;
         }
         catch (MongoWriteException exception) when (exception.WriteError?.Category == ServerErrorCategory.DuplicateKey)
@@ -58,7 +58,7 @@ internal sealed partial class MongoOccupancyEventStore(IMongoDatabase database, 
         }
     }
 
-    internal static BsonDocument ToDocument(OccupancyEvent occupancyEvent, bool pending)
+    private static BsonDocument ToDocument(OccupancyEvent occupancyEvent)
     {
         var document = new BsonDocument
         {
@@ -81,11 +81,7 @@ internal sealed partial class MongoOccupancyEventStore(IMongoDatabase database, 
             document.Add("metadata", BsonDocument.Parse(metadata));
         }
 
-        if (pending)
-        {
-            document.Add("pending", true);
-        }
-
+        document.Add("pending", true);
         return document;
     }
 

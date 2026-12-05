@@ -1,13 +1,11 @@
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 using Microsoft.AspNetCore.DataProtection;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.DependencyInjection;
 using Parking.Application.Users;
 
-namespace Parking.PersonalData;
+namespace Parking.Api.Security;
 
-public static class PersonalDataComposition
+internal static class PersonalDataComposition
 {
     private const int MinimumKeyBytes = 32;
 

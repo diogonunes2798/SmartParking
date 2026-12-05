@@ -13,10 +13,9 @@ internal static class Layers
     public const string Api = "Parking.Api";
     public const string Workers = "Parking.Workers";
     public const string Telemetry = "Parking.Telemetry";
-    public const string PersonalData = "Parking.PersonalData";
 
     public static IReadOnlyList<string> SourceProjects { get; } =
-        [Domain, Application, Postgres, Mongo, Redis, Telemetry, PersonalData, Api, Workers];
+        [Domain, Application, Postgres, Mongo, Redis, Telemetry, Api, Workers];
 
     /// <summary>Solution projects each source project may reference.</summary>
     public static IReadOnlyDictionary<string, IReadOnlyList<string>> AllowedProjectReferences { get; } =
@@ -29,9 +28,7 @@ internal static class Layers
             [Redis] = [Domain, Application],
             // Only the hosts reference it (F3 step 12a); it needs only the names of the sources.
             [Telemetry] = [Application],
-            // The API and the seeding tool encrypt personal data with the same code (F5-7B).
-            [PersonalData] = [Application],
-            [Api] = [Domain, Application, Postgres, Mongo, Redis, Telemetry, PersonalData],
+            [Api] = [Domain, Application, Postgres, Mongo, Redis, Telemetry],
             [Workers] = [Domain, Application, Postgres, Mongo, Redis, Telemetry],
         };
 

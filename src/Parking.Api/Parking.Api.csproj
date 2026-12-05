@@ -14,7 +14,6 @@
     <ProjectReference Include="..\Parking.Infrastructure.Mongo\Parking.Infrastructure.Mongo.csproj" />
     <ProjectReference Include="..\Parking.Infrastructure.Redis\Parking.Infrastructure.Redis.csproj" />
     <ProjectReference Include="..\Parking.Telemetry\Parking.Telemetry.csproj" />
-    <ProjectReference Include="..\Parking.PersonalData\Parking.PersonalData.csproj" />
   </ItemGroup>
   <ItemGroup>
     <!-- Lets integration tests register probe endpoints through the real pipeline. -->

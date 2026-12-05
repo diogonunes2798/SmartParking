@@ -6,14 +6,12 @@ using Parking.Api.Errors;
 using Parking.Api.Health;
 using Parking.Api.OpenApi;
 using Parking.Api.Security;
-using Parking.Application.Time;
-using Parking.PersonalData;
 using Parking.Telemetry;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton(ClockSetting.Create(builder.Configuration[ClockSetting.Key]));
+builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddParkingProblemDetails();
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 builder.Services.AddParkingAuthentication();

@@ -7,7 +7,6 @@ using Parking.Application.Messaging;
 using Parking.Application.Projection;
 using Parking.Application.Rebuild;
 using Parking.Application.Republishing;
-using Parking.Application.Time;
 using Parking.Infrastructure.Mongo;
 using Parking.Infrastructure.Postgres;
 using Parking.Infrastructure.Redis;
@@ -33,7 +32,7 @@ internal static class WorkerComposition
 
     public static IServiceCollection AddWorkers(this IServiceCollection services, IConfiguration configuration)
     {
-        services.AddSingleton(ClockSetting.Create(configuration[ClockSetting.Key]));
+        services.AddSingleton(TimeProvider.System);
         services.AddParkingTelemetry(configuration, "parking-workers");
 
         switch (configuration["Persistence:Variant"])

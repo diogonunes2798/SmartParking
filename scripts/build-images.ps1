@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds the images of the API, the workers, the migration tool and the seeding tool (F3 step 12c; F5).
+  Builds the images of the API, the workers and the migration tool (F3 step 12c).
 .DESCRIPTION
   Uses the SDK's container publish (no Dockerfile): `dotnet publish -t:PublishContainer` writes to the
   local Docker daemon. The base images are pinned by digest (docs/versions.md); the images run as the
@@ -23,8 +23,7 @@ if (git status --porcelain) { $commit = "$commit-dirty" }
 $images = @(
   @{ Project = 'src/Parking.Api';         Repository = 'parking-api';      Base = $aspnet },
   @{ Project = 'src/Parking.Workers';     Repository = 'parking-workers';  Base = $runtime },
-  @{ Project = 'tools/Parking.Migrator';  Repository = 'parking-migrator'; Base = $runtime },
-  @{ Project = 'tools/Parking.Seeder';    Repository = 'parking-seeder';   Base = $runtime }
+  @{ Project = 'tools/Parking.Migrator';  Repository = 'parking-migrator'; Base = $runtime }
 )
 
 foreach ($image in $images) {

@@ -87,11 +87,10 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 | StackExchange.Redis | 3.4.35 | Infrastructure.Redis | MIT; tem alvo `net10.0` |
 | FluentValidation | 12.2.0 | Application, Api | Apache-2.0; alvo `net8.0` |
 | FluentValidation.DependencyInjectionExtensions | 12.2.0 | Api | |
-| Microsoft.AspNetCore.DataProtection | 10.0.15 | PersonalData | resolvida com a CLI a 03/12/2026; antes vinha da *framework* da API |
 | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 | Api | |
 | Microsoft.AspNetCore.OpenApi | 10.0.15 | Api | |
 | Scalar.AspNetCore | 3.4.0 | Api | MIT; alvo `net10.0` |
-| Microsoft.Extensions.Hosting | 10.0.15 | Workers, Simulator, Seeder | |
+| Microsoft.Extensions.Hosting | 10.0.15 | Workers, Simulator | |
 | OpenTelemetry.Extensions.Hosting | 1.21.0 | Telemetry | Apache-2.0 |
 | OpenTelemetry.Exporter.OpenTelemetryProtocol | 1.21.0 | Telemetry | `UseOtlpExporter()`, só com `OTEL_EXPORTER_OTLP_ENDPOINT` |
 | OpenTelemetry.Instrumentation.AspNetCore | 1.21.0 | Api | |

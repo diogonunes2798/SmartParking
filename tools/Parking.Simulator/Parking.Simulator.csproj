@@ -8,7 +8,5 @@
   <ItemGroup>
     <InternalsVisibleTo Include="Parking.UnitTests" />
     <InternalsVisibleTo Include="Parking.IntegrationTests" />
-    <!-- The seeding tool draws the history from the same generator (F5-7B). -->
-    <InternalsVisibleTo Include="Parking.Seeder" />
   </ItemGroup>
 </Project>
