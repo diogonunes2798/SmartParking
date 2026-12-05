@@ -187,6 +187,7 @@ Um serviço em `workers-1` verifica `state:ready` a cada segundo, também no arr
 - A agregação recalcula os intervalos afetados por eventos recebidos desde a última marca (por `receivedAt`, com sobreposição). Recalcular o mesmo intervalo dá o mesmo resultado.
 - A ocupação de um intervalo usa o último estado anterior ao seu início.
 - Eventos com mais de 90 dias, segundo o `TimeProvider`, já agregados e sem `pending`: exportar para ficheiros NDJSON comprimidos, verificar contagem e *hash*, e só então definir `expireAt`.
+- Relógio simulado (7.1.3 do v43; F5-H): a API e os *workers* usam o relógio do sistema deslocado por `Clock:Offset`, igual em todos os contentores, para um histórico restaurado continuar a partir da sua data. Temporizadores, *tokens*, o TTL de `rejected_events` e o `expireAt` ficam no relógio real.
 - `expireAt` usa o relógio real do sistema, porque o TTL do MongoDB não conhece o relógio simulado.
 - `Lifecycle:Enabled` liga ou desliga as políticas (J1), incluindo a retenção do inbox.
 - Um só serviço corre a agregação e depois o ciclo de vida, que nunca se sobrepõem. Antes de qualquer `expireAt`, o limite arquivado avança até à hora de há 90 dias, nunca além do já agregado; as horas anteriores não voltam a ser calculadas (F4-D1).
