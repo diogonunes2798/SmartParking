@@ -45,6 +45,9 @@ x-app-environment: &app-environment
   # The CA is applied in code: the MongoDB C# driver ignores tlsCAFile in a connection string.
   Redis__TlsCaFile: /tls/ca.crt
   Mongo__TlsCaFile: /tls/ca.crt
+  # Simulated clock (report 7.1.3; F5-H), the same in the API and every worker. No default: a wrong
+  # clock can expire a restored history. scripts/reset.ps1 writes it to deploy/.env.
+  Clock__Offset: "${CLOCK_OFFSET:?set CLOCK_OFFSET in deploy/.env (scripts/reset.ps1 writes it)}"
 
 x-redis: &redis
   image: redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed

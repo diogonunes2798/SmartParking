@@ -6,12 +6,14 @@ using Parking.Api.Errors;
 using Parking.Api.Health;
 using Parking.Api.OpenApi;
 using Parking.Api.Security;
+using Parking.Application.Time;
 using Parking.Telemetry;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddSingleton(TimeProvider.System);
+var clock = OffsetTimeProvider.FromSetting(builder.Configuration[OffsetTimeProvider.SettingName]);
+builder.Services.AddSingleton<TimeProvider>(clock);
 builder.Services.AddParkingProblemDetails();
 builder.Services.AddHsts(options => options.MaxAge = TimeSpan.FromDays(365));
 builder.Services.AddParkingAuthentication();
@@ -24,6 +26,8 @@ builder.Services.AddEndpoints();
 builder.Services.AddOpenApi(options => options.AddDocumentTransformer<BearerSecuritySchemeTransformer>());
 
 var app = builder.Build();
+
+app.Logger.ClockStarted(clock);
 
 app.UseExceptionHandler();
 if (!app.Environment.IsDevelopment())

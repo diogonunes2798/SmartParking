@@ -5,7 +5,8 @@
 
 .DESCRIPTION
     Steps, all idempotent and with no manual intervention:
-      1. Create deploy/.env from deploy/.env.example with random passwords, if missing.
+      1. Create deploy/.env from deploy/.env.example with random passwords, if missing,
+         and set CLOCK_OFFSET to zero: empty volumes start on the real clock.
       2. Generate the test TLS material (scripts/new-certs.ps1), if missing.
       3. docker compose down -v: removes the containers and every volume (all data).
       4. docker compose up -d --wait: every container healthy.
@@ -89,6 +90,14 @@ function Initialize-EnvFile {
     Write-Host "Added to ${envFile}: $($added -join ', ')."
 }
 
+function Set-EnvValue {
+    param([Parameter(Mandatory)] [string] $Name, [Parameter(Mandatory)] [string] $Value)
+
+    # Replaces the line of the key, or adds it; UTF-8 without BOM and LF endings.
+    $lines = @(Get-Content -Path $envFile | Where-Object { $_ -notmatch "^\s*$Name\s*=" }) + "$Name=$Value"
+    [System.IO.File]::WriteAllText($envFile, (($lines -join "`n") + "`n"), (New-Object System.Text.UTF8Encoding $false))
+}
+
 function Wait-MongoPrimary {
     $ErrorActionPreference = 'Continue'   # see Invoke-Compose
     $deadline = (Get-Date).AddSeconds($PrimaryTimeoutSeconds)
@@ -109,6 +118,7 @@ if (-not (Test-Path $composeFile)) { throw "Compose file not found: $composeFile
 $started = Get-Date
 
 Initialize-EnvFile
+Set-EnvValue -Name 'CLOCK_OFFSET' -Value '00:00:00'
 & (Join-Path $PSScriptRoot 'new-certs.ps1') -Force:$RegenerateCertificates
 
 # The application services use images built locally (F3 step 12c); without them compose tries to pull

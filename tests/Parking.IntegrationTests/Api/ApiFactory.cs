@@ -22,6 +22,9 @@ public sealed class ApiFactory(PostgresFixture postgres, MongoFixture mongo, Red
     /// <summary>The API's <see cref="TimeProvider"/>. JWT lifetimes still use the system clock (F1-REVIEW 5).</summary>
     public FakeTimeProvider Clock { get; } = new(DateTimeOffset.UtcNow);
 
+    /// <summary>Sets <c>Clock:Offset</c> and leaves the host its own clock instead of <see cref="Clock"/>.</summary>
+    public string? ClockOffset { get; init; }
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         PersonalDataTestKeys.Apply(builder);
@@ -33,10 +36,18 @@ public sealed class ApiFactory(PostgresFixture postgres, MongoFixture mongo, Red
         builder.UseSetting("Authentication:Jwt:Audience", TestTokens.Audience);
         builder.UseSetting("Authentication:Jwt:SigningKey", Tokens.SigningKey);
 
+        if (ClockOffset is not null)
+        {
+            builder.UseSetting("Clock:Offset", ClockOffset);
+        }
+
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEndpoint, ProbeEndpoints>();
-            services.AddSingleton<TimeProvider>(Clock);
+            if (ClockOffset is null)
+            {
+                services.AddSingleton<TimeProvider>(Clock);
+            }
         });
     }
 }

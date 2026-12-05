@@ -114,8 +114,9 @@ function Get-DomainMessages([string] $SessionId) {
   return @($found.Values | Sort-Object OccurredAt)
 }
 
+# Business times follow the application's simulated clock; token times stay real.
 function Get-UtcText([double] $OffsetSeconds) {
-  return [DateTimeOffset]::UtcNow.AddSeconds($OffsetSeconds).ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'")
+  return [DateTimeOffset]::UtcNow.Add($script:ClockOffset).AddSeconds($OffsetSeconds).ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'")
 }
 
 function Wait-Until([scriptblock] $Condition, [string] $Failure, [int] $Seconds = 30) {
@@ -132,6 +133,7 @@ function Assert-That([bool] $Condition, [string] $Message) {
 }
 
 $script:SigningKey = Get-EnvValue 'JWT_SIGNING_KEY'
+$script:ClockOffset = [TimeSpan]::Parse((Get-EnvValue 'CLOCK_OFFSET'), [Globalization.CultureInfo]::InvariantCulture)
 $ready = Invoke-Api GET '/health/ready' 'Driver'
 Assert-That ($ready.Status -eq 200) "GET /health/ready is 200 (PostgreSQL, MongoDB and Redis over TLS, each with its own role)"
 
