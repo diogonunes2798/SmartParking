@@ -1,0 +1,48 @@
+{
+  "scenario": "E1",
+  "kind": "formative",
+  "commit": "207bc9b08203edbc0e77b648367a38358ac1cfaa",
+  "uncommittedChanges": true,
+  "seed": 20261204,
+  "simulatedStart": "2026-12-06T06:08:28.0000000\u002B00:00",
+  "simulatedRunStart": "2026-12-06T06:08:28.0044327\u002B00:00",
+  "clockOffset": "-13:17:50",
+  "deliveriesPerSecond": 8.5,
+  "warmUpSeconds": 10,
+  "durationSeconds": 60,
+  "slots": 5000,
+  "plan": {
+    "deliveries": 1041,
+    "sha256": "07280c9c7ff846bbc7c5afa26586038e7a93fbd5ecbf43e646748752aa475d56",
+    "latePerMille": 0
+  },
+  "byKind": {
+    "Valid": {
+      "sent": 604,
+      "asExpected": 604
+    },
+    "Late": {
+      "sent": 0,
+      "asExpected": 0
+    },
+    "Duplicate": {
+      "sent": 5,
+      "asExpected": 5
+    },
+    "Invalid": {
+      "sent": 3,
+      "asExpected": 3
+    }
+  },
+  "notAsExpected": 0,
+  "unanswered": 0,
+  "mismatches": [],
+  "nbomber": {
+    "ok": 510,
+    "fail": 0,
+    "p50Ms": 22.61,
+    "p95Ms": 132.22,
+    "p99Ms": 1953.79,
+    "maxMs": 2119.74
+  }
+}
