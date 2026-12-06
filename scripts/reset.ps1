@@ -5,6 +5,7 @@
 
 .DESCRIPTION
     Steps, all idempotent and with no manual intervention:
+      0. (-EnginesOnly) starts only the engines and runs the migration; (-ClockOffset) starts the clock simulated.
       1. Create deploy/.env from deploy/.env.example with random passwords, if missing,
          and set CLOCK_OFFSET to zero: empty volumes start on the real clock.
       2. Generate the test TLS material (scripts/new-certs.ps1), if missing.
@@ -24,6 +25,11 @@ param(
     [ValidateSet('H')]
     [string] $Variant = 'H',
     [switch] $RegenerateCertificates,
+    # Dataset builds (F5, step 7): the engines and the migration only, so that the seeder runs with the application stopped.
+    [switch] $EnginesOnly,
+    # Simulated-clock offset the stack starts with ([-][d.]hh:mm:ss); zero keeps the real clock.
+    [ValidatePattern('^-?(\d+\.)?\d{2}:\d{2}:\d{2}$')]
+    [string] $ClockOffset = '00:00:00',
     [ValidateRange(10, 600)]
     [int] $PrimaryTimeoutSeconds = 120
 )
@@ -118,7 +124,7 @@ if (-not (Test-Path $composeFile)) { throw "Compose file not found: $composeFile
 $started = Get-Date
 
 Initialize-EnvFile
-Set-EnvValue -Name 'CLOCK_OFFSET' -Value '00:00:00'
+Set-EnvValue -Name 'CLOCK_OFFSET' -Value $ClockOffset
 & (Join-Path $PSScriptRoot 'new-certs.ps1') -Force:$RegenerateCertificates
 
 # The application services use images built locally (F3 step 12c); without them compose tries to pull
@@ -131,7 +137,11 @@ foreach ($image in 'parking-api:local', 'parking-workers:local', 'parking-migrat
 }
 
 Invoke-Compose @('down', '--volumes', '--remove-orphans')
-Invoke-Compose @('up', '--detach', '--wait')
+if ($EnginesOnly) {
+    Invoke-Compose (@('up', '--detach', '--wait') + @('postgres-primary', 'postgres-replica', 'mongo1', 'mongo2', 'mongo3', 'redis-primary', 'redis-replica'))
+    Invoke-Compose @('run', '--rm', '--no-deps', 'migrator')
+}
+else { Invoke-Compose @('up', '--detach', '--wait') }
 if ($Variant -eq 'H') { Wait-MongoPrimary }
 
 Invoke-Compose @('ps', '--format', 'table {{.Name}}\t{{.Status}}')

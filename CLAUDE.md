@@ -90,6 +90,7 @@ powershell -File scripts/run-i1.ps1                                 # I1 no comp
 powershell -File scripts/run-j1-short.ps1                            # ensaio curto do J1 (~3 h 30; APAGA os dados da variante H); grava em results/raw/j1/
 powershell -File scripts/snapshot.ps1 -Dataset <nome> -WindowEnd <aaaa-mm-dd> -RestoreAt <aaaa-mm-ddThh:mm:ssZ>   # cópia dos volumes de um conjunto de dados; recusa se já existir; deixa a pilha parada
 powershell -File scripts/restore.ps1 -Dataset <nome>                                   # APAGA os dados da variante H, repõe a cópia e confirma o conteúdo (-VerifyOnly só compara)
+powershell -File scripts/build-dataset.ps1 -Dataset <catalogue|day1|days120> -WindowEnd <aaaa-mm-dd> -RestoreAt <aaaa-mm-ddThh:mm:ssZ>   # constrói, copia e repõe um conjunto; APAGA os dados da variante H; grava em results/raw/datasets/
 powershell -File scripts/check-bitlocker.ps1                        # L2: cifragem do disco do Docker (Q7); grava em results/raw/l2/ (-NoRecord para só ver)
 dotnet tool restore                   # dotnet-ef 10.0.15, ferramenta local (dotnet-tools.json)
 dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output-dir Persistence/Migrations
