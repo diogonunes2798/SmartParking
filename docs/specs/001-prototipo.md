@@ -172,6 +172,8 @@ Alterações de configuração de um lugar (criar, desativar, mudar o tipo de vi
 
 Garantia: um evento com resposta `202` está confirmado na maioria dos nós do MongoDB. A entrega à projeção é «pelo menos uma vez». Limitação (F3-D4, junto da Q18): a escrita do *script* no primário do Redis pode perder-se numa promoção da réplica depois de `pending` limpo. Os casos de falha entre os passos estão em `docs/decisions.md` (F3-PLAN).
 
+Carga direta do histórico (F5-PLAN, F5-H-IMP): fora da API, a ferramenta de semente grava os eventos em lote no registo de eventos, como ficam depois de projetados (`receivedAt` igual a `occurredAt`, sem `pending` nem `expireAt`), com os *workers* parados. A carga recusa se a agregação já tiver corrido; o estado de disponibilidade e os agregados calculam-se depois.
+
 ### 7.2 Comandos e outbox
 
 1. O comando altera as entidades, escreve a entrada de auditoria e, através de `IOutbox`, a mensagem no outbox numa só transação.
