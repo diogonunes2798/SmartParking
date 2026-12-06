@@ -58,6 +58,13 @@ public static class MongoServiceCollectionExtensions
         return services;
     }
 
+    /// <summary>The bulk load of a history (F5-PLAN). Only the seeding tool calls it.</summary>
+    public static IServiceCollection AddMongoEventImport(this IServiceCollection services)
+    {
+        services.AddSingleton<IOccupancyEventImport, MongoOccupancyEventImport>();
+        return services;
+    }
+
     /// <summary>
     /// The lifecycle's access to the events and its compressed files (spec section 7.4). Only the
     /// Workers host calls it; the file archive needs <see cref="LifecycleSettings.ArchiveDirectory"/>

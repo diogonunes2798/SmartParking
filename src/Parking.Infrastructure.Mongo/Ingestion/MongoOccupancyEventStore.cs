@@ -25,7 +25,9 @@ internal sealed partial class MongoOccupancyEventStore(IMongoDatabase database, 
 
         try
         {
-            await collection.InsertOneAsync(ToDocument(occupancyEvent), cancellationToken: cancellationToken);
+            var document = OccupancyEventDocument.From(occupancyEvent);
+            document.Add("pending", true);
+            await collection.InsertOneAsync(document, cancellationToken: cancellationToken);
             return AppendOutcome.Accepted;
         }
         catch (MongoWriteException exception) when (exception.WriteError?.Category == ServerErrorCategory.DuplicateKey)
@@ -47,7 +49,7 @@ internal sealed partial class MongoOccupancyEventStore(IMongoDatabase database, 
         try
         {
             return await collection.WithReadConcern(ReadConcern.Majority)
-                .Find(new BsonDocument("_id", Uuid(eventId)))
+                .Find(new BsonDocument("_id", OccupancyEventDocument.Uuid(eventId)))
                 .Limit(1)
                 .AnyAsync(cancellationToken);
         }
@@ -57,35 +59,6 @@ internal sealed partial class MongoOccupancyEventStore(IMongoDatabase database, 
             return false;
         }
     }
-
-    private static BsonDocument ToDocument(OccupancyEvent occupancyEvent)
-    {
-        var document = new BsonDocument
-        {
-            { "_id", Uuid(occupancyEvent.EventId) },
-            { "sensorId", Uuid(occupancyEvent.SensorId) },
-            { "slotId", Uuid(occupancyEvent.SlotId) },
-            { "parkId", Uuid(occupancyEvent.ParkId) },
-            { "zoneId", Uuid(occupancyEvent.ZoneId) },
-            { "type", occupancyEvent.Type },
-            { "occurredAt", occupancyEvent.OccurredAt.UtcDateTime },
-            { "receivedAt", occupancyEvent.ReceivedAt.UtcDateTime },
-        };
-        if (occupancyEvent.SensorType is { } sensorType)
-        {
-            document.Add("sensorType", sensorType);
-        }
-
-        if (occupancyEvent.MetadataJson is { } metadata)
-        {
-            document.Add("metadata", BsonDocument.Parse(metadata));
-        }
-
-        document.Add("pending", true);
-        return document;
-    }
-
-    private static BsonBinaryData Uuid(Guid value) => new(value, GuidRepresentation.Standard);
 
     [LoggerMessage(Level = LogLevel.Warning, Message = "Occupancy event {EventId} was not confirmed by MongoDB; answering 503")]
     private static partial void LogAppendFailed(ILogger logger, Guid eventId, Exception exception);
