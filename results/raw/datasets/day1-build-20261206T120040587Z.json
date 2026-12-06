@@ -1,0 +1,28 @@
+{
+    "dataset":  "day1",
+    "commit":  "633f54314fe8dbfdc8ec54a724be8dd7c185bd4e",
+    "uncommittedChanges":  false,
+    "startedAtUtc":  "2026-12-06T11:43:05.6816483+00:00",
+    "finishedAtUtc":  "2026-12-06T12:00:40.5859439+00:00",
+    "windowEnd":  "2026-12-06T00:00:00Z",
+    "days":  1,
+    "reportIntervalMs":  294117,
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "buildClockOffset":  "-11:43:05",
+    "lifecycleEnabledDuringBuild":  "true",
+    "phases":  {
+                   "secondsToStartEngines":  55.3,
+                   "secondsToSeedCatalogue":  39.4,
+                   "secondsToLoadHistory":  206.2,
+                   "secondsToStartApplication":  18.6,
+                   "outboxRowsAfterStart":  27060,
+                   "secondsToDrainOutbox":  502,
+                   "secondsToSnapshot":  104.6,
+                   "secondsToRestore":  128.6
+               },
+    "secondsTotal":  1054.9,
+    "seeder":  {
+                   "catalogue":  "{\"parks\":50,\"slots\":5000,\"drivers\":5000,\"openSessions\":2000}",
+                   "history":  "{\"events\":1468803,\"slots\":5000,\"sha256\":\"82ee40350d3251e901018e05665a7e76de81305f57f29d1881bb8fc25ddd29b0\"}"
+               }
+}
