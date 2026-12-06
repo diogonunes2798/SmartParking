@@ -115,7 +115,7 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 
 | Pacote | Versão | Notas |
 |---|---|---|
-| NBomber | 6.7.1 | alvo `netstandard2.1`; licença em ficheiro, a confirmar na F5 (especificação, secção 11); ver a decisão V4 |
+| NBomber | 6.7.1 | alvo `netstandard2.1`; licença NBomber License Agreement 3.2 (em vigor desde 01/09/2026), em ficheiro `LICENSE` dentro do pacote; a secção 2.6 isenta o uso académico (teses, dissertações e investigação não comercial), confirmado na F5 (F5-NBOMBER); ver a decisão V4 |
 
 ### Ferramentas
 
