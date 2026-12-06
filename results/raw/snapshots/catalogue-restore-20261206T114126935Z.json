@@ -1,0 +1,17 @@
+{
+    "dataset":  "catalogue",
+    "commit":  "5c72e30aa59e30f6299aad561a780ad588f5aa9b",
+    "uncommittedChanges":  true,
+    "restoredAtUtc":  "2026-12-06T11:41:26.9261402+00:00",
+    "snapshotTakenAtUtc":  "2026-12-06T11:40:08.6485754+00:00",
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "clockOffset":  "-05:41:03",
+    "clockLog":  "Clock offset: -05:41:03.",
+    "contentIdentical":  true,
+    "secondsToCheckCopies":  7.7,
+    "secondsToRestoreVolumes":  11.5,
+    "secondsToStartEngines":  16,
+    "secondsToDigest":  15.1,
+    "secondsToStartApplication":  21.5,
+    "secondsTotal":  75.1
+}

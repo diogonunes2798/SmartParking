@@ -1,0 +1,26 @@
+{
+    "dataset":  "catalogue",
+    "commit":  "5c72e30aa59e30f6299aad561a780ad588f5aa9b",
+    "uncommittedChanges":  true,
+    "startedAtUtc":  "2026-12-06T11:27:44.6556294+00:00",
+    "finishedAtUtc":  "2026-12-06T11:41:27.0336937+00:00",
+    "windowEnd":  "2026-12-06T00:00:00Z",
+    "days":  0,
+    "reportIntervalMs":  0,
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "buildClockOffset":  "-11:27:44",
+    "lifecycleEnabledDuringBuild":  "true",
+    "phases":  {
+                   "secondsToStartEngines":  43.4,
+                   "secondsToSeedCatalogue":  39.8,
+                   "secondsToStartApplication":  17.8,
+                   "outboxRowsAfterStart":  27060,
+                   "secondsToDrainOutbox":  591.7,
+                   "secondsToSnapshot":  52,
+                   "secondsToRestore":  77.5
+               },
+    "secondsTotal":  822.4,
+    "seeder":  {
+                   "catalogue":  "{\"parks\":50,\"slots\":5000,\"drivers\":5000,\"openSessions\":2000}"
+               }
+}

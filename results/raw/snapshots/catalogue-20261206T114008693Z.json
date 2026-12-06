@@ -1,0 +1,120 @@
+{
+    "dataset":  "catalogue",
+    "variant":  "H",
+    "commit":  "5c72e30aa59e30f6299aad561a780ad588f5aa9b",
+    "uncommittedChanges":  true,
+    "takenAtUtc":  "2026-12-06T11:40:08.6485754+00:00",
+    "project":  "parking-h",
+    "windowEnd":  "2026-12-06T00:00:00Z",
+    "capturedSimulatedAt":  "2026-12-06T00:11:40.998Z",
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "buildClockOffset":  "-11:27:44",
+    "lifecycleEnabled":  "true",
+    "events":  0,
+    "aggregatedUntil":  null,
+    "outboxRowsAtStart":  0,
+    "secondsWaitedForOutbox":  0.3,
+    "secondsToDigest":  8.6,
+    "secondsToCopy":  12.3,
+    "mongoMemoryPeakBytes":  {
+                                 "mongo1":  451911680,
+                                 "mongo2":  536989696,
+                                 "mongo3":  376451072
+                             },
+    "dataProtectionCertSha256":  "af8fa85cc980b15cd7c2964719c2a9ada6acd65cbff8450bd8c5382b2f60b443",
+    "applicationImages":  {
+                              "api":  "sha256:587845a975e57eaed76dc7eb1930745ebf9375e612ee9741cbc6bd2198a04258",
+                              "workers-1":  "sha256:65113f48a1c189e73a714fa20b56c0eb4be7ebd808e498af12fd1e1f9f7729ce"
+                          },
+    "volumes":  {
+                    "data-protection-keys":  {
+                                                 "sha256":  "5c54eb67f165f2c576eb45da12be20945a54fc3037bf2fe2babd650ec8f312ba",
+                                                 "bytes":  20480
+                                             },
+                    "events-archive":  {
+                                           "sha256":  "1093e1376f434f90d26eb6c9e786229f8b97e679491abe4b8a49b820732bbc5c",
+                                           "bytes":  10240
+                                       },
+                    "mongo1-config":  {
+                                          "sha256":  "cd14044202ec4c3cfb6ff71d111a99e893eae506beaa27292419b77f4559d15d",
+                                          "bytes":  10240
+                                      },
+                    "mongo1-data":  {
+                                        "sha256":  "2ba00de235e906250afe9db2945ed2d31986e3d167c04fda5e20f9be71882893",
+                                        "bytes":  212254720
+                                    },
+                    "mongo2-config":  {
+                                          "sha256":  "cd14044202ec4c3cfb6ff71d111a99e893eae506beaa27292419b77f4559d15d",
+                                          "bytes":  10240
+                                      },
+                    "mongo2-data":  {
+                                        "sha256":  "938ab10ad220e3f7d93fdf6e87a57ff1251e92373605bed4ee604b09c7686533",
+                                        "bytes":  212162560
+                                    },
+                    "mongo3-config":  {
+                                          "sha256":  "cd14044202ec4c3cfb6ff71d111a99e893eae506beaa27292419b77f4559d15d",
+                                          "bytes":  10240
+                                      },
+                    "mongo3-data":  {
+                                        "sha256":  "625f5f9737e81ba38c8676390940de501546d2dffb52d4d4a414fe574f01f0e5",
+                                        "bytes":  212244480
+                                    },
+                    "pg-primary-data":  {
+                                            "sha256":  "5fff004d5a4d5a196f113628b547e91a82c4fe7e46caa432b076b70cbad6fcbc",
+                                            "bytes":  221061120
+                                        },
+                    "pg-replica-data":  {
+                                            "sha256":  "6aa151b5bbb864a7d8853ca9201f441d84068672daf6ea34006dce82f779ff4b",
+                                            "bytes":  233656320
+                                        },
+                    "redis-primary-data":  {
+                                               "sha256":  "a3271de9aced8a3b796c84865779cb88e82f63bdeab9ba202611302840444a49",
+                                               "bytes":  37386240
+                                           },
+                    "redis-replica-data":  {
+                                               "sha256":  "6ce1b6ca782428f82d12c34a6b073986dafcdb877a47a39278e97bdef6df8edf",
+                                               "bytes":  37386240
+                                           }
+                },
+    "content":  {
+                    "postgres":  [
+                                     "analytics.aggregation_state 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.archive_batches 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.occupancy_day 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.occupancy_hour 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.occupancy_month 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.occupancy_week 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.revenue_day 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.revenue_hour 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.revenue_month 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.revenue_week 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "audit.entries 27060 e8d09cc781e216311d58adf9fdfca3809dffa502f904cb4cf520384af1389b0b",
+                                     "core.parks 50 c7f6843cdfd4e7d73ea2331115c47c32156b7a89ef6efb0d4f526d20d0f46702",
+                                     "core.payment_methods 5000 900d590e196e1f6056772738ffa2f92a8caf5fbe73cfe68d428e3da541aa5101",
+                                     "core.payments 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "core.sensors 5000 f5d2bdc6edae58774622aea4b132a545b8f82a6012e081c37edd7f364cddf986",
+                                     "core.sessions 2000 be889b91da7d74bd1da066ac24c354d0ef649764ceda24c659c0c828e43258c0",
+                                     "core.slots 5000 0df1e38722b9e6aac73e341b3ccf7bd816d2a2efdf998fca79e97230de4b21a5",
+                                     "core.tariffs 10 f38c3f6f34130b8808898d0410f33deb817d8390fd61a43c7785b9bc567151db",
+                                     "core.users 5000 abd3eed39b80f9756adc0996f424620333d067e2e6dd784c731602b6ec367d6f",
+                                     "core.vehicles 5000 0964c3fed253d837eaeff926ec62b36204654b5f7b2f98b209266393549c4f28",
+                                     "messaging.inbox 54120 2b1296e4e5d5308f1181b37f1018c24c04fa34fec9a3d89b4f39922f90fd80ea",
+                                     "messaging.outbox 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "public.__ef_migrations_history 10 772b5bfdabc068726fbe655fac0822638d1665b8efe09927d80942dc35797e64"
+                                 ],
+                    "mongo":  [
+                                  "occupancy_events 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                  "rejected_events 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                              ],
+                    "redis":  [
+                                  "state 5162 2ae6004aa22fa5046dc2b5479a5a5bfb142c3044ed00187c31baf2a55fbc3f22",
+                                  "streams 5 d358ef9ae564f75b5d6cbad0fa8fcc96b3e34ae97628da7a13190ea6ae25a8ec"
+                              ],
+                    "events-archive":  [
+                                           "3 8b29e5fb28fd59589e9e2b7238e43db4948ed6243396c31a5dbf3dfd35aec1c8"
+                                       ],
+                    "data-protection-keys":  [
+                                                 "4 50ad78e300985fa5566193af9fbc3a59f3259505aedd3aa5a3ef0e865f8c4a93"
+                                             ]
+                }
+}
