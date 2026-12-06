@@ -24,7 +24,7 @@ public sealed class ToolReferenceTests
     {
         var references = ProjectReferences(Path.Combine(RepositoryRoot.Path, "src", projectName, $"{projectName}.csproj"));
 
-        Assert.DoesNotContain(references, name => name is "Parking.Migrator" or "Parking.Simulator");
+        Assert.DoesNotContain(references, name => name is "Parking.Migrator" or "Parking.Seeder" or "Parking.Simulator");
     }
 
     /// <summary>
@@ -37,6 +37,16 @@ public sealed class ToolReferenceTests
         var references = ProjectReferences(Path.Combine(RepositoryRoot.Path, "tools", "Parking.Simulator", "Parking.Simulator.csproj"));
 
         Assert.Empty(references);
+    }
+
+    /// <summary>The seeding tool writes through the application, never through a host or the availability state (F5-H).</summary>
+    [Fact]
+    public void Seeder_ReferencesNoHostNorRedis()
+    {
+        var references = ProjectReferences(Path.Combine(RepositoryRoot.Path, "tools", "Parking.Seeder", "Parking.Seeder.csproj"));
+
+        Assert.NotEmpty(references);
+        Assert.DoesNotContain(references, name => name is Layers.Api or Layers.Workers or Layers.Redis);
     }
 
     private static List<string> ProjectReferences(string path) =>

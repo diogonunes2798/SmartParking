@@ -800,6 +800,18 @@
           "Parking.Infrastructure.Postgres": "[1.0.0, )"
         }
       },
+      "parking.seeder": {
+        "type": "Project",
+        "dependencies": {
+          "Parking.Application": "[1.0.0, )",
+          "Parking.Domain": "[1.0.0, )",
+          "Parking.Infrastructure.Mongo": "[1.0.0, )",
+          "Parking.Infrastructure.PersonalData": "[1.0.0, )",
+          "Parking.Infrastructure.Postgres": "[1.0.0, )",
+          "Parking.Simulator": "[1.0.0, )",
+          "System.CommandLine": "[3.0.0, )"
+        }
+      },
       "parking.simulator": {
         "type": "Project",
         "dependencies": {

@@ -8,5 +8,8 @@ namespace Parking.Application.Ingestion;
 /// </summary>
 public interface IOccupancyEventImport
 {
+    /// <summary>Whether no event is stored: a history loads only into an empty log.</summary>
+    Task<bool> IsEmptyAsync(CancellationToken cancellationToken);
+
     Task ImportAsync(IReadOnlyList<OccupancyEvent> events, CancellationToken cancellationToken);
 }

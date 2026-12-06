@@ -22,6 +22,8 @@ public sealed class ImportOccupancyHistoryTests
 
     private sealed class Import(Action onImport) : IOccupancyEventImport
     {
+        public Task<bool> IsEmptyAsync(CancellationToken cancellationToken) => Task.FromResult(true);
+
         public Task ImportAsync(IReadOnlyList<OccupancyEvent> events, CancellationToken cancellationToken)
         {
             onImport();

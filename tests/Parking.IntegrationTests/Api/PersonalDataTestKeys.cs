@@ -22,6 +22,19 @@ internal static class PersonalDataTestKeys
         builder.UseSetting("PersonalData:PlateIndexKey", index);
     }
 
+    /// <summary>The same settings, for a host that is not an API.</summary>
+    public static IReadOnlyDictionary<string, string?> Settings()
+    {
+        var (keys, certificate, key, index) = Material.Value;
+        return new Dictionary<string, string?>
+        {
+            ["PersonalData:KeyDirectory"] = keys,
+            ["PersonalData:Certificate"] = certificate,
+            ["PersonalData:CertificateKey"] = key,
+            ["PersonalData:PlateIndexKey"] = index,
+        };
+    }
+
     private static (string, string, string, string) Create()
     {
         var directory = Directory.CreateTempSubdirectory("parking-personal-data-").FullName;
