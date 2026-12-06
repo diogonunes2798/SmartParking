@@ -80,7 +80,7 @@ dotnet format --verify-no-changes
 powershell -File scripts/build-images.ps1                           # imagens da API, dos workers, da migração (F3-COMPOSE) e da semente (F5); antes de subir a variante H
 docker compose -f deploy/compose.h.yml up -d --wait                     # exige CLOCK_OFFSET em deploy/.env, que o reset.ps1 grava
 docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder catalogue                                   # catálogo de referência numa base vazia; parar antes a API e os workers
-docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder history --window-end 2027-04-01 --days 120  # histórico; CLOCK_OFFSET tem de pôr o «agora» no fim da janela
+docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder history --window-end <aaaa-mm-dd> --days <dias>  # histórico; CLOCK_OFFSET tem de pôr o «agora» no fim da janela
 powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário); falha se faltarem as imagens
 powershell -File scripts/reset.ps1 -RegenerateCertificates         # idem, com certificados novos; necessário depois de alterar certificados ou utilizadores
 docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)
@@ -88,8 +88,8 @@ powershell -File scripts/smoke-h.ps1                                # prova de p
 powershell -File scripts/fault-redis.ps1                            # H1 no compose: remove o Redis e os volumes e cronometra a reconstrução; grava em results/raw/h1/
 powershell -File scripts/run-i1.ps1                                 # I1 no compose (comando send do simulador); grava em results/raw/i1/
 powershell -File scripts/run-j1-short.ps1                            # ensaio curto do J1 (~3 h 30; APAGA os dados da variante H); grava em results/raw/j1/
-powershell -File scripts/snapshot.ps1 -Dataset days120 -WindowEnd 2027-05-04            # cópia dos volumes de um conjunto de dados; recusa se já existir; deixa a pilha parada
-powershell -File scripts/restore.ps1 -Dataset days120                                   # APAGA os dados da variante H, repõe a cópia e confirma o conteúdo (-VerifyOnly só compara)
+powershell -File scripts/snapshot.ps1 -Dataset <nome> -WindowEnd <aaaa-mm-dd> -RestoreAt <aaaa-mm-ddThh:mm:ssZ>   # cópia dos volumes de um conjunto de dados; recusa se já existir; deixa a pilha parada
+powershell -File scripts/restore.ps1 -Dataset <nome>                                   # APAGA os dados da variante H, repõe a cópia e confirma o conteúdo (-VerifyOnly só compara)
 powershell -File scripts/check-bitlocker.ps1                        # L2: cifragem do disco do Docker (Q7); grava em results/raw/l2/ (-NoRecord para só ver)
 dotnet tool restore                   # dotnet-ef 10.0.15, ferramenta local (dotnet-tools.json)
 dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output-dir Persistence/Migrations

@@ -15,20 +15,22 @@
     6. writes the manifest into a snapshot volume and as a new file in results/raw/snapshots/.
 
     RestoreAt is the instant every restore of this dataset starts the simulated clock at, the same in
-    every variant and repetition (F5-H-CLK): one day after the window's end by default. The capture
-    must not be past it. An existing snapshot of the dataset is never overwritten. The engines and the
+    every variant and repetition (F5-H-CLK); it has no default. The capture must not be past it, in any
+    variant. The first aggregation after a restore computes the hours between the window's end and
+    this instant, with no events: each slot keeps its last state through them. Choose it as small as
+    the slowest build allows. An existing snapshot of the dataset is never overwritten. The engines and the
     application stay stopped.
 .EXAMPLE
-    powershell -File scripts/snapshot.ps1 -Dataset days120 -WindowEnd 2027-05-04
+    powershell -File scripts/snapshot.ps1 -Dataset <name> -WindowEnd <yyyy-MM-dd> -RestoreAt <yyyy-MM-ddTHH:mm:ssZ>
 .EXAMPLE
     # Rehearsal: manifest outside results/.
-    powershell -File scripts/snapshot.ps1 -Dataset rehearsal -WindowEnd 2027-04-01 -OutputDirectory C:\temp\snapshots
+    powershell -File scripts/snapshot.ps1 -Dataset rehearsal -WindowEnd 2027-04-01 -RestoreAt 2027-04-02T00:00:00Z -OutputDirectory C:\temp\snapshots
 #>
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [ValidatePattern('^[a-z0-9][a-z0-9-]{0,30}$')] [string] $Dataset,
     [Parameter(Mandatory)] [ValidatePattern('^\d{4}-\d{2}-\d{2}$')] [string] $WindowEnd,
-    [string] $RestoreAt,
+    [Parameter(Mandatory)] [ValidatePattern('^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')] [string] $RestoreAt,
     [ValidateRange(10, 14400)] [int] $TimeoutSeconds = 1800,
     [string] $OutputDirectory
 )
@@ -47,7 +49,7 @@ Remove-Item Env:CLOCK_OFFSET -ErrorAction SilentlyContinue
 $culture = [System.Globalization.CultureInfo]::InvariantCulture
 $utc = [System.Globalization.DateTimeStyles]'AssumeUniversal, AdjustToUniversal'
 $windowEndAt = [DateTimeOffset]::ParseExact($WindowEnd, 'yyyy-MM-dd', $culture, $utc)
-$restoreInstant = if ($RestoreAt) { [DateTimeOffset]::Parse($RestoreAt, $culture, $utc) } else { $windowEndAt.AddDays(1) }
+$restoreInstant = [DateTimeOffset]::Parse($RestoreAt, $culture, $utc)
 $instant = "yyyy-MM-dd'T'HH:mm:ss'Z'"
 
 $config = Get-ComposeConfig
