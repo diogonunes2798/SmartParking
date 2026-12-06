@@ -77,8 +77,10 @@ dotnet test                           # na raiz; corre a solução pela MTP (glo
 dotnet test tests/Parking.IntegrationTests --filter "Scenario=A1"
 dotnet test tests/Parking.IntegrationTests --filter-trait "Scenario=A1"   # equivalente (xUnit na MTP)
 dotnet format --verify-no-changes
-powershell -File scripts/build-images.ps1                           # imagens da API, dos workers e da migração (F3-COMPOSE); antes de subir a variante H
+powershell -File scripts/build-images.ps1                           # imagens da API, dos workers, da migração (F3-COMPOSE) e da semente (F5); antes de subir a variante H
 docker compose -f deploy/compose.h.yml up -d --wait                     # exige CLOCK_OFFSET em deploy/.env, que o reset.ps1 grava
+docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder catalogue                                   # catálogo de referência numa base vazia; parar antes a API e os workers
+docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder history --window-end 2027-04-01 --days 120  # histórico; CLOCK_OFFSET tem de pôr o «agora» no fim da janela
 powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário); falha se faltarem as imagens
 powershell -File scripts/reset.ps1 -RegenerateCertificates         # idem, com certificados novos; necessário depois de alterar certificados ou utilizadores
 docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)

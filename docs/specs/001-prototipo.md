@@ -55,6 +55,7 @@ src/
   Parking.Workers/                 publicador, projetores, republicador, agregação, ciclo de vida
 tools/Parking.Simulator/           gerador determinístico e resultado de referência
 tools/Parking.Migrator/            aplica as migrações como dono do esquema (serviço de execução única do compose)
+tools/Parking.Seeder/              cria o catálogo e carrega o histórico dos conjuntos de dados (serviço a pedido do compose)
 load/Parking.LoadTests/            cenários NBomber
 tests/
   Parking.UnitTests/
@@ -66,7 +67,7 @@ results/                           dados brutos por execução
 docs/                              esta especificação, guião, registo de decisões
 ```
 
-Dependências: `Domain` não referencia nada; `Application` referencia `Domain`; as infraestruturas referenciam `Application` e `Domain`; só `Api` e `Workers` referenciam as infraestruturas dos motores e `Telemetry` (que só referencia `Application`, pelos nomes das fontes de rastreio); `Infrastructure.PersonalData` é referenciada pela `Api` e, nas ferramentas, pela de semente (F5-H).
+Dependências: `Domain` não referencia nada; `Application` referencia `Domain`; as infraestruturas referenciam `Application` e `Domain`; das aplicações, só `Api` e `Workers` referenciam as infraestruturas dos motores (nas ferramentas, a de migração usa a do PostgreSQL e a de semente as do PostgreSQL e do MongoDB) e `Telemetry` (que só referencia `Application`, pelos nomes das fontes de rastreio); `Infrastructure.PersonalData` é referenciada pela `Api` e, nas ferramentas, pela de semente (F5-H).
 
 Seleção da variante: `Persistence:Variant` = `H` | `VPG` | `VMG`.
 
