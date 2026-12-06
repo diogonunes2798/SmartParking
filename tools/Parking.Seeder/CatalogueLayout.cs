@@ -5,8 +5,8 @@ namespace Parking.Seeder;
 
 /// <summary>
 /// Where each slot position sits in the catalogue. Ids are new in every build, so the position is
-/// written in the park's name and the slot's code. Position i is in zone i % zones, as in the
-/// generator's synthetic slots, so the loaded history is the one the realism check measured.
+/// written in the park's name and the slot's code. Position i is in zone i % zones, with the same
+/// zone layout as the synthetic slots of the realism check.
 /// </summary>
 internal static class CatalogueLayout
 {
