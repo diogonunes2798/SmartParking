@@ -278,6 +278,25 @@ services:
       mongo1:
         condition: service_healthy
 
+  loadgen:
+    # One-shot, on demand only (profile "load"): the open-model load of E1 to E3 and F1 (F5, step 8),
+    # run by scripts/run-load.ps1, which gives it its arguments, the clock offset the API runs with
+    # and the results folder. It reaches the API over the compose network, like any client of the
+    # stack, and has the budget of orchestration.md (2 vCPU, 2 GB) in every variant.
+    image: parking-loadgen:local
+    profiles: [load]
+    hostname: loadgen
+    cpus: 2.0
+    mem_limit: 2g
+    memswap_limit: 2g
+    restart: "no"
+    networks: [parking]
+    environment:
+      PARKING_JWT_SIGNING_KEY: ${JWT_SIGNING_KEY:?set JWT_SIGNING_KEY in deploy/.env}
+    volumes:
+      - ./certs/ca.crt:/tls/ca.crt:ro
+      - ../results/raw/load:/results
+
   api:
     image: parking-api:local
     hostname: api

@@ -5,8 +5,8 @@
 .DESCRIPTION
     The stack must be up with a dataset restored (scripts/restore.ps1). The events carry the time of the
     stack's simulated clock, read from the running API (F5-H-CLK), so the offset is never taken from
-    deploy/.env, which goes stale. The JWT signing key is read from deploy/.env and passed in the
-    environment of the load process only. The result goes to results/raw/load/ as a new file, with the
+    deploy/.env, which goes stale. The JWT signing key comes from deploy/.env through the compose file, into the
+    environment of the load container only. The result goes to results/raw/load/ as a new file, with the
     commit, the seed, the start and the sha256 of the plan; the NBomber report goes beside it.
     Without -DurationSeconds and -WarmUpSeconds the scenario runs as the specification defines it.
 .EXAMPLE
@@ -21,15 +21,15 @@ param(
     [ValidateRange(1, 86400)] [int] $WarmUpSeconds,
     # Events sent out of order, per thousand (default 5, the 0.5 % of the spec). A run too short for a slot to
     # report twice cannot have any: a rehearsal gives 0 and says so in its result.
-    [ValidateRange(0, 1000)] [int] $LatePerMille,
-    [string] $OutputDirectory
+    [ValidateRange(0, 1000)] [int] $LatePerMille
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'results\raw\load' }
+# The folder the loadgen service mounts (deploy/compose.h.yml).
+$OutputDirectory = Join-Path $root 'results\raw\load'
 New-Item -ItemType Directory -Force $OutputDirectory | Out-Null
 $OutputDirectory = (Resolve-Path $OutputDirectory).Path
 
@@ -50,16 +50,18 @@ $commit = (& git -C $root rev-parse HEAD)
 $changes = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
 $output = Join-Path $OutputDirectory "$Scenario-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
 
+# The generator runs in the compose service "loadgen" (2 vCPU, 2 GB; orchestration.md), on the stack's network,
+# so the API is reached as https://api:8443 with the CA of the stack. Its results folder is mounted at /results.
+$name = [IO.Path]::GetFileName($output)
 $arguments = @(
-    'run', '--project', (Join-Path $root 'load\Parking.LoadTests'), '-c', 'Release', '--',
-    '--scenario', $Scenario, '--base-url', 'https://localhost:8443', '--ca', (Join-Path $root 'deploy\certs\ca.crt'),
-    '--clock-offset', $offset, '--seed', $Seed, '--commit', $commit, '--out', $output)
+    'compose', '-f', $compose, '--profile', 'load', 'run', '--rm', '--no-deps', '-T',
+    '-e', "Clock__Offset=$offset", 'loadgen',
+    '--scenario', $Scenario, '--base-url', 'https://api:8443', '--ca', '/tls/ca.crt',
+    '--clock-offset', $offset, '--seed', $Seed, '--commit', $commit, '--out', "/results/$name")
 if ($changes) { $arguments += '--uncommitted' }
 if ($PSBoundParameters.ContainsKey('DurationSeconds')) { $arguments += @('--duration-seconds', $DurationSeconds) }
 if ($PSBoundParameters.ContainsKey('WarmUpSeconds')) { $arguments += @('--warm-up-seconds', $WarmUpSeconds) }
 if ($PSBoundParameters.ContainsKey('LatePerMille')) { $arguments += @('--late-per-mille', $LatePerMille) }
 
-$env:PARKING_JWT_SIGNING_KEY = $line.Substring('JWT_SIGNING_KEY='.Length)
-try { & dotnet @arguments }
-finally { Remove-Item Env:PARKING_JWT_SIGNING_KEY }
+& docker @arguments
 exit $LASTEXITCODE

@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds the images of the API, the workers, the migration tool (F3 step 12c) and the seeding tool (F5).
+  Builds the images of the API, the workers, the migration tool (F3 step 12c), the seeding tool and the load generator (F5).
 .DESCRIPTION
   Uses the SDK's container publish (no Dockerfile): `dotnet publish -t:PublishContainer` writes to the
   local Docker daemon. The base images are pinned by digest (docs/versions.md); the images run as the
@@ -26,7 +26,9 @@ $images = @(
   @{ Project = 'tools/Parking.Migrator';  Repository = 'parking-migrator'; Base = $runtime },
   # aspnet, not runtime: the shared personal data encryption needs the ASP.NET framework, and the
   # same base as the API gives the same Data Protection.
-  @{ Project = 'tools/Parking.Seeder';    Repository = 'parking-seeder';   Base = $aspnet }
+  @{ Project = 'tools/Parking.Seeder';    Repository = 'parking-seeder';   Base = $aspnet },
+  # The load generator (F5, step 8): the simulator's code and NBomber, no ASP.NET framework.
+  @{ Project = 'load/Parking.LoadTests';  Repository = 'parking-loadgen';  Base = $runtime }
 )
 
 foreach ($image in $images) {
