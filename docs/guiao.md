@@ -374,7 +374,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** coincidem com os do protótipo num conjunto pequeno.
 - [x] **6. Verificar o realismo dos dados** (7.1.3).
   **Pronto:** verificação registada.
-- [ ] **7. Histórico** de ~120 dias a 10 % da densidade e cópias de segurança do histórico de 1 dia.
+- [x] **7. Histórico** de ~120 dias a 10 % da densidade e cópias de segurança do histórico de 1 dia.
   **Pronto:** histórico carregado e reposto a partir da cópia.
 - [ ] **8. NBomber** com modelo aberto: E1, E2, E3 e rampa F1. Confirmar a licença.
   **Pronto:** cada cenário arranca num ensaio curto.
