@@ -13,6 +13,7 @@
     <ProjectReference Include="..\..\src\Parking.Infrastructure.Postgres\Parking.Infrastructure.Postgres.csproj" />
     <ProjectReference Include="..\..\src\Parking.Infrastructure.Mongo\Parking.Infrastructure.Mongo.csproj" />
     <ProjectReference Include="..\..\src\Parking.Infrastructure.Redis\Parking.Infrastructure.Redis.csproj" />
+    <ProjectReference Include="..\..\src\Parking.Infrastructure.PersonalData\Parking.Infrastructure.PersonalData.csproj" />
     <ProjectReference Include="..\..\src\Parking.Api\Parking.Api.csproj" />
     <ProjectReference Include="..\..\src\Parking.Workers\Parking.Workers.csproj" />
   </ItemGroup>

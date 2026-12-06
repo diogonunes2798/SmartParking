@@ -49,6 +49,7 @@ src/
   Parking.Infrastructure.Postgres/ EF Core, migrações, outbox, auditoria, analítica, V-PG
   Parking.Infrastructure.Mongo/    registo de eventos, arquivo, V-MG
   Parking.Infrastructure.Redis/    estado, geo, pub/sub, Redis Streams
+  Parking.Infrastructure.PersonalData/ cifragem dos dados pessoais e índice da matrícula, para a API e a ferramenta de semente
   Parking.Telemetry/               registo do OpenTelemetry (rastreio e métricas), partilhado pela API e pelos workers
   Parking.Api/                     endpoints, ingestão, autenticação
   Parking.Workers/                 publicador, projetores, republicador, agregação, ciclo de vida
@@ -65,7 +66,7 @@ results/                           dados brutos por execução
 docs/                              esta especificação, guião, registo de decisões
 ```
 
-Dependências: `Domain` não referencia nada; `Application` referencia `Domain`; as infraestruturas referenciam `Application` e `Domain`; só `Api` e `Workers` referenciam as infraestruturas e `Telemetry` (que só referencia `Application`, pelos nomes das fontes de rastreio).
+Dependências: `Domain` não referencia nada; `Application` referencia `Domain`; as infraestruturas referenciam `Application` e `Domain`; só `Api` e `Workers` referenciam as infraestruturas dos motores e `Telemetry` (que só referencia `Application`, pelos nomes das fontes de rastreio); `Infrastructure.PersonalData` é referenciada pela `Api` e, nas ferramentas, pela de semente (F5-H).
 
 Seleção da variante: `Persistence:Variant` = `H` | `VPG` | `VMG`.
 

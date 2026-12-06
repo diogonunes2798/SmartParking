@@ -2,7 +2,7 @@ using System.Security.Cryptography;
 using System.Text;
 using Parking.Application.Users;
 
-namespace Parking.Api.Security;
+namespace Parking.Infrastructure.PersonalData;
 
 /// <summary>HMAC-SHA256 of the normalised plate with a key kept outside the database and the repository (Q16).</summary>
 internal sealed class HmacPlateIndex(byte[] key) : IPlateIndex

@@ -215,6 +215,12 @@
           "Parking.Domain": "[1.0.0, )"
         }
       },
+      "parking.infrastructure.personaldata": {
+        "type": "Project",
+        "dependencies": {
+          "Parking.Application": "[1.0.0, )"
+        }
+      },
       "parking.infrastructure.postgres": {
         "type": "Project",
         "dependencies": {

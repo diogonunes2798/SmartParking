@@ -743,6 +743,7 @@
           "Parking.Application": "[1.0.0, )",
           "Parking.Domain": "[1.0.0, )",
           "Parking.Infrastructure.Mongo": "[1.0.0, )",
+          "Parking.Infrastructure.PersonalData": "[1.0.0, )",
           "Parking.Infrastructure.Postgres": "[1.0.0, )",
           "Parking.Infrastructure.Redis": "[1.0.0, )",
           "Parking.Telemetry": "[1.0.0, )",
@@ -765,6 +766,12 @@
           "MongoDB.Driver": "[3.14.1, )",
           "Parking.Application": "[1.0.0, )",
           "Parking.Domain": "[1.0.0, )"
+        }
+      },
+      "parking.infrastructure.personaldata": {
+        "type": "Project",
+        "dependencies": {
+          "Parking.Application": "[1.0.0, )"
         }
       },
       "parking.infrastructure.postgres": {

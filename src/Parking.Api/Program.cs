@@ -7,6 +7,7 @@ using Parking.Api.Health;
 using Parking.Api.OpenApi;
 using Parking.Api.Security;
 using Parking.Application.Time;
+using Parking.Infrastructure.PersonalData;
 using Parking.Telemetry;
 using Scalar.AspNetCore;
 
