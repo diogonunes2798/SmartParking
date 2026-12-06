@@ -1,0 +1,65 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+    Runs one load scenario (NBomber, open model) against the variant H stack that is up (guide F5, step 8).
+.DESCRIPTION
+    The stack must be up with a dataset restored (scripts/restore.ps1). The events carry the time of the
+    stack's simulated clock, read from the running API (F5-H-CLK), so the offset is never taken from
+    deploy/.env, which goes stale. The JWT signing key is read from deploy/.env and passed in the
+    environment of the load process only. The result goes to results/raw/load/ as a new file, with the
+    commit, the seed, the start and the sha256 of the plan; the NBomber report goes beside it.
+    Without -DurationSeconds and -WarmUpSeconds the scenario runs as the specification defines it.
+.EXAMPLE
+    # Short rehearsal of E1.
+    powershell -File scripts/run-load.ps1 -Scenario E1 -DurationSeconds 60 -WarmUpSeconds 10
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)] [ValidateSet('E1')] [string] $Scenario,
+    [int] $Seed = 20261204,   # never the datasets' own seed, 20261203: the event ids would repeat the history's
+    [ValidateRange(1, 86400)] [int] $DurationSeconds,
+    [ValidateRange(1, 86400)] [int] $WarmUpSeconds,
+    # Events sent out of order, per thousand (default 5, the 0.5 % of the spec). A run too short for a slot to
+    # report twice cannot have any: a rehearsal gives 0 and says so in its result.
+    [ValidateRange(0, 1000)] [int] $LatePerMille,
+    [string] $OutputDirectory
+)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+$root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'results\raw\load' }
+New-Item -ItemType Directory -Force $OutputDirectory | Out-Null
+$OutputDirectory = (Resolve-Path $OutputDirectory).Path
+
+$envFile = Join-Path $root 'deploy\.env'
+$line = Get-Content $envFile | Where-Object { $_ -match '^JWT_SIGNING_KEY=' } | Select-Object -First 1
+if (-not $line) { throw "JWT_SIGNING_KEY is not set in $envFile" }
+
+# The offset the API runs with, from the container itself.
+$compose = Join-Path $root 'deploy\compose.h.yml'
+$container = (& docker compose -f $compose ps --quiet api | Select-Object -First 1)
+if (-not $container) { throw 'The API is not running: restore a dataset first (scripts/restore.ps1).' }
+$offset = (& docker inspect $container --format '{{range .Config.Env}}{{println .}}{{end}}' | Where-Object { $_ -like 'Clock__Offset=*' } | Select-Object -First 1)
+if (-not $offset) { throw 'The API has no Clock__Offset.' }
+$offset = $offset.Substring('Clock__Offset='.Length)
+
+$commit = (& git -C $root rev-parse HEAD)
+# About the code under test: results of earlier runs, not yet committed, are not changes to it.
+$changes = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
+$output = Join-Path $OutputDirectory "$Scenario-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
+
+$arguments = @(
+    'run', '--project', (Join-Path $root 'load\Parking.LoadTests'), '-c', 'Release', '--',
+    '--scenario', $Scenario, '--base-url', 'https://localhost:8443', '--ca', (Join-Path $root 'deploy\certs\ca.crt'),
+    '--clock-offset', $offset, '--seed', $Seed, '--commit', $commit, '--out', $output)
+if ($changes) { $arguments += '--uncommitted' }
+if ($PSBoundParameters.ContainsKey('DurationSeconds')) { $arguments += @('--duration-seconds', $DurationSeconds) }
+if ($PSBoundParameters.ContainsKey('WarmUpSeconds')) { $arguments += @('--warm-up-seconds', $WarmUpSeconds) }
+if ($PSBoundParameters.ContainsKey('LatePerMille')) { $arguments += @('--late-per-mille', $LatePerMille) }
+
+$env:PARKING_JWT_SIGNING_KEY = $line.Substring('JWT_SIGNING_KEY='.Length)
+try { & dotnet @arguments }
+finally { Remove-Item Env:PARKING_JWT_SIGNING_KEY }
+exit $LASTEXITCODE

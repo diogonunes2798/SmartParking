@@ -1,0 +1,98 @@
+using Parking.LoadTests;
+
+namespace Parking.UnitTests.Load;
+
+public sealed class LoadArgumentsTests
+{
+    private static readonly string[] Required =
+    [
+        "--scenario", "E1", "--base-url", "https://localhost:8443", "--clock-offset", "-11:24:29", "--seed", "20261204",
+        "--commit", "abc", "--out", "nothing-here-yet.json",
+    ];
+
+    [Fact]
+    public void TryParse_RequiredArguments_ReadsThem()
+    {
+        var ok = LoadArguments.TryParse(Required, out var options, out _);
+
+        Assert.True(ok);
+        Assert.Equal("E1", options!.Scenario);
+        Assert.Equal(-new TimeSpan(11, 24, 29), options.ClockOffset);
+        Assert.Equal(20261204, options.Seed);
+        Assert.False(options.Uncommitted);
+        Assert.Null(options.Duration);
+    }
+
+    [Fact]
+    public void TryParse_OptionalArguments_ReadsThem()
+    {
+        string[] args = [.. Required, "--uncommitted", "--duration-seconds", "60", "--warm-up-seconds", "10", "--start", "2026-12-06T06:00:00Z"];
+
+        var ok = LoadArguments.TryParse(args, out var options, out _);
+
+        Assert.True(ok);
+        Assert.True(options!.Uncommitted);
+        Assert.Equal(TimeSpan.FromSeconds(60), options.Duration);
+        Assert.Equal(TimeSpan.FromSeconds(10), options.WarmUp);
+        Assert.Equal(new DateTimeOffset(2026, 12, 6, 6, 0, 0, TimeSpan.Zero), options.Start);
+    }
+
+    [Theory]
+    [InlineData("--seed")]
+    [InlineData("--clock-offset")]
+    public void TryParse_MissingRequired_Refuses(string name)
+    {
+        var args = Required.Where((_, i) => i < Array.IndexOf(Required, name) || i > Array.IndexOf(Required, name) + 1).ToArray();
+
+        var ok = LoadArguments.TryParse(args, out var options, out var error);
+
+        Assert.False(ok);
+        Assert.Null(options);
+        Assert.Contains(name, error, StringComparison.Ordinal);
+    }
+
+    [Theory]
+    [InlineData("--nonsense", "1")]
+    [InlineData("--duration-seconds", "0")]
+    [InlineData("--clock-offset", "eleven")]
+    public void TryParse_BadArgument_Refuses(string name, string value)
+    {
+        string[] args = name == "--clock-offset"
+            ? [.. Required.Select(a => a == "-11:24:29" ? value : a)]
+            : [.. Required, name, value];
+
+        var ok = LoadArguments.TryParse(args, out _, out _);
+
+        Assert.False(ok);
+    }
+
+    [Fact]
+    public void TryParse_SeedOfTheDatasets_RefusesBecauseTheEventIdsWouldRepeatTheHistorys()
+    {
+        string[] args = [.. Required.Select(a => a == "20261204" ? "20261203" : a)];
+
+        var ok = LoadArguments.TryParse(args, out _, out var error);
+
+        Assert.False(ok);
+        Assert.Contains("duplicates", error, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void TryParse_OutputThatExists_Refuses()
+    {
+        var existing = Path.GetTempFileName();
+        try
+        {
+            string[] args = [.. Required.Select(a => a == "nothing-here-yet.json" ? existing : a)];
+
+            var ok = LoadArguments.TryParse(args, out _, out var error);
+
+            Assert.False(ok);
+            Assert.Contains("--out", error, StringComparison.Ordinal);
+        }
+        finally
+        {
+            File.Delete(existing);
+        }
+    }
+}

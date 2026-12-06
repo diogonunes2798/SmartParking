@@ -24,7 +24,7 @@ public sealed class ToolReferenceTests
     {
         var references = ProjectReferences(Path.Combine(RepositoryRoot.Path, "src", projectName, $"{projectName}.csproj"));
 
-        Assert.DoesNotContain(references, name => name is "Parking.Migrator" or "Parking.Seeder" or "Parking.Simulator");
+        Assert.DoesNotContain(references, name => name is "Parking.Migrator" or "Parking.Seeder" or "Parking.Simulator" or "Parking.LoadTests");
     }
 
     /// <summary>
@@ -47,6 +47,18 @@ public sealed class ToolReferenceTests
 
         Assert.NotEmpty(references);
         Assert.DoesNotContain(references, name => name is Layers.Api or Layers.Workers or Layers.Redis);
+    }
+
+    /// <summary>
+    /// The load generator calls the API from outside, like any client: it shares the simulator's profiles and anomaly planner
+    /// and no source project, so what it measures is the API, not code it shares with it (F5, step 8).
+    /// </summary>
+    [Fact]
+    public void LoadTests_ReferenceOnlyTheSimulator()
+    {
+        var references = ProjectReferences(Path.Combine(RepositoryRoot.Path, "load", "Parking.LoadTests", "Parking.LoadTests.csproj"));
+
+        Assert.Equal(["Parking.Simulator"], references);
     }
 
     private static List<string> ProjectReferences(string path) =>
