@@ -50,7 +50,7 @@ Medidos sem critério:
 | Texto da 7.1.3 | Estado |
 |---|---|
 | utilizadores, veículos e meios de pagamento gerados com uma biblioteca de dados sintéticos | gerados pelo gerador de semente do protótipo, sem biblioteca (F5-H, R16): o texto a corrigir no relatório |
-| relógio simulado no J1 | decidido (F5-H, F5-H-7b): relógio simulado por deslocamento, como no texto |
+| relógio simulado no J1 | decidido (F5-H, F5-H-CLK): relógio simulado por deslocamento, como no texto |
 | estado esperado de cada lugar registado pelo simulador | existe em `generate`; o plano de carga passa a registá-lo no passo 8 |
 | relógios dessincronizados e sensores silenciosos | acrescentados, desligados por omissão; nenhum cenário de aceitação os usa |
 | 5 000 lugares distribuídos por parques e zonas | 10 zonas de 5 parques de 100 lugares; o catálogo é criado no passo 7 |
