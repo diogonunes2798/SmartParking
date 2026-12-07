@@ -45,6 +45,16 @@ public sealed class EventScenarioTests
     }
 
     [Fact]
+    public void Find_F1Backlog_IsSensorEventsOnlyWithoutWarmUp()
+    {
+        var backlog = ScenarioDefinition.Find("F1-BACKLOG")!;
+
+        Assert.Equal(300m, backlog.EventsPerSecond);
+        Assert.Equal(TimeSpan.Zero, backlog.WarmUp);
+        Assert.Equal(0m, backlog.AvailabilityRate + backlog.SessionOpenRate);
+    }
+
+    [Fact]
     public void Find_E1_HasNoMix()
     {
         var e1 = ScenarioDefinition.Find("E1")!;

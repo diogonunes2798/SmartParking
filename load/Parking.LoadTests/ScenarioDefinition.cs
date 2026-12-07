@@ -20,6 +20,9 @@ internal sealed record ScenarioDefinition(
     /// <summary>The load of E2 and the reference of the others (spec section 12).</summary>
     public const decimal NominalRate = 17m;
 
+    /// <summary>The rate of F1-BACKLOG; scripts/run-f1.ps1 turns a backlog size into a duration with it.</summary>
+    private const decimal BacklogRate = 300m;
+
     public static readonly TimeSpan DefaultWarmUp = TimeSpan.FromMinutes(5);
 
     public static ScenarioDefinition? Find(string id) => id switch
@@ -27,6 +30,8 @@ internal sealed record ScenarioDefinition(
         "E1" => new ScenarioDefinition("E1", NominalRate / 2, TimeSpan.FromMinutes(30), DefaultWarmUp),
         "E2" => new ScenarioDefinition("E2", NominalRate, TimeSpan.FromHours(1), DefaultWarmUp, MixAvailability, MixSessionOpens),
         "E3" => new ScenarioDefinition("E3", NominalRate * 10, TimeSpan.FromMinutes(15), DefaultWarmUp, MixAvailability, MixSessionOpens),
+        // Not a measurement: fills stream:occupancy while the workers are stopped, for the drain of F1 (F5-F1).
+        "F1-BACKLOG" => new ScenarioDefinition("F1-BACKLOG", BacklogRate, TimeSpan.FromSeconds(100), TimeSpan.Zero),
         _ => null,
     };
 }

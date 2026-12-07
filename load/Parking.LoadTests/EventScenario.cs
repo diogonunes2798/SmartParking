@@ -21,9 +21,9 @@ internal sealed class EventScenario(
     public ScenarioProps Create()
     {
         var (rate, interval) = Inject(definition.EventsPerSecond);
-        return Scenario.Create(definition.Id, SendAsync)
-            .WithWarmUpDuration(definition.WarmUp)
-            // The warm-up is a phase of its own in NBomber, before the measured duration, and its results are left out of the statistics.
+        var scenario = Scenario.Create(definition.Id, SendAsync);
+        // The warm-up is a phase of its own in NBomber, before the measured duration, and its results are left out of the statistics.
+        return (definition.WarmUp > TimeSpan.Zero ? scenario.WithWarmUpDuration(definition.WarmUp) : scenario.WithoutWarmUp())
             .WithLoadSimulations(Simulation.Inject(rate, interval, definition.Duration));
     }
 

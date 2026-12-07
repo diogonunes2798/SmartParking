@@ -1,0 +1,11 @@
+# Override for F1 only (guide F5, step 8d; decision F5-F1): the consumers must be identical, so instance 1 gets the quota of the
+# others and runs the projector only. With Workers:Singletons false nowhere runs the outbox publisher, the republisher, the
+# reconciler, aggregation or lifecycle, which would add load that does not scale with the consumers. Instances 2 to 4 are
+# unchanged. scripts/run-f1.ps1 applies it; every other run uses compose.h.yml alone.
+services:
+  workers-1:
+    cpus: 0.25
+    mem_limit: 336m
+    memswap_limit: 336m
+    environment:
+      Workers__Singletons: "false"

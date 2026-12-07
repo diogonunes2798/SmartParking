@@ -1,0 +1,101 @@
+#Requires -Version 5.1
+<#
+.SYNOPSIS
+    One drain measurement of F1: the throughput of 1, 2 or 4 identical consumers (guide F5, step 8d; decision F5-F1).
+.DESCRIPTION
+    The stack must be up with a dataset restored (scripts/restore.ps1), and it is restored again before the next measurement.
+    The workers are stopped, a backlog of sensor events is accepted by the API (scenario F1-BACKLOG), the given number of
+    consumers is started with the F1 override (identical quotas, projector only) and stream:occupancy is sampled until nothing
+    is left. The throughput is the slope between the samples where 90 % and 10 % of the backlog remain, so the start of the
+    containers is not in it. The result, with every sample, goes to results/raw/f1/ as a new file; the efficiency
+    T_n / (n * T_1) is computed from these files, not here.
+.EXAMPLE
+    # Short rehearsal.
+    powershell -File scripts/run-f1.ps1 -Consumers 2 -Backlog 6000
+#>
+[CmdletBinding()]
+param(
+    [Parameter(Mandatory)] [ValidateSet(1, 2, 4)] [int] $Consumers,
+    # Below the 100 000 of MAXLEN of stream:occupancy, so nothing unread is trimmed.
+    [ValidateRange(3000, 60000)] [int] $Backlog = 30000,
+    [ValidateRange(60, 7200)] [int] $TimeoutSeconds = 3600
+)
+
+$ErrorActionPreference = 'Stop'
+Set-StrictMode -Version Latest
+
+$root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+$compose = Join-Path $root 'deploy\compose.h.yml'
+$override = Join-Path $root 'deploy\compose.f1.yml'
+$outputDirectory = Join-Path $root 'results\raw\f1'
+New-Item -ItemType Directory -Force $outputDirectory | Out-Null
+
+$line = Get-Content (Join-Path $root 'deploy\.env') | Where-Object { $_ -match '^REDIS_PASSWORD=' } | Select-Object -First 1
+if (-not $line) { throw 'REDIS_PASSWORD is not set in deploy/.env' }
+$env:REDISCLI_AUTH = $line.Substring('REDIS_PASSWORD='.Length)
+
+# Messages not yet read plus read and not acknowledged: what is left for the consumers.
+function Get-Remaining {
+    $reply = @(& docker compose -f $compose exec -T -e REDISCLI_AUTH redis-primary redis-cli --tls --cacert /etc/redis/tls/ca.crt XINFO GROUPS stream:occupancy)
+    if ($LASTEXITCODE -ne 0) { throw 'XINFO GROUPS failed.' }
+    $fields = @{}
+    for ($i = 0; $i + 1 -lt $reply.Count; $i += 2) { $fields[$reply[$i]] = $reply[$i + 1] }
+    if ($fields['name'] -ne 'projectors') { throw 'The group projectors does not exist: restore a dataset first.' }
+    if (-not $fields['lag']) { $fields['lag'] = 0 }
+    return [long]$fields['lag'] + [long]$fields['pending']
+}
+
+try {
+    $workers = @('workers-1', 'workers-2', 'workers-3', 'workers-4')
+    & docker compose -f $compose stop @workers
+    if ($LASTEXITCODE -ne 0) { throw 'Stopping the workers failed.' }
+    $before = Get-Remaining
+    if ($before -ne 0) { throw "The stream already has $before messages left: restore the dataset first." }
+
+    $rate = 300   # F1-BACKLOG
+    & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-load.ps1') -Scenario 'F1-BACKLOG' `
+        -DurationSeconds ([int][Math]::Ceiling($Backlog / $rate)) -LatePerMille 0
+    if ($LASTEXITCODE -ne 0) { throw 'The backlog run failed; its result is in results/raw/load/.' }
+    $accumulated = Get-Remaining
+    if ($accumulated -lt 0.9 * $Backlog) { throw "Only $accumulated of $Backlog messages are in the stream." }
+
+    $started = $workers[0..($Consumers - 1)]
+    & docker compose -f $compose -f $override up -d --no-deps @started
+    if ($LASTEXITCODE -ne 0) { throw 'Starting the consumers failed.' }
+
+    $watch = [Diagnostics.Stopwatch]::StartNew()
+    $samples = New-Object System.Collections.Generic.List[object]
+    do {
+        $remaining = Get-Remaining
+        $samples.Add([pscustomobject]@{ seconds = [Math]::Round($watch.Elapsed.TotalSeconds, 3); remaining = $remaining })
+        if ($watch.Elapsed.TotalSeconds -gt $TimeoutSeconds) { throw "Still $remaining messages after $TimeoutSeconds s." }
+        if ($remaining -gt 0) { Start-Sleep -Milliseconds 500 }
+    } while ($remaining -gt 0)
+    & docker compose -f $compose stop @started
+
+    $from = $samples | Where-Object { $_.remaining -le 0.9 * $accumulated } | Select-Object -First 1
+    $to = $samples | Where-Object { $_.remaining -le 0.1 * $accumulated } | Select-Object -First 1
+    if (-not $from -or -not $to -or $to.seconds -le $from.seconds) { throw 'The drain was too fast for the samples: use a larger backlog.' }
+    $throughput = ($from.remaining - $to.remaining) / ($to.seconds - $from.seconds)
+
+    $commit = (& git -C $root rev-parse HEAD)
+    $changes = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
+    $result = [ordered]@{
+        scenario           = 'F1-drain'
+        kind               = 'formative'
+        commit             = $commit
+        uncommittedChanges = $changes
+        consumers          = $Consumers
+        backlogAsked       = $Backlog
+        backlogFound       = $accumulated
+        messagesPerSecond  = [Math]::Round($throughput, 2)
+        window             = [ordered]@{ fromSeconds = $from.seconds; fromRemaining = $from.remaining; toSeconds = $to.seconds; toRemaining = $to.remaining }
+        samples            = $samples.ToArray()
+    }
+    $output = Join-Path $outputDirectory "drain-$Consumers-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
+    [IO.File]::WriteAllText($output, ($result | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding($false)))
+    Write-Host "$Consumers consumer(s): $([Math]::Round($throughput, 1)) messages/s. Written $output"
+}
+finally {
+    Remove-Item Env:REDISCLI_AUTH -ErrorAction SilentlyContinue
+}

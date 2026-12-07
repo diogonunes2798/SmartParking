@@ -1,0 +1,230 @@
+{
+    "scenario":  "F1-drain",
+    "kind":  "formative",
+    "commit":  "479d38f0a5d436089e619bb4f1a4bcfed89ffe0d",
+    "uncommittedChanges":  true,
+    "consumers":  4,
+    "backlogAsked":  9000,
+    "backlogFound":  8864,
+    "messagesPerSecond":  223.89,
+    "window":  {
+                   "fromSeconds":  9.126,
+                   "fromRemaining":  7864,
+                   "toSeconds":  40.392,
+                   "toRemaining":  864
+               },
+    "samples":  [
+                    {
+                        "seconds":  0.235,
+                        "remaining":  8864
+                    },
+                    {
+                        "seconds":  1.031,
+                        "remaining":  8864
+                    },
+                    {
+                        "seconds":  1.829,
+                        "remaining":  8864
+                    },
+                    {
+                        "seconds":  2.63,
+                        "remaining":  8864
+                    },
+                    {
+                        "seconds":  3.434,
+                        "remaining":  8864
+                    },
+                    {
+                        "seconds":  4.235,
+                        "remaining":  8864
+                    },
+                    {
+                        "seconds":  5.074,
+                        "remaining":  8864
+                    },
+                    {
+                        "seconds":  5.86,
+                        "remaining":  8864
+                    },
+                    {
+                        "seconds":  6.663,
+                        "remaining":  8464
+                    },
+                    {
+                        "seconds":  7.453,
+                        "remaining":  8264
+                    },
+                    {
+                        "seconds":  8.256,
+                        "remaining":  8064
+                    },
+                    {
+                        "seconds":  9.126,
+                        "remaining":  7864
+                    },
+                    {
+                        "seconds":  9.959,
+                        "remaining":  7664
+                    },
+                    {
+                        "seconds":  10.807,
+                        "remaining":  7464
+                    },
+                    {
+                        "seconds":  11.731,
+                        "remaining":  7264
+                    },
+                    {
+                        "seconds":  12.613,
+                        "remaining":  6864
+                    },
+                    {
+                        "seconds":  13.547,
+                        "remaining":  6864
+                    },
+                    {
+                        "seconds":  14.36,
+                        "remaining":  6764
+                    },
+                    {
+                        "seconds":  15.154,
+                        "remaining":  6464
+                    },
+                    {
+                        "seconds":  16.09,
+                        "remaining":  6164
+                    },
+                    {
+                        "seconds":  17.039,
+                        "remaining":  6064
+                    },
+                    {
+                        "seconds":  17.846,
+                        "remaining":  5764
+                    },
+                    {
+                        "seconds":  18.752,
+                        "remaining":  5664
+                    },
+                    {
+                        "seconds":  19.542,
+                        "remaining":  5664
+                    },
+                    {
+                        "seconds":  20.474,
+                        "remaining":  5364
+                    },
+                    {
+                        "seconds":  21.251,
+                        "remaining":  5264
+                    },
+                    {
+                        "seconds":  22.148,
+                        "remaining":  5064
+                    },
+                    {
+                        "seconds":  22.994,
+                        "remaining":  4864
+                    },
+                    {
+                        "seconds":  23.763,
+                        "remaining":  4664
+                    },
+                    {
+                        "seconds":  24.614,
+                        "remaining":  4464
+                    },
+                    {
+                        "seconds":  25.46,
+                        "remaining":  4164
+                    },
+                    {
+                        "seconds":  26.272,
+                        "remaining":  4064
+                    },
+                    {
+                        "seconds":  27.065,
+                        "remaining":  4064
+                    },
+                    {
+                        "seconds":  27.925,
+                        "remaining":  3664
+                    },
+                    {
+                        "seconds":  28.787,
+                        "remaining":  3664
+                    },
+                    {
+                        "seconds":  29.708,
+                        "remaining":  3464
+                    },
+                    {
+                        "seconds":  30.476,
+                        "remaining":  3264
+                    },
+                    {
+                        "seconds":  31.287,
+                        "remaining":  3164
+                    },
+                    {
+                        "seconds":  32.12,
+                        "remaining":  2964
+                    },
+                    {
+                        "seconds":  32.932,
+                        "remaining":  2864
+                    },
+                    {
+                        "seconds":  33.81,
+                        "remaining":  2764
+                    },
+                    {
+                        "seconds":  34.671,
+                        "remaining":  2464
+                    },
+                    {
+                        "seconds":  35.507,
+                        "remaining":  2364
+                    },
+                    {
+                        "seconds":  36.346,
+                        "remaining":  2064
+                    },
+                    {
+                        "seconds":  37.19,
+                        "remaining":  1764
+                    },
+                    {
+                        "seconds":  37.962,
+                        "remaining":  1664
+                    },
+                    {
+                        "seconds":  38.761,
+                        "remaining":  1364
+                    },
+                    {
+                        "seconds":  39.562,
+                        "remaining":  1164
+                    },
+                    {
+                        "seconds":  40.392,
+                        "remaining":  864
+                    },
+                    {
+                        "seconds":  41.25,
+                        "remaining":  564
+                    },
+                    {
+                        "seconds":  42.069,
+                        "remaining":  364
+                    },
+                    {
+                        "seconds":  42.842,
+                        "remaining":  164
+                    },
+                    {
+                        "seconds":  43.629,
+                        "remaining":  0
+                    }
+                ]
+}

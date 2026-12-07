@@ -15,7 +15,7 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3')] [string] $Scenario,
+    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3', 'F1-BACKLOG')] [string] $Scenario,
     [int] $Seed = 20261204,   # never the datasets' own seed, 20261203: the event ids would repeat the history's
     [ValidateRange(1, 86400)] [int] $DurationSeconds,
     [ValidateRange(1, 86400)] [int] $WarmUpSeconds,
@@ -58,7 +58,7 @@ $name = [IO.Path]::GetFileName($output)
 # and a free slot, which the API does not list: the ids are read from the restored dataset, in a fixed order, into a file beside
 # the result. Ids only, no personal data.
 $poolArguments = @()
-if ($Scenario -ne 'E1') {
+if ($Scenario -in 'E2', 'E3') {
     $sql = @'
 WITH v AS (
   SELECT ve.user_id, ve.id AS vehicle_id, row_number() OVER (ORDER BY ve.id) AS n
