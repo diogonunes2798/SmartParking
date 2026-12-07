@@ -35,7 +35,7 @@ internal sealed record RunPlan(DateTimeOffset Start, IReadOnlyList<PlannedDelive
 
         var plan = AnomalyPlanner.Plan(events, new AnomalyOptions(seed, LatePerMille: latePerMille));
         var deliveries = plan.Deliveries
-            .Select(delivery => new PlannedDelivery(delivery.Kind, DeliveryBody.Write(delivery, TimeSpan.Zero), Expected(delivery.Kind)))
+            .Select(delivery => new PlannedDelivery(delivery.Kind, DeliveryBody.Write(delivery, TimeSpan.Zero), Expected(delivery.Kind), delivery.Event.EventId))
             .ToList();
 
         using var hash = IncrementalHash.CreateHash(HashAlgorithmName.SHA256);
@@ -46,6 +46,9 @@ internal sealed record RunPlan(DateTimeOffset Start, IReadOnlyList<PlannedDelive
 
         return new RunPlan(start, deliveries, Convert.ToHexStringLower(hash.GetHashAndReset()));
     }
+
+    /// <summary>The events that are sent twice: their two answers are judged together.</summary>
+    public IReadOnlySet<Guid> DuplicatedIds => field ??= Deliveries.Where(delivery => delivery.Kind == DeliveryKind.Duplicate).Select(delivery => delivery.EventId).ToHashSet();
 
     public int Count(DeliveryKind kind) => Deliveries.Count(delivery => delivery.Kind == kind);
 

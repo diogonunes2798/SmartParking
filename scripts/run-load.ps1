@@ -15,7 +15,7 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)] [ValidateSet('E1')] [string] $Scenario,
+    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3')] [string] $Scenario,
     [int] $Seed = 20261204,   # never the datasets' own seed, 20261203: the event ids would repeat the history's
     [ValidateRange(1, 86400)] [int] $DurationSeconds,
     [ValidateRange(1, 86400)] [int] $WarmUpSeconds,
@@ -53,11 +53,35 @@ $output = Join-Path $OutputDirectory "$Scenario-$([DateTimeOffset]::UtcNow.ToStr
 # The generator runs in the compose service "loadgen" (2 vCPU, 2 GB; orchestration.md), on the stack's network,
 # so the API is reached as https://api:8443 with the CA of the stack. Its results folder is mounted at /results.
 $name = [IO.Path]::GetFileName($output)
+
+# E2 and E3 add availability reads and session opens (F5-LOAD-MIX). A session open needs a driver, one of the driver's vehicles
+# and a free slot, which the API does not list: the ids are read from the restored dataset, in a fixed order, into a file beside
+# the result. Ids only, no personal data.
+$poolArguments = @()
+if ($Scenario -ne 'E1') {
+    $sql = @'
+WITH v AS (
+  SELECT ve.user_id, ve.id AS vehicle_id, row_number() OVER (ORDER BY ve.id) AS n
+  FROM core.vehicles ve
+  WHERE NOT EXISTS (SELECT 1 FROM core.sessions s WHERE s.vehicle_id = ve.id AND s.status = 'Open')),
+s AS (
+  SELECT sl.id AS slot_id, row_number() OVER (ORDER BY sl.id) AS n
+  FROM core.slots sl
+  WHERE sl.is_active AND NOT EXISTS (SELECT 1 FROM core.sessions x WHERE x.slot_id = sl.id AND x.status = 'Open'))
+SELECT v.user_id, v.vehicle_id, s.slot_id FROM v JOIN s USING (n) ORDER BY n
+'@
+    $rows = & docker compose -f $compose exec -T postgres-primary gosu postgres psql -d parking -X -t -A -F "`t" -c $sql
+    if ($LASTEXITCODE -ne 0) { throw 'Reading the pool of session opens failed.' }
+    $poolFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-pool.tsv"
+    [IO.File]::WriteAllLines($poolFile, [string[]]@($rows | Where-Object { $_ }), (New-Object Text.UTF8Encoding($false)))
+    $poolArguments = @('--pool', "/results/$([IO.Path]::GetFileName($poolFile))")
+}
 $arguments = @(
     'compose', '-f', $compose, '--profile', 'load', 'run', '--rm', '--no-deps', '-T',
     '-e', "Clock__Offset=$offset", 'loadgen',
     '--scenario', $Scenario, '--base-url', 'https://api:8443', '--ca', '/tls/ca.crt',
     '--clock-offset', $offset, '--seed', $Seed, '--commit', $commit, '--out', "/results/$name")
+$arguments += $poolArguments
 if ($changes) { $arguments += '--uncommitted' }
 if ($PSBoundParameters.ContainsKey('DurationSeconds')) { $arguments += @('--duration-seconds', $DurationSeconds) }
 if ($PSBoundParameters.ContainsKey('WarmUpSeconds')) { $arguments += @('--warm-up-seconds', $WarmUpSeconds) }

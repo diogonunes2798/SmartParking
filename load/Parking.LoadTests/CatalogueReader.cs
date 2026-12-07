@@ -13,6 +13,13 @@ internal sealed class CatalogueReader(HttpClient api, TokenSource operatorToken)
 {
     private const int Concurrency = 16;
 
+    /// <summary>The ids of the parks, in the order of their names.</summary>
+    public async Task<IReadOnlyList<Guid>> ReadParkIdsAsync(CancellationToken cancellationToken) =>
+        [.. (await GetAsync("/api/v1/parks", cancellationToken)).EnumerateArray()
+            .Select(park => (Name: park.GetProperty("name").GetString()!, Id: park.GetProperty("id").GetGuid()))
+            .OrderBy(park => park.Name, StringComparer.Ordinal)
+            .Select(park => park.Id)];
+
     public async Task<IReadOnlyList<LoadSlot>> ReadAsync(CancellationToken cancellationToken)
     {
         var parks = (await GetAsync("/api/v1/parks", cancellationToken)).EnumerateArray()

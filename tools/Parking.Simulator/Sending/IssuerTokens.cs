@@ -12,12 +12,15 @@ internal sealed class IssuerTokens(string signingKey, TimeProvider clock)
 
     private readonly byte[] key = Encoding.UTF8.GetBytes(signingKey);
 
-    public string Create(string role)
+    public string Create(string role) => Create(role, Guid.CreateVersion7());
+
+    /// <summary>A token whose subject is the given user, for a request made on that user's behalf.</summary>
+    public string Create(string role, Guid subject)
     {
         var now = clock.GetUtcNow().ToUnixTimeSeconds();
         var claims = new Dictionary<string, object>
         {
-            ["sub"] = Guid.CreateVersion7().ToString(),
+            ["sub"] = subject.ToString(),
             ["role"] = role,
             ["iss"] = "parking-test-issuer",
             ["aud"] = "parking-api",

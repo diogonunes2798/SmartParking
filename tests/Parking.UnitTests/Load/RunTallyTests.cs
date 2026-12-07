@@ -1,0 +1,66 @@
+using System.Net;
+using Parking.LoadTests;
+using Parking.Simulator.Anomalies;
+
+namespace Parking.UnitTests.Load;
+
+public sealed class RunTallyTests
+{
+    [Fact]
+    public void Record_MixedKinds_CountsEachAgainstItsOwnKind()
+    {
+        var tally = new RunTally();
+
+        tally.Started();
+        tally.Record(DeliveryKind.Valid, true, null);
+        tally.Started();
+        tally.Record(RunTally.Availability, true, null);
+        tally.Started();
+        tally.Record(RunTally.SessionOpen, false, "expected 201, got 409");
+
+        Assert.Equal(1, tally.NotAsExpected);
+        Assert.Equal(0, tally.Unanswered);
+        Assert.Equal(["SessionOpen: expected 201, got 409"], tally.Mismatches);
+        Assert.Equal(Enum.GetNames<DeliveryKind>().Length + 2, tally.Summary().Count);
+    }
+
+    [Fact]
+    public void Unanswered_RequestStartedAndNotRecorded_IsCounted()
+    {
+        var tally = new RunTally();
+
+        tally.Started();
+
+        Assert.Equal(1, tally.Unanswered);
+    }
+
+    [Theory]
+    [InlineData(202, 200, 0)]
+    [InlineData(200, 202, 0)]
+    [InlineData(202, 202, 2)]
+    [InlineData(200, 200, 2)]
+    public void RecordAnswer_EventSentTwice_IsJudgedAsOne202AndOne200InEitherOrder(int original, int copy, long notAsExpected)
+    {
+        var id = Guid.NewGuid();
+        var tally = new RunTally(new HashSet<Guid> { id });
+
+        tally.Started();
+        tally.Started();
+        tally.RecordAnswer(new PlannedDelivery(DeliveryKind.Duplicate, "{}", HttpStatusCode.OK, id), copy);
+        tally.RecordAnswer(new PlannedDelivery(DeliveryKind.Valid, "{}", HttpStatusCode.Accepted, id), original);
+
+        Assert.Equal(notAsExpected, tally.NotAsExpected);
+    }
+
+    [Fact]
+    public void RecordAnswer_EventSentOnce_MustGet202()
+    {
+        var tally = new RunTally(new HashSet<Guid>());
+
+        tally.Started();
+        var acceptable = tally.RecordAnswer(new PlannedDelivery(DeliveryKind.Valid, "{}", HttpStatusCode.Accepted, Guid.NewGuid()), 200);
+
+        Assert.False(acceptable);
+        Assert.Equal(1, tally.NotAsExpected);
+    }
+}

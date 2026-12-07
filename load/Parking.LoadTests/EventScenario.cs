@@ -27,7 +27,10 @@ internal sealed class EventScenario(
             .WithLoadSimulations(Simulation.Inject(rate, interval, definition.Duration));
     }
 
-    /// <summary>The whole-number rate over a whole number of seconds that makes the given rate: 8.5/s is 17 every 2 s.</summary>
+    /// <summary>
+    /// The whole-number rate over a whole number of seconds (at most 10) that makes the given rate: 8.5/s is 17 every 2 s. A rate
+    /// with none is one request every 1 / rate seconds.
+    /// </summary>
     internal static (int Rate, TimeSpan Interval) Inject(decimal eventsPerSecond)
     {
         for (var seconds = 1; seconds <= 10; seconds++)
@@ -39,7 +42,9 @@ internal sealed class EventScenario(
             }
         }
 
-        throw new ArgumentOutOfRangeException(nameof(eventsPerSecond), "The rate must be a whole number of events over at most 10 s.");
+        // A rate with no whole count in 10 s (0.17 per second) is one request every 1 / rate seconds.
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(eventsPerSecond);
+        return (1, TimeSpan.FromSeconds((double)(1 / eventsPerSecond)));
     }
 
     private async Task<IResponse> SendAsync(IScenarioContext context)
@@ -62,9 +67,8 @@ internal sealed class EventScenario(
             // Not cancelled when the scenario ends: a request in flight gets its answer, which the tally records, instead of a
             // cancellation that would look like a lost delivery. The client's own timeout bounds it.
             using var response = await clients.CreateClient(ClientName).SendAsync(request, CancellationToken.None);
-            var asExpected = response.StatusCode == delivery.Expected;
+            var asExpected = tally.RecordAnswer(delivery, (int)response.StatusCode);
             var code = ((int)response.StatusCode).ToString(CultureInfo.InvariantCulture);
-            tally.Record(delivery.Kind, asExpected, $"expected {(int)delivery.Expected}, got {(int)response.StatusCode}");
             return asExpected
                 ? Response.Ok(statusCode: code)
                 : Response.Fail(statusCode: code, message: $"{delivery.Kind}: expected {(int)delivery.Expected}");

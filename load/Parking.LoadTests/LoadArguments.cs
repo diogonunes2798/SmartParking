@@ -7,7 +7,7 @@ internal static class LoadArguments
 {
     private static readonly string[] Names =
     [
-        "scenario", "base-url", "ca", "clock-offset", "seed", "commit", "out", "start", "duration-seconds", "warm-up-seconds", "late-per-mille",
+        "scenario", "base-url", "ca", "clock-offset", "seed", "commit", "out", "start", "duration-seconds", "warm-up-seconds", "late-per-mille", "pool",
     ];
 
     /// <summary>The share of events sent out of order, per thousand (spec section 8): 0.5 %.</summary>
@@ -100,7 +100,8 @@ internal static class LoadArguments
 
         options = new LoadOptions(
             values["scenario"], baseUrl, values.TryGetValue("ca", out var ca) ? new FileInfo(ca) : null,
-            offset, seed, values["commit"], uncommitted, output, start, duration, warmUp, late);
+            offset, seed, values["commit"], uncommitted, output, start, duration, warmUp, late,
+            values.TryGetValue("pool", out var pool) ? new FileInfo(pool) : null);
         error = string.Empty;
         return true;
     }

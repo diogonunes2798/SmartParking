@@ -20,7 +20,7 @@ if (string.IsNullOrEmpty(key))
 
 if (ScenarioDefinition.Find(options!.Scenario) is not { } found)
 {
-    await Console.Error.WriteLineAsync($"Scenario {options.Scenario} is not defined yet.");
+    await Console.Error.WriteLineAsync($"Scenario {options.Scenario} is not defined.");
     return 2;
 }
 
@@ -55,14 +55,39 @@ if (start - clock.Now is { } wait && wait > TimeSpan.Zero)
     await Task.Delay(wait, real);
 }
 
-var tally = new RunTally();
+// The mixed load (E2, E3) needs the pool of drivers, vehicles and free slots that the script took from the dataset: one
+// session open per candidate, none twice, with a margin for the ticks of the run.
+IReadOnlyList<SessionCandidate> candidates = [];
+IReadOnlyList<Guid> parkIds = [];
+if (definition.AvailabilityRate > 0 || definition.SessionOpenRate > 0)
+{
+    if (options.Pool is null)
+    {
+        await Console.Error.WriteLineAsync($"{definition.Id} has a mixed load: --pool is required.");
+        return 2;
+    }
+
+    candidates = SessionCandidate.Read(options.Pool);
+    var needed = (long)Math.Ceiling(definition.SessionOpenRate * (decimal)(definition.WarmUp + definition.Duration).TotalSeconds) + 10;
+    if (candidates.Count < needed)
+    {
+        await Console.Error.WriteLineAsync($"The pool has {candidates.Count} candidates and {definition.Id} opens up to {needed} sessions.");
+        return 2;
+    }
+
+    parkIds = await new CatalogueReader(clients.CreateClient(EventScenario.ClientName), new TokenSource(issuer, "ParkOperator", real))
+        .ReadParkIdsAsync(CancellationToken.None);
+}
+
+var tally = new RunTally(plan.DuplicatedIds);
 var runStarted = clock.Now;
 var scenario = new EventScenario(definition, plan, clients, new TokenSource(issuer, "Sensor", real), tally).Create();
 var reportFolder = Path.Combine(options.Output.DirectoryName!, Path.GetFileNameWithoutExtension(options.Output.Name) + "-nbomber");
-var stats = NBomberRunner.RegisterScenarios(scenario).WithReportFolder(reportFolder).Run();
+var mix = new MixScenarios(definition, parkIds, candidates, clients, new TokenSource(issuer, "Driver", real), issuer, clock, tally).Create();
+var stats = NBomberRunner.RegisterScenarios([scenario, .. mix]).WithReportFolder(reportFolder).Run();
 
 await tally.WaitForAnswersAsync(TimeSpan.FromSeconds(15));
-var scenarioStats = stats.ScenarioStats[0];
+
 var report = new
 {
     scenario = definition.Id,
@@ -83,15 +108,18 @@ var report = new
     notAsExpected = tally.NotAsExpected,
     unanswered = tally.Unanswered,
     mismatches = tally.Mismatches,
-    nbomber = new
+    mix = new { availabilityPerHundred = definition.AvailabilityPerHundred, sessionOpensPerHundred = definition.SessionOpensPerHundred, pool = candidates.Count },
+    // One entry per scenario of the run: the sensor events, then the availability reads and the session opens of the mix.
+    nbomber = stats.ScenarioStats.Select(scenarioStats => new
     {
+        scenario = scenarioStats.ScenarioName,
         ok = scenarioStats.Ok.Request.Count,
         fail = scenarioStats.Fail.Request.Count,
         p50Ms = scenarioStats.Ok.Latency.Percent50,
         p95Ms = scenarioStats.Ok.Latency.Percent95,
         p99Ms = scenarioStats.Ok.Latency.Percent99,
         maxMs = scenarioStats.Ok.Latency.MaxMs,
-    },
+    }).ToList(),
 };
 
 // Created only now, so a run that fails leaves no file; CreateNew never overwrites one.
@@ -101,4 +129,4 @@ await using (var file = new FileStream(options.Output.FullName, FileMode.CreateN
 }
 
 Console.WriteLine($"Written {options.Output.FullName}");
-return tally.NotAsExpected == 0 && tally.Unanswered == 0 && scenarioStats.Fail.Request.Count == 0 ? 0 : 1;
+return tally.NotAsExpected == 0 && tally.Unanswered == 0 && stats.ScenarioStats.All(scenarioStats => scenarioStats.Fail.Request.Count == 0) ? 0 : 1;

@@ -18,8 +18,40 @@ public sealed class EventScenarioTests
     }
 
     [Fact]
-    public void Inject_RateThatNeedsMoreThanTenSeconds_Refuses() =>
-        Assert.Throws<ArgumentOutOfRangeException>(() => EventScenario.Inject(0.07m));
+    public void Inject_RateWithNoWholeCountInTenSeconds_IsOneRequestEveryInterval()
+    {
+        var (count, interval) = EventScenario.Inject(0.17m);
+
+        Assert.Equal(1, count);
+        Assert.Equal(1 / 0.17, interval.TotalSeconds, 6);
+    }
+
+    [Fact]
+    public void Inject_RateOfZero_Refuses() =>
+        Assert.Throws<ArgumentOutOfRangeException>(() => EventScenario.Inject(0m));
+
+    [Theory]
+    [InlineData("E2", 17, 1.7, 0.17, 60)]
+    [InlineData("E3", 170, 17, 1.7, 15)]
+    public void Find_MixedScenario_HasTenReadsAndOneOpenPerHundredEvents(string id, double events, double reads, double opens, int minutes)
+    {
+        var scenario = ScenarioDefinition.Find(id)!;
+
+        Assert.Equal((decimal)events, scenario.EventsPerSecond);
+        Assert.Equal((decimal)reads, scenario.AvailabilityRate);
+        Assert.Equal((decimal)opens, scenario.SessionOpenRate);
+        Assert.Equal(TimeSpan.FromMinutes(minutes), scenario.Duration);
+        Assert.Equal(TimeSpan.FromMinutes(5), scenario.WarmUp);
+    }
+
+    [Fact]
+    public void Find_E1_HasNoMix()
+    {
+        var e1 = ScenarioDefinition.Find("E1")!;
+
+        Assert.Equal(0m, e1.AvailabilityRate);
+        Assert.Equal(0m, e1.SessionOpenRate);
+    }
 
     [Fact]
     public void Find_E1_IsHalfTheNominalLoadForHalfAnHour()
