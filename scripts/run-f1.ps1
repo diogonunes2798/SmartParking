@@ -9,6 +9,8 @@
     is left. The throughput is the slope between the samples where 90 % and 10 % of the backlog remain, so the start of the
     containers is not in it. The result, with every sample, goes to results/raw/f1/ as a new file; the efficiency
     T_n / (n * T_1) is computed from these files, not here.
+    At both ends of that window the cgroup counters of the engines and of the consumers are read, so the result also
+    says how much CPU each container used and for how long its quota held it back.
 .EXAMPLE
     # Short rehearsal.
     powershell -File scripts/run-f1.ps1 -Consumers 2 -Backlog 6000
@@ -34,15 +36,57 @@ $line = Get-Content (Join-Path $root 'deploy\.env') | Where-Object { $_ -match '
 if (-not $line) { throw 'REDIS_PASSWORD is not set in deploy/.env' }
 $env:REDISCLI_AUTH = $line.Substring('REDIS_PASSWORD='.Length)
 
-# Messages not yet read plus read and not acknowledged: what is left for the consumers.
+# Messages not yet read plus read and not acknowledged, per consumer group of a stream.
+function Get-Backlog([string] $Stream) {
+    $reply = @(& docker compose -f $compose exec -T -e REDISCLI_AUTH redis-primary redis-cli --tls --cacert /etc/redis/tls/ca.crt XINFO GROUPS $Stream)
+    if ($LASTEXITCODE -ne 0) { throw "XINFO GROUPS $Stream failed." }
+    $groups = [ordered]@{}
+    $name = $null; $pending = 0; $lag = 0
+    # The reply is flat: field, value, field, value, ... and each group starts at "name".
+    for ($i = 0; $i + 1 -lt $reply.Count; $i += 2) {
+        switch ($reply[$i]) {
+            'name' { $name = $reply[$i + 1] }
+            'pending' { $pending = [long]$reply[$i + 1] }
+            'lag' { $lag = if ($reply[$i + 1]) { [long]$reply[$i + 1] } else { 0 }; $groups[$name] = $pending + $lag }
+        }
+    }
+    return $groups
+}
+
+# What is left for the consumers of the sensor events.
 function Get-Remaining {
-    $reply = @(& docker compose -f $compose exec -T -e REDISCLI_AUTH redis-primary redis-cli --tls --cacert /etc/redis/tls/ca.crt XINFO GROUPS stream:occupancy)
-    if ($LASTEXITCODE -ne 0) { throw 'XINFO GROUPS failed.' }
-    $fields = @{}
-    for ($i = 0; $i + 1 -lt $reply.Count; $i += 2) { $fields[$reply[$i]] = $reply[$i + 1] }
-    if ($fields['name'] -ne 'projectors') { throw 'The group projectors does not exist: restore a dataset first.' }
-    if (-not $fields['lag']) { $fields['lag'] = 0 }
-    return [long]$fields['lag'] + [long]$fields['pending']
+    $groups = Get-Backlog 'stream:occupancy'
+    if (-not $groups.Contains('projectors')) { throw 'The group projectors does not exist: restore a dataset first.' }
+    return $groups['projectors']
+}
+
+# CPU counters of the cgroup of each service, with the instant each one was read.
+function Get-CpuCounters([string[]] $Services) {
+    $counters = [ordered]@{}
+    foreach ($service in $Services) {
+        $reply = @(& docker compose -f $compose exec -T $service cat /sys/fs/cgroup/cpu.max /sys/fs/cgroup/cpu.stat)
+        if ($LASTEXITCODE -ne 0) { throw "Reading the CPU counters of $service failed." }
+        $quota, $period = $reply[0] -split ' '
+        $values = @{ quotaCores = [double]$quota / [double]$period; at = $watch.Elapsed.TotalSeconds }
+        foreach ($line in $reply[1..($reply.Count - 1)]) { $key, $value = $line -split ' '; $values[$key] = [long]$value }
+        $counters[$service] = $values
+    }
+    return $counters
+}
+
+# Use of each container between the two readings: cores used and the share of the periods in which the quota stopped it.
+function Get-CpuUse($First, $Last) {
+    foreach ($service in $First.Keys) {
+        $a = $First[$service]; $b = $Last[$service]
+        $elapsed = $b['at'] - $a['at']
+        $periods = $b['nr_periods'] - $a['nr_periods']
+        [pscustomobject]@{
+            service          = $service
+            quotaCores       = $a['quotaCores']
+            usedCores        = [Math]::Round(($b['usage_usec'] - $a['usage_usec']) / 1e6 / $elapsed, 3)
+            throttledPeriods = if ($periods -gt 0) { [Math]::Round(($b['nr_throttled'] - $a['nr_throttled']) / $periods, 3) } else { 0 }
+        }
+    }
 }
 
 try {
@@ -51,6 +95,10 @@ try {
     if ($LASTEXITCODE -ne 0) { throw 'Stopping the workers failed.' }
     $before = Get-Remaining
     if ($before -ne 0) { throw "The stream already has $before messages left: restore the dataset first." }
+    # The consumers also project stream:domain: anything left there would be work inside the window.
+    $domain = Get-Backlog 'stream:domain'
+    $domainLeft = ($domain.Values | Measure-Object -Sum).Sum
+    if ($domainLeft -ne 0) { throw "stream:domain still has $domainLeft messages left: restore the dataset first." }
 
     $rate = 300   # F1-BACKLOG
     & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-load.ps1') -Scenario 'F1-BACKLOG' `
@@ -65,9 +113,14 @@ try {
 
     $watch = [Diagnostics.Stopwatch]::StartNew()
     $samples = New-Object System.Collections.Generic.List[object]
+    $measured = @('redis-primary', 'redis-replica', 'mongo1', 'mongo2', 'mongo3', 'postgres-primary') + $started
+    $first = $null
+    $last = $null
     do {
         $remaining = Get-Remaining
         $samples.Add([pscustomobject]@{ seconds = [Math]::Round($watch.Elapsed.TotalSeconds, 3); remaining = $remaining })
+        if (-not $first -and $remaining -le 0.9 * $accumulated) { $first = Get-CpuCounters $measured }
+        if (-not $last -and $remaining -le 0.1 * $accumulated) { $last = Get-CpuCounters $measured }
         if ($watch.Elapsed.TotalSeconds -gt $TimeoutSeconds) { throw "Still $remaining messages after $TimeoutSeconds s." }
         if ($remaining -gt 0) { Start-Sleep -Milliseconds 500 }
     } while ($remaining -gt 0)
@@ -90,6 +143,8 @@ try {
         backlogFound       = $accumulated
         messagesPerSecond  = [Math]::Round($throughput, 2)
         window             = [ordered]@{ fromSeconds = $from.seconds; fromRemaining = $from.remaining; toSeconds = $to.seconds; toRemaining = $to.remaining }
+        domainBacklog      = $domain
+        cpu                = @(Get-CpuUse $first $last)
         samples            = $samples.ToArray()
     }
     $output = Join-Path $outputDirectory "drain-$Consumers-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
