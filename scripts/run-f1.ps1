@@ -10,7 +10,11 @@
     containers is not in it. The result, with every sample, goes to results/raw/f1/ as a new file; the efficiency
     T_n / (n * T_1) is computed from these files, not here.
     At both ends of that window the cgroup counters of the engines and of the consumers are read, so the result also
-    says how much CPU each container used and for how long its quota held it back.
+    says how much CPU each container used and for how long its quota held it back. The counters of Redis (event loop
+    cycles, commands and the latency monitor) are read around the ingestion and around the window: with
+    appendfsync always, a wait for the disk does not show as CPU.
+    The API gives up on a publish after 1 s and the XADD still lands later, so the backlog is only counted once the
+    stream stops growing.
 .EXAMPLE
     # Short rehearsal.
     powershell -File scripts/run-f1.ps1 -Consumers 2 -Backlog 6000
@@ -60,6 +64,27 @@ function Get-Remaining {
     return $groups['projectors']
 }
 
+function Invoke-Redis {
+    $reply = @(& docker compose -f $compose exec -T -e REDISCLI_AUTH redis-primary redis-cli --tls --cacert /etc/redis/tls/ca.crt @args)
+    if ($LASTEXITCODE -ne 0) { throw "redis-cli $args failed." }
+    return $reply
+}
+
+function Get-RedisCounters {
+    $wanted = 'total_commands_processed', 'eventloop_cycles', 'eventloop_duration_sum', 'eventloop_duration_cmd_sum'
+    $values = [ordered]@{ at = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds() / 1000 }
+    foreach ($line in Invoke-Redis INFO stats) {
+        $key, $value = $line -split ':', 2
+        if ($wanted -contains $key) { $values[$key] = [long]$value }
+    }
+    return $values
+}
+
+# What the latency monitor saw since the last reset, as redis-cli prints it.
+function Get-RedisLatency {
+    return [ordered]@{ latest = @(Invoke-Redis LATENCY LATEST); fsyncAlways = @(Invoke-Redis LATENCY HISTORY aof-fsync-always) }
+}
+
 # CPU counters of the cgroup of each service, with the instant each one was read.
 function Get-CpuCounters([string[]] $Services) {
     $counters = [ordered]@{}
@@ -101,10 +126,31 @@ try {
     if ($domainLeft -ne 0) { throw "stream:domain still has $domainLeft messages left: restore the dataset first." }
 
     $rate = 300   # F1-BACKLOG
+    # Run time only: nothing in the repository changes and the next restore undoes it.
+    Invoke-Redis CONFIG SET latency-monitor-threshold 2 | Out-Null
+    Invoke-Redis LATENCY RESET | Out-Null
+    $redisBeforeLoad = Get-RedisCounters
     & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-load.ps1') -Scenario 'F1-BACKLOG' `
         -DurationSeconds ([int][Math]::Ceiling($Backlog / $rate)) -LatePerMille 0
     if ($LASTEXITCODE -ne 0) { throw 'The backlog run failed; its result is in results/raw/load/.' }
-    $accumulated = Get-Remaining
+    $settle = [Diagnostics.Stopwatch]::StartNew()
+    $atLoadEnd = Get-Remaining
+    $accumulated = $atLoadEnd
+    $settledSeconds = 0
+    while ($settle.Elapsed.TotalSeconds - $settledSeconds -lt 5) {
+        if ($settle.Elapsed.TotalSeconds -gt 180) { throw "The stream is still growing after 180 s ($accumulated messages)." }
+        Start-Sleep -Milliseconds 500
+        $now = Get-Remaining
+        if ($now -ne $accumulated) { $accumulated = $now; $settledSeconds = [Math]::Round($settle.Elapsed.TotalSeconds, 1) }
+    }
+    $ingestion = [ordered]@{
+        messagesAtLoadEnd      = $atLoadEnd
+        secondsToSettle        = $settledSeconds
+        redisBeforeLoad        = $redisBeforeLoad
+        redisAfterSettle       = Get-RedisCounters
+        latency                = Get-RedisLatency
+    }
+    Invoke-Redis LATENCY RESET | Out-Null
     if ($accumulated -lt 0.9 * $Backlog) { throw "Only $accumulated of $Backlog messages are in the stream." }
 
     $started = $workers[0..($Consumers - 1)]
@@ -119,8 +165,8 @@ try {
     do {
         $remaining = Get-Remaining
         $samples.Add([pscustomobject]@{ seconds = [Math]::Round($watch.Elapsed.TotalSeconds, 3); remaining = $remaining })
-        if (-not $first -and $remaining -le 0.9 * $accumulated) { $first = Get-CpuCounters $measured }
-        if (-not $last -and $remaining -le 0.1 * $accumulated) { $last = Get-CpuCounters $measured }
+        if (-not $first -and $remaining -le 0.9 * $accumulated) { $redisFirst = Get-RedisCounters; $first = Get-CpuCounters $measured }
+        if (-not $last -and $remaining -le 0.1 * $accumulated) { $redisLast = Get-RedisCounters; $last = Get-CpuCounters $measured }
         if ($watch.Elapsed.TotalSeconds -gt $TimeoutSeconds) { throw "Still $remaining messages after $TimeoutSeconds s." }
         if ($remaining -gt 0) { Start-Sleep -Milliseconds 500 }
     } while ($remaining -gt 0)
@@ -145,10 +191,12 @@ try {
         window             = [ordered]@{ fromSeconds = $from.seconds; fromRemaining = $from.remaining; toSeconds = $to.seconds; toRemaining = $to.remaining }
         domainBacklog      = $domain
         cpu                = @(Get-CpuUse $first $last)
+        ingestion          = $ingestion
+        drain              = [ordered]@{ redisFirst = $redisFirst; redisLast = $redisLast; latency = Get-RedisLatency }
         samples            = $samples.ToArray()
     }
     $output = Join-Path $outputDirectory "drain-$Consumers-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
-    [IO.File]::WriteAllText($output, ($result | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding($false)))
+    [IO.File]::WriteAllText($output, ($result | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
     Write-Host "$Consumers consumer(s): $([Math]::Round($throughput, 1)) messages/s. Written $output"
 }
 finally {
