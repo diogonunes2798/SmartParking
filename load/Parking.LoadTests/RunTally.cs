@@ -78,23 +78,32 @@ internal sealed class RunTally(IReadOnlySet<Guid>? duplicated = null)
     public IReadOnlyDictionary<string, object> Summary()
     {
         var matchedPairs = pairs.Values.Count(IsMatched);
+        var matchedAlone = pairs.Values.Count(IsMatchedAlone);
         return counters.ToDictionary(
             pair => pair.Key,
             pair => (object)new
             {
                 sent = Volatile.Read(ref pair.Value.Sent),
-                asExpected = Volatile.Read(ref pair.Value.Matched) + (pair.Key is nameof(DeliveryKind.Valid) or nameof(DeliveryKind.Duplicate) ? matchedPairs : 0),
+                asExpected = Volatile.Read(ref pair.Value.Matched) + pair.Key switch
+                {
+                    nameof(DeliveryKind.Valid) => matchedPairs + matchedAlone,
+                    nameof(DeliveryKind.Duplicate) => matchedPairs,
+                    _ => 0,
+                },
             });
     }
 
-    public long NotAsExpected => counters.Values.Sum(counter => Volatile.Read(ref counter.Sent) - Volatile.Read(ref counter.Matched)) - (2L * pairs.Values.Count(IsMatched));
+    public long NotAsExpected => counters.Values.Sum(counter => Volatile.Read(ref counter.Sent) - Volatile.Read(ref counter.Matched)) - (2L * pairs.Values.Count(IsMatched)) - pairs.Values.Count(IsMatchedAlone);
 
     /// <summary>The first ones: the answers that were not owed, then the pairs that were not one 202 and one 200.</summary>
     public IReadOnlyList<string> Mismatches =>
-        [.. mismatches.Concat(pairs.Where(pair => !IsMatched(pair.Value) && pair.Value.Any(status => status != 0))
+        [.. mismatches.Concat(pairs.Where(pair => !IsMatched(pair.Value) && !IsMatchedAlone(pair.Value) && pair.Value.Any(status => status != 0))
             .Select(pair => $"Pair {pair.Key}: original {pair.Value[0]}, copy {pair.Value[1]}")).Take(MismatchesKept)];
 
     private static bool IsMatched(int[] answers) => answers is [200, 202] or [202, 200];
+
+    // The run can end between an event and its copy, which is then never sent. A copy sent and not answered shows in Unanswered.
+    private static bool IsMatchedAlone(int[] answers) => answers is [202, 0];
 
     private sealed class Counter
     {

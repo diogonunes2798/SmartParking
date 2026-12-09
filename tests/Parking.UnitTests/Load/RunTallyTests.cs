@@ -52,6 +52,21 @@ public sealed class RunTallyTests
         Assert.Equal(notAsExpected, tally.NotAsExpected);
     }
 
+    [Theory]
+    [InlineData(202, 0)]
+    [InlineData(200, 1)]
+    public void RecordAnswer_CopyNeverSentBeforeTheRunEnded_JudgesTheOriginalAlone(int original, long notAsExpected)
+    {
+        var id = Guid.NewGuid();
+        var tally = new RunTally(new HashSet<Guid> { id });
+
+        tally.Started();
+        tally.RecordAnswer(new PlannedDelivery(DeliveryKind.Valid, "{}", HttpStatusCode.Accepted, id), original);
+
+        Assert.Equal(notAsExpected, tally.NotAsExpected);
+        Assert.Equal(notAsExpected, tally.Mismatches.Count);
+    }
+
     [Fact]
     public void RecordAnswer_EventSentOnce_MustGet202()
     {
