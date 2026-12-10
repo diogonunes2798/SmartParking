@@ -1,0 +1,260 @@
+{
+    "scenario":  "F1-drain",
+    "kind":  "warm-up",
+    "commit":  "561ce74d8fd1bcdbb8825eb26333325003edd1ce",
+    "uncommittedChanges":  false,
+    "consumers":  1,
+    "backlogAsked":  6000,
+    "backlogFound":  5916,
+    "messagesPerSecond":  652.78,
+    "window":  {
+                   "fromSeconds":  6.567,
+                   "fromRemaining":  5016,
+                   "toSeconds":  13.767,
+                   "toRemaining":  316
+               },
+    "domainBacklog":  {
+                          "configuration":  0,
+                          "revenue":  0
+                      },
+    "cpu":  [
+                {
+                    "service":  "redis-primary",
+                    "quotaCores":  0.35,
+                    "usedCores":  0.114,
+                    "throttledPeriods":  0.127
+                },
+                {
+                    "service":  "redis-replica",
+                    "quotaCores":  0.15,
+                    "usedCores":  0.048,
+                    "throttledPeriods":  0.098
+                },
+                {
+                    "service":  "mongo1",
+                    "quotaCores":  0.75,
+                    "usedCores":  0.177,
+                    "throttledPeriods":  0.167
+                },
+                {
+                    "service":  "mongo2",
+                    "quotaCores":  0.75,
+                    "usedCores":  0.238,
+                    "throttledPeriods":  0.226
+                },
+                {
+                    "service":  "mongo3",
+                    "quotaCores":  0.75,
+                    "usedCores":  0.101,
+                    "throttledPeriods":  0
+                },
+                {
+                    "service":  "postgres-primary",
+                    "quotaCores":  1,
+                    "usedCores":  0.014,
+                    "throttledPeriods":  0
+                },
+                {
+                    "service":  "workers-1",
+                    "quotaCores":  0.25,
+                    "usedCores":  0.165,
+                    "throttledPeriods":  0.286
+                }
+            ],
+    "ingestion":  {
+                      "messagesAtLoadEnd":  5916,
+                      "secondsToSettle":  0,
+                      "redisBeforeLoad":  {
+                                              "at":  1796937661.226,
+                                              "total_commands_processed":  141075,
+                                              "eventloop_cycles":  2573,
+                                              "eventloop_duration_sum":  1870800,
+                                              "eventloop_duration_cmd_sum":  1297287
+                                          },
+                      "redisAfterSettle":  {
+                                               "at":  1796937758.779,
+                                               "total_commands_processed":  147144,
+                                               "eventloop_cycles":  6933,
+                                               "eventloop_duration_sum":  17533008,
+                                               "eventloop_duration_cmd_sum":  1353422
+                                           },
+                      "latency":  {
+                                      "latest":  [
+                                                     "aof-write",
+                                                     "1796937733",
+                                                     "19",
+                                                     "19",
+                                                     "aof-write-alone",
+                                                     "1796937733",
+                                                     "19",
+                                                     "19",
+                                                     "aof-fsync-always",
+                                                     "1796937749",
+                                                     "4",
+                                                     "68"
+                                                 ],
+                                      "fsyncAlways":  [
+                                                          "1796937729",
+                                                          "20",
+                                                          "1796937730",
+                                                          "11",
+                                                          "1796937731",
+                                                          "8",
+                                                          "1796937732",
+                                                          "56",
+                                                          "1796937733",
+                                                          "9",
+                                                          "1796937734",
+                                                          "10",
+                                                          "1796937735",
+                                                          "16",
+                                                          "1796937736",
+                                                          "54",
+                                                          "1796937737",
+                                                          "54",
+                                                          "1796937738",
+                                                          "68",
+                                                          "1796937739",
+                                                          "30",
+                                                          "1796937740",
+                                                          "14",
+                                                          "1796937741",
+                                                          "23",
+                                                          "1796937742",
+                                                          "8",
+                                                          "1796937743",
+                                                          "25",
+                                                          "1796937744",
+                                                          "25",
+                                                          "1796937745",
+                                                          "13",
+                                                          "1796937746",
+                                                          "9",
+                                                          "1796937747",
+                                                          "8",
+                                                          "1796937748",
+                                                          "11",
+                                                          "1796937749",
+                                                          "4"
+                                                      ]
+                                  }
+                  },
+    "drain":  {
+                  "redisFirst":  {
+                                     "at":  1796937769.997,
+                                     "total_commands_processed":  161007,
+                                     "eventloop_cycles":  7359,
+                                     "eventloop_duration_sum":  18431857,
+                                     "eventloop_duration_cmd_sum":  1470558
+                                 },
+                  "redisLast":  {
+                                    "at":  1796937777.197,
+                                    "total_commands_processed":  192150,
+                                    "eventloop_cycles":  8715,
+                                    "eventloop_duration_sum":  22770165,
+                                    "eventloop_duration_cmd_sum":  1598873
+                                },
+                  "latency":  {
+                                  "latest":  [
+                                                 "aof-fsync-always",
+                                                 "1796937777",
+                                                 "12",
+                                                 "51",
+                                                 "command",
+                                                 "1796937769",
+                                                 "61",
+                                                 "61"
+                                             ],
+                                  "fsyncAlways":  [
+                                                      "1796937767",
+                                                      "6",
+                                                      "1796937768",
+                                                      "45",
+                                                      "1796937769",
+                                                      "40",
+                                                      "1796937770",
+                                                      "6",
+                                                      "1796937771",
+                                                      "8",
+                                                      "1796937772",
+                                                      "4",
+                                                      "1796937773",
+                                                      "51",
+                                                      "1796937774",
+                                                      "12",
+                                                      "1796937775",
+                                                      "17",
+                                                      "1796937776",
+                                                      "6",
+                                                      "1796937777",
+                                                      "12"
+                                                  ]
+                              }
+              },
+    "samples":  [
+                    {
+                        "seconds":  0.26,
+                        "remaining":  5916
+                    },
+                    {
+                        "seconds":  1.046,
+                        "remaining":  5916
+                    },
+                    {
+                        "seconds":  1.845,
+                        "remaining":  5916
+                    },
+                    {
+                        "seconds":  2.604,
+                        "remaining":  5916
+                    },
+                    {
+                        "seconds":  3.356,
+                        "remaining":  5916
+                    },
+                    {
+                        "seconds":  4.144,
+                        "remaining":  5916
+                    },
+                    {
+                        "seconds":  4.953,
+                        "remaining":  5916
+                    },
+                    {
+                        "seconds":  5.701,
+                        "remaining":  5816
+                    },
+                    {
+                        "seconds":  6.567,
+                        "remaining":  5016
+                    },
+                    {
+                        "seconds":  9.749,
+                        "remaining":  2616
+                    },
+                    {
+                        "seconds":  10.567,
+                        "remaining":  2316
+                    },
+                    {
+                        "seconds":  11.366,
+                        "remaining":  1716
+                    },
+                    {
+                        "seconds":  12.164,
+                        "remaining":  1416
+                    },
+                    {
+                        "seconds":  12.967,
+                        "remaining":  616
+                    },
+                    {
+                        "seconds":  13.767,
+                        "remaining":  316
+                    },
+                    {
+                        "seconds":  16.667,
+                        "remaining":  0
+                    }
+                ]
+}

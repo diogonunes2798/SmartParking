@@ -1,0 +1,76 @@
+{
+    "run":  "drain-warmup-1-20261210T212304Z.json",
+    "postgresPrimary":  [
+                            {
+                                "queryid":  "8556695935329207323",
+                                "calls":  1,
+                                "total_ms":  8.1,
+                                "mean_ms":  8.140,
+                                "rows":  5000,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, se.id\nFROM core.slots s\nJOIN core.parks p ON p.id = s.park_id\nLEFT JOIN core.sensors se ON se.slot_id = s.id AND se.status = $1"
+                            },
+                            {
+                                "queryid":  "7229163738803822942",
+                                "calls":  1,
+                                "total_ms":  2.4,
+                                "mean_ms":  2.443,
+                                "rows":  214,
+                                "query":  "SELECT ns.nspname, t.oid, t.typname, t.typtype, t.typnotnull, t.elemtypoid\nFROM (\n    -- Arrays have typtype=b - this subquery identifies them by their typreceive and converts their typtype to a\n    -- We first do this for the type (innerest-most subquery), and then for its element type\n    -- This also returns the array element, range subtype and domain base type as elemtypoid\n    SELECT\n        typ.oid, typ.typnamespace, typ.typname, typ.typtype, typ.typrelid, typ.typnotnull, typ.relkind,\n    "
+                            },
+                            {
+                                "queryid":  "7639671475709783333",
+                                "calls":  1,
+                                "total_ms":  1.6,
+                                "mean_ms":  1.592,
+                                "rows":  1,
+                                "query":  "SELECT pg_stat_statements_reset()"
+                            },
+                            {
+                                "queryid":  "5041940362016124239",
+                                "calls":  1,
+                                "total_ms":  0.2,
+                                "mean_ms":  0.225,
+                                "rows":  16,
+                                "query":  "SELECT typ.oid, att.attname, att.atttypid\nFROM pg_type AS typ\nJOIN pg_namespace AS ns ON (ns.oid = typ.typnamespace)\nJOIN pg_class AS cls ON (cls.oid = typ.typrelid)\nJOIN pg_attribute AS att ON (att.attrelid = typ.typrelid)\nWHERE\n  (typ.typtype = $1 AND cls.relkind=$2) AND\n  \n  attnum \u003e $3 AND     -- Don\u0027t load system attributes\n  NOT attisdropped\nORDER BY typ.oid, att.attnum"
+                            },
+                            {
+                                "queryid":  "3544278337386968096",
+                                "calls":  2,
+                                "total_ms":  0.0,
+                                "mean_ms":  0.021,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            },
+                            {
+                                "queryid":  "-2337590629894265804",
+                                "calls":  1,
+                                "total_ms":  0.0,
+                                "mean_ms":  0.014,
+                                "rows":  0,
+                                "query":  "SELECT typ.oid, enumlabel\nFROM pg_enum\nJOIN pg_type AS typ ON typ.oid = enumtypid\nJOIN pg_namespace AS ns ON ns.oid = typ.typnamespace\n\nORDER BY oid, enumsortorder"
+                            },
+                            {
+                                "queryid":  "-86323926068950410",
+                                "calls":  1,
+                                "total_ms":  0.0,
+                                "mean_ms":  0.009,
+                                "rows":  1,
+                                "query":  "SELECT version()"
+                            },
+                            {
+                                "queryid":  "-3688696628780506391",
+                                "calls":  2,
+                                "total_ms":  0.0,
+                                "mean_ms":  0.004,
+                                "rows":  2,
+                                "query":  "SELECT $1"
+                            }
+                        ],
+    "mongoPrimary":  {
+                         "slowms":  100,
+                         "sizeMb":  32,
+                         "shapes":  [
+
+                                    ]
+                     }
+}
