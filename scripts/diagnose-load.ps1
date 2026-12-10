@@ -20,7 +20,9 @@ param(
     [ValidateRange(1, 3600)] [int] $WarmUpSeconds = 30,
     [int] $Seed = 20261208,
     # The API records the stages of every Redis command too (F5-E3-PROFILE, deploy/compose.profile-redis.yml).
-    [switch] $ProfileRedis
+    [switch] $ProfileRedis,
+    # The API reads on a Redis connection of its own (F5-E3-READS, deploy/compose.read-connection.yml).
+    [switch] $SeparateReads
 )
 
 $ErrorActionPreference = 'Stop'
@@ -57,10 +59,13 @@ function Get-Share([object[]] $Items, [scriptblock] $Test) {
 & docker compose -f $compose stop api workers-1 workers-2 workers-3 workers-4 | Out-Null
 & powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset $Dataset | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Restoring $Dataset failed." }
-if ($ProfileRedis) {
-    # The API alone is recreated with the profiling on; the next restore undoes it.
-    & docker compose -f $compose -f (Join-Path $root 'deploy\compose.profile-redis.yml') up --detach --no-deps --force-recreate --wait api
-    if ($LASTEXITCODE -ne 0) { throw 'Recreating the API with profiling failed.' }
+$overrides = @()
+if ($ProfileRedis) { $overrides += @('-f', (Join-Path $root 'deploy\compose.profile-redis.yml')) }
+if ($SeparateReads) { $overrides += @('-f', (Join-Path $root 'deploy\compose.read-connection.yml')) }
+if ($overrides) {
+    # The API alone is recreated with the settings asked for; the next restore undoes them.
+    & docker compose -f $compose @overrides up --detach --no-deps --force-recreate --wait api
+    if ($LASTEXITCODE -ne 0) { throw 'Recreating the API with the settings asked for failed.' }
 }
 
 Invoke-Redis CONFIG SET latency-monitor-threshold 2 | Out-Null
@@ -96,7 +101,7 @@ while true; do
   sleep 1
 done
 '@
-$cpuProgram = 'for i in $(seq 900); do echo $(date +%s%3N) $(cat /sys/fs/cgroup/cpu.stat); sleep 1; done > /tmp/probe-cpu.txt'
+$cpuProgram = 'for i in $(seq 900); do echo $(date +%s%3N) $(cat /sys/fs/cgroup/cpu.stat) retrans_segs $(grep ''^Tcp: [0-9]'' /proc/net/snmp | cut -d'' '' -f13); sleep 1; done > /tmp/probe-cpu.txt'
 $measured = 'redis-primary', 'api'
 $known = @(Get-ChildItem $results -Filter "$Scenario-*.json" | ForEach-Object { $_.Name })
 
@@ -150,6 +155,8 @@ try {
             usedCores        = [Math]::Round(($b.usage_usec - $a.usage_usec) / 1000 / ($b.atMs - $a.atMs), 3)
             throttledPeriods = [Math]::Round(($b.nr_throttled - $a.nr_throttled) / [Math]::Max(1, $b.nr_periods - $a.nr_periods), 3)
             throttledSeconds = [Math]::Round(($b.throttled_usec - $a.throttled_usec) / 1e6, 1)
+            # TCP segments sent again by the container's stack in the measured phase.
+            retransSegs      = $b.retrans_segs - $a.retrans_segs
         }
     }
 

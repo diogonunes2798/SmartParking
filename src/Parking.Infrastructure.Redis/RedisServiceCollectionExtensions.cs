@@ -24,7 +24,8 @@ public static class RedisServiceCollectionExtensions
     /// only the Workers host runs the outbox publisher.
     /// </summary>
     public static IServiceCollection AddRedisInfrastructure(
-        this IServiceCollection services, string connectionString, string readinessTag, TimeSpan checkTimeout, string? tlsCaFile = null)
+        this IServiceCollection services, string connectionString, string readinessTag, TimeSpan checkTimeout, string? tlsCaFile = null,
+        bool separateReads = false)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(connectionString);
 
@@ -33,6 +34,10 @@ public static class RedisServiceCollectionExtensions
         // A factory registration, so the container disposes the connection at shutdown.
         // The profiler is there only when AddRedisCommandProfiling was called.
         services.AddSingleton(provider => new RedisConnection(options, provider.GetService<RedisCommandProfiler>() is { } profiler ? profiler.Attach : null));
+        // Its own options, so the two connections share no certificate handler.
+        services.AddKeyedSingleton(RedisConnectionKeys.Reads, (provider, _) => separateReads
+            ? new RedisConnection(RedisOptionsFactory.Create(connectionString, tlsCaFile))
+            : provider.GetRequiredService<RedisConnection>());
         services.AddHostedService<RedisWarmUp>();
         services.TryAddSingleton(new RedisStreamSettings());
         services.TryAddSingleton<IEventBus, RedisEventBus>();

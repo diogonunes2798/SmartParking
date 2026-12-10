@@ -27,7 +27,9 @@ internal static class PersistenceComposition
                 services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout, configuration["Mongo:TlsCaFile"]);
                 services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
                 services.AddSingleton(configuration.GetSection(RedisAvailabilitySettings.SectionName).Get<RedisAvailabilitySettings>() ?? new RedisAvailabilitySettings());
-                services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout, configuration["Redis:TlsCaFile"]);
+                services.AddRedisInfrastructure(
+                    Required(configuration, "Redis"), ReadinessTag, CheckTimeout, configuration["Redis:TlsCaFile"],
+                    separateReads: configuration.GetValue<bool>("Redis:SeparateReadConnection"));
                 if (configuration.GetValue<bool>("Redis:ProfileCommands"))
                 {
                     services.AddRedisCommandProfiling();

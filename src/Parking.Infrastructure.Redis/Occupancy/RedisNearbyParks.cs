@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Parking.Application.Availability;
 using Parking.Domain.Common;
 using StackExchange.Redis;
@@ -10,7 +11,8 @@ namespace Parking.Infrastructure.Redis.Occupancy;
 /// and measures on a sphere from positions rounded to its geohash, so distances differ slightly from
 /// an ellipsoid's (F4-NEARBY).
 /// </summary>
-internal sealed class RedisNearbyParks(RedisConnection connection, RedisAvailabilitySettings settings) : INearbyParks
+internal sealed class RedisNearbyParks(
+    [FromKeyedServices(RedisConnectionKeys.Reads)] RedisConnection connection, RedisAvailabilitySettings settings) : INearbyParks
 {
     private const string GeoKey = "geo:parks";
 

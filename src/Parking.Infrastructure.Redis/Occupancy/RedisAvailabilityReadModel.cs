@@ -1,3 +1,4 @@
+using Microsoft.Extensions.DependencyInjection;
 using Parking.Application.Availability;
 using Parking.Domain.Common;
 using StackExchange.Redis;
@@ -11,7 +12,8 @@ namespace Parking.Infrastructure.Redis.Occupancy;
 /// operator's park list) and nothing is cached. A field that is not a vehicle type is ignored; a
 /// negative value would break the script's invariant and is never reported as such.
 /// </summary>
-internal sealed class RedisAvailabilityReadModel(RedisConnection connection, RedisAvailabilitySettings settings) : IAvailabilityReadModel
+internal sealed class RedisAvailabilityReadModel(
+    [FromKeyedServices(RedisConnectionKeys.Reads)] RedisConnection connection, RedisAvailabilitySettings settings) : IAvailabilityReadModel
 {
     private static readonly VehicleType[] AllTypes = Enum.GetValues<VehicleType>();
 
