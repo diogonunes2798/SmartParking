@@ -80,6 +80,13 @@ public sealed class StreamPublicationTests(ApiFactory factory, PostgresFixture p
         await using var down = downFactory.WithWebHostBuilder(builder => builder.UseSetting("ConnectionStrings:Redis", UnreachableRedis));
         using var client = down.CreateClient();
         client.DefaultRequestHeaders.Authorization = new("Bearer", downFactory.Tokens.Create(["Sensor"]));
+        // The first request of a new host also pays for its start (connections, compiled code), which under the load of
+        // the whole suite has taken seconds. The measured request is the second: what an unreachable Redis costs it.
+        using (var warmUp = await IngestionApi.PostRawAsync(client, IngestionApi.EventJson(Guid.CreateVersion7(), sensorId, slotId), ct))
+        {
+            Assert.Equal(HttpStatusCode.Accepted, warmUp.StatusCode);
+        }
+
         var eventId = Guid.CreateVersion7();
         var watch = Stopwatch.StartNew();
 
