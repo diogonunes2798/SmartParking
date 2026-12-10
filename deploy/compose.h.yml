@@ -48,6 +48,10 @@ x-app-environment: &app-environment
   # Simulated clock (report 7.1.3; F5-H), the same in the API and every worker. No default: a wrong
   # clock can expire a restored history. scripts/reset.ps1 writes it to deploy/.env.
   Clock__Offset: "${CLOCK_OFFSET:?set CLOCK_OFFSET in deploy/.env (scripts/reset.ps1 writes it)}"
+  # Metrics only, to Prometheus's OTLP receiver (F5-OBS); with the observability stack down they are lost.
+  # Plain HTTP on an internal network, a declared exception for the test tooling (F5-OBS-NET).
+  OTEL_EXPORTER_OTLP_METRICS_ENDPOINT: "http://prometheus:9090/api/v1/otlp/v1/metrics"
+  OTEL_METRIC_EXPORT_INTERVAL: "5000"
 
 x-redis: &redis
   image: redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed
@@ -303,7 +307,7 @@ services:
     cpus: 2.0
     mem_limit: 2g
     memswap_limit: 2g
-    networks: [parking]
+    networks: [parking, telemetry]
     environment:
       <<: *app-environment
       ConnectionStrings__Redis: "redis-primary:6379,ssl=true,user=parking_api,password=${REDIS_API_PASSWORD:?set REDIS_API_PASSWORD in deploy/.env},abortConnect=false"
@@ -359,7 +363,7 @@ services:
     cpus: 1.0
     mem_limit: 1024m
     memswap_limit: 1024m
-    networks: [parking]
+    networks: [parking, telemetry]
     environment: &workers-environment
       <<: *app-environment
       ConnectionStrings__Redis: "redis-primary:6379,ssl=true,user=parking_workers,password=${REDIS_WORKERS_PASSWORD:?set REDIS_WORKERS_PASSWORD in deploy/.env},abortConnect=false"
@@ -419,6 +423,10 @@ services:
 networks:
   parking:
     name: parking-h
+  # Shared with Prometheus; scripts/ensure-network.ps1 creates it.
+  telemetry:
+    name: parking-telemetry
+    external: true
 
 volumes:
   pg-primary-data:

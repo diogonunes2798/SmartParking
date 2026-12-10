@@ -55,7 +55,8 @@ services:
     cpus: 0.5
     mem_limit: 768m
     memswap_limit: 768m
-    networks: [observability]
+    # telemetry: the applications push their metrics here (F5-OBS-NET).
+    networks: [observability, telemetry]
     depends_on:
       cadvisor:
         condition: service_healthy
@@ -99,6 +100,9 @@ services:
 networks:
   observability:
     name: parking-obs
+  telemetry:
+    name: parking-telemetry
+    external: true
 
 volumes:
   prometheus-data:

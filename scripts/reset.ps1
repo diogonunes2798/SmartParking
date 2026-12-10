@@ -136,6 +136,8 @@ foreach ($image in 'parking-api:local', 'parking-workers:local', 'parking-migrat
     }
 }
 
+& powershell -NoProfile -File (Join-Path $PSScriptRoot 'ensure-network.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'Creating the telemetry network failed.' }
 Invoke-Compose @('down', '--volumes', '--remove-orphans')
 if ($EnginesOnly) {
     Invoke-Compose (@('up', '--detach', '--wait') + @('postgres-primary', 'postgres-replica', 'mongo1', 'mongo2', 'mongo3', 'redis-primary', 'redis-replica'))

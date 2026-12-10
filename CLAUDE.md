@@ -83,6 +83,7 @@ docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder 
 docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder history --window-end <aaaa-mm-dd> --days <dias>  # histórico; CLOCK_OFFSET tem de pôr o «agora» no fim da janela
 powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário); falha se faltarem as imagens
 powershell -File scripts/reset.ps1 -RegenerateCertificates         # idem, com certificados novos; necessário depois de alterar certificados ou utilizadores
+powershell -File scripts/ensure-network.ps1                         # rede partilhada com o Prometheus (F5-OBS-NET); o reset.ps1 e o restore.ps1 já a criam
 docker compose -f deploy/compose.observability.yml up -d --wait   # cAdvisor, Prometheus (:9090), Grafana (:3000)
 powershell -File scripts/smoke-h.ps1                                # prova de ponta a ponta no compose (HTTPS, ACL, MongoDB, workers)
 powershell -File scripts/fault-redis.ps1                            # H1 no compose: remove o Redis e os volumes e cronometra a reconstrução; grava em results/raw/h1/

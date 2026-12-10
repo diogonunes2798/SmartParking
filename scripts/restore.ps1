@@ -82,6 +82,8 @@ $checkSeconds = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
 
 Write-Host 'Removing the stack and restoring the volumes.'
 $watch.Restart()
+& powershell -NoProfile -File (Join-Path $PSScriptRoot 'ensure-network.ps1')
+if ($LASTEXITCODE -ne 0) { throw 'Creating the telemetry network failed.' }
 Invoke-Compose @('down', '--volumes', '--remove-orphans') | Out-Null
 # compose creates its own volumes, with its labels; creating them by hand would not.
 Invoke-Compose @('up', '--no-start') | Out-Null
