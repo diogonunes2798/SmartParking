@@ -147,7 +147,7 @@ try {
     }
 
     $latency = [ordered]@{}
-    foreach ($event in 'aof-fsync-always', 'aof-write', 'command') {
+    foreach ($event in 'aof-fsync-always', 'aof-write', 'command', 'fast-command') {
         $latency[$event] = @((Get-LatencyHistory $event) | Where-Object $inPhase)
     }
 
