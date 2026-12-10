@@ -1,0 +1,83 @@
+{
+  "scenario": "E3",
+  "kind": "formative",
+  "commit": "85fef81f4904a48b67a5a254d94a582695f3d2d8",
+  "uncommittedChanges": false,
+  "seed": 20261212,
+  "simulatedStart": "2026-12-06T06:01:35.0000000\u002B00:00",
+  "simulatedRunStart": "2026-12-06T06:01:35.0624417\u002B00:00",
+  "clockOffset": "-4.15:35:24",
+  "deliveriesPerSecond": 170,
+  "lastEventSentAtUtc": "2026-12-10T21:39:30.1017416\u002B00:00",
+  "warmUpSeconds": 30,
+  "durationSeconds": 120,
+  "slots": 5000,
+  "plan": {
+    "deliveries": 36215,
+    "sha256": "aefba4eb96cbef69fb8c429fc0fa8349a6e0cdf8c02647c51ee26b525ade2c7f",
+    "latePerMille": 0
+  },
+  "byKind": {
+    "Valid": {
+      "sent": 25282,
+      "asExpected": 25282
+    },
+    "Late": {
+      "sent": 0,
+      "asExpected": 0
+    },
+    "Duplicate": {
+      "sent": 253,
+      "asExpected": 253
+    },
+    "Invalid": {
+      "sent": 135,
+      "asExpected": 135
+    },
+    "Availability": {
+      "sent": 2567,
+      "asExpected": 2567
+    },
+    "SessionOpen": {
+      "sent": 272,
+      "asExpected": 272
+    }
+  },
+  "notAsExpected": 0,
+  "unanswered": 0,
+  "mismatches": [],
+  "mix": {
+    "availabilityPerHundred": 10,
+    "sessionOpensPerHundred": 1,
+    "pool": 3000
+  },
+  "nbomber": [
+    {
+      "scenario": "E3",
+      "ok": 20400,
+      "fail": 0,
+      "p50Ms": 41.63,
+      "p95Ms": 343.55,
+      "p99Ms": 977.41,
+      "maxMs": 1111.02
+    },
+    {
+      "scenario": "E3-availability",
+      "ok": 2040,
+      "fail": 0,
+      "p50Ms": 20.27,
+      "p95Ms": 273.41,
+      "p99Ms": 924.67,
+      "maxMs": 1142.52
+    },
+    {
+      "scenario": "E3-sessions",
+      "ok": 204,
+      "fail": 0,
+      "p50Ms": 10.78,
+      "p95Ms": 16.82,
+      "p99Ms": 36.96,
+      "maxMs": 58.5
+    }
+  ]
+}
