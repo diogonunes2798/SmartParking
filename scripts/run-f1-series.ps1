@@ -13,7 +13,10 @@
     powershell -File scripts/run-f1-series.ps1
 #>
 [CmdletBinding()]
-param()
+param(
+    # F5-F1-REP2: the size of the backlog of every run, the warm-up included.
+    [ValidateRange(3000, 60000)] [int] $Backlog = 60000
+)
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
@@ -29,7 +32,7 @@ function Invoke-Drain([int] $Consumers, [switch] $WarmUp) {
     & docker compose -f $compose stop api workers-1 workers-2 workers-3 workers-4 | Out-Null
     & powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset day1 | Out-Host
     if ($LASTEXITCODE -ne 0) { return $null }
-    $arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-f1.ps1'), '-Consumers', $Consumers)
+    $arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-f1.ps1'), '-Consumers', $Consumers, '-Backlog', $Backlog)
     if ($WarmUp) { $arguments += '-WarmUp' }
     & powershell @arguments | Out-Host
     if ($LASTEXITCODE -ne 0) { return $null }
@@ -89,6 +92,7 @@ $series = [ordered]@{
     commit                = (& git -C $root rev-parse HEAD)
     startedAtUtc          = $started.ToString('o')
     endedAtUtc            = [DateTimeOffset]::UtcNow.ToString('o')
+    backlog               = $Backlog
     warmUp                = $warmUp.Name
     runs                  = $runs.ToArray()
     medianMessagesPerSecond = $medians
