@@ -1,4 +1,4 @@
-using System.Diagnostics.Metrics;
+using System.Globalization;
 using System.Text.Json;
 using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
@@ -50,7 +50,10 @@ public sealed class MetricsExportTests : IAsyncLifetime
         using var client = new HttpClient { BaseAddress = address };
         var count = await WaitForCountAsync(client, TimeSpan.FromSeconds(20));
         await host.StopAsync(Ct);
-        Assert.Equal("1", count);
+        // At least one: the provider takes the application's meter from the whole process, so tests running beside this
+        // one add observations of their own.
+        Assert.NotNull(count);
+        Assert.True(int.Parse(count, CultureInfo.InvariantCulture) >= 1, $"count was {count}");
     }
 
     // The observations of the histogram that are at most 1 s, the bound of RNF-01.
