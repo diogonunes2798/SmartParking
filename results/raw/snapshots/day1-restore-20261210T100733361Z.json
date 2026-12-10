@@ -1,0 +1,17 @@
+{
+    "dataset":  "day1",
+    "commit":  "5bcdd5856a34a5f1256b794a048f3cbcca3c55a5",
+    "uncommittedChanges":  false,
+    "restoredAtUtc":  "2026-12-10T10:07:33.3536063+00:00",
+    "snapshotTakenAtUtc":  "2026-12-06T11:58:31.1649411+00:00",
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "clockOffset":  "-4.04:07:18",
+    "clockLog":  "Clock offset: -4.04:07:18.",
+    "contentIdentical":  true,
+    "secondsToCheckCopies":  11.8,
+    "secondsToRestoreVolumes":  34.4,
+    "secondsToStartEngines":  16.4,
+    "secondsToDigest":  61.2,
+    "secondsToStartApplication":  12.3,
+    "secondsTotal":  139.4
+}

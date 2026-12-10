@@ -1,0 +1,16 @@
+2026-12-10 09:52:56.162 +00:00 [WRN] [ThreadId:9] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-10 09:52:56.201 +00:00 [INF] [ThreadId:9] NBomber 6.7.1 started a new session: 2026-12-10_09-52-56_751a9a4a
+2026-12-10 09:52:56.203 +00:00 [INF] [ThreadId:9] NBomber started as single node
+2026-12-10 09:52:56.205 +00:00 [INF] [ThreadId:9] License validation....
+2026-12-10 09:52:56.206 +00:00 [WRN] [ThreadId:9] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-10 09:52:56.216 +00:00 [INF] [ThreadId:9] Reports folder: /results/F1-BACKLOG-20261210T095149Z-nbomber
+2026-12-10 09:52:56.217 +00:00 [INF] [ThreadId:9] Plugins: no plugins were loaded
+2026-12-10 09:52:56.218 +00:00 [INF] [ThreadId:9] Reporting sinks: no reporting sinks were loaded
+2026-12-10 09:52:56.218 +00:00 [INF] [ThreadId:9] Starting init...
+2026-12-10 09:52:56.225 +00:00 [INF] [ThreadId:9] Target scenarios: F1-BACKLOG
+2026-12-10 09:52:56.228 +00:00 [INF] [ThreadId:9] Init finished
+2026-12-10 09:52:56.248 +00:00 [INF] [ThreadId:9] Starting bombing...
+2026-12-10 09:54:39.273 +00:00 [INF] [ThreadId:16] Stopping scenarios...
+2026-12-10 09:54:39.276 +00:00 [INF] [ThreadId:16] Calculating final statistics...
+2026-12-10 09:54:39.586 +00:00 [INF] [ThreadId:16] Reports saved in folder: /results/F1-BACKLOG-20261210T095149Z-nbomber
+2026-12-10 09:54:39.587 +00:00 [WRN] [ThreadId:16] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.

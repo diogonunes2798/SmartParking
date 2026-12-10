@@ -1,0 +1,99 @@
+{
+    "scenario":  "F1-drain-series",
+    "kind":  "formative",
+    "commit":  "5bcdd5856a34a5f1256b794a048f3cbcca3c55a5",
+    "startedAtUtc":  "2026-12-10T09:12:19.4641645+00:00",
+    "endedAtUtc":  "2026-12-10T10:38:34.1018670+00:00",
+    "warmUp":  "drain-warmup-1-20261210T092140Z.json",
+    "runs":  [
+                 {
+                     "position":  1,
+                     "block":  1,
+                     "consumers":  1,
+                     "file":  "drain-1-20261210T093138Z.json",
+                     "messagesPerSecond":  110.13
+                 },
+                 {
+                     "position":  2,
+                     "block":  1,
+                     "consumers":  2,
+                     "file":  "drain-2-20261210T094141Z.json",
+                     "messagesPerSecond":  108.36
+                 },
+                 {
+                     "position":  3,
+                     "block":  1,
+                     "consumers":  4,
+                     "file":  "drain-4-20261210T094908Z.json",
+                     "messagesPerSecond":  316.33
+                 },
+                 {
+                     "position":  4,
+                     "block":  2,
+                     "consumers":  4,
+                     "file":  "drain-4-20261210T095604Z.json",
+                     "messagesPerSecond":  430.18
+                 },
+                 {
+                     "position":  5,
+                     "block":  2,
+                     "consumers":  2,
+                     "file":  "drain-2-20261210T100510Z.json",
+                     "messagesPerSecond":  144.32
+                 },
+                 {
+                     "position":  6,
+                     "block":  2,
+                     "consumers":  1,
+                     "file":  "drain-1-20261210T101445Z.json",
+                     "messagesPerSecond":  120.04
+                 },
+                 {
+                     "position":  7,
+                     "block":  3,
+                     "consumers":  2,
+                     "file":  "drain-2-20261210T102257Z.json",
+                     "messagesPerSecond":  189.01
+                 },
+                 {
+                     "position":  8,
+                     "block":  3,
+                     "consumers":  4,
+                     "file":  "drain-4-20261210T103008Z.json",
+                     "messagesPerSecond":  328.28
+                 },
+                 {
+                     "position":  9,
+                     "block":  3,
+                     "consumers":  1,
+                     "file":  "drain-1-20261210T103833Z.json",
+                     "messagesPerSecond":  193.71
+                 }
+             ],
+    "medianMessagesPerSecond":  {
+                                    "1":  120.04,
+                                    "2":  144.32,
+                                    "4":  328.28
+                                },
+    "efficiencyFromMedians":  {
+                                  "2":  0.601,
+                                  "4":  0.684
+                              },
+    "efficiencyPerBlock":  [
+                               {
+                                   "block":  1,
+                                   "efficiency2":  0.492,
+                                   "efficiency4":  0.718
+                               },
+                               {
+                                   "block":  2,
+                                   "efficiency2":  0.601,
+                                   "efficiency4":  0.896
+                               },
+                               {
+                                   "block":  3,
+                                   "efficiency2":  0.488,
+                                   "efficiency4":  0.424
+                               }
+                           ]
+}
