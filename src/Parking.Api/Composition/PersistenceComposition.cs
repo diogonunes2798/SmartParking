@@ -29,7 +29,9 @@ internal static class PersistenceComposition
                 services.AddSingleton(configuration.GetSection(RedisAvailabilitySettings.SectionName).Get<RedisAvailabilitySettings>() ?? new RedisAvailabilitySettings());
                 services.AddRedisInfrastructure(
                     Required(configuration, "Redis"), ReadinessTag, CheckTimeout, configuration["Redis:TlsCaFile"],
-                    separateReads: configuration.GetValue<bool>("Redis:SeparateReadConnection"));
+                    // The API reads availability on a connection of its own: on the one its XADDs use, the replies of the
+                    // reads waited with them (F5-E3-READS).
+                    separateReads: true);
                 if (configuration.GetValue<bool>("Redis:ProfileCommands"))
                 {
                     services.AddRedisCommandProfiling();
