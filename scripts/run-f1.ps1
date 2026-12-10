@@ -24,7 +24,9 @@ param(
     [Parameter(Mandatory)] [ValidateSet(1, 2, 4)] [int] $Consumers,
     # Below the 100 000 of MAXLEN of stream:occupancy, so nothing unread is trimmed.
     [ValidateRange(3000, 60000)] [int] $Backlog = 30000,
-    [ValidateRange(60, 7200)] [int] $TimeoutSeconds = 3600
+    [ValidateRange(60, 7200)] [int] $TimeoutSeconds = 3600,
+    # The run that opens a series and is not counted (F5-F1-REP); the result says so.
+    [switch] $WarmUp
 )
 
 $ErrorActionPreference = 'Stop'
@@ -181,7 +183,7 @@ try {
     $changes = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
     $result = [ordered]@{
         scenario           = 'F1-drain'
-        kind               = 'formative'
+        kind               = if ($WarmUp) { 'warm-up' } else { 'formative' }
         commit             = $commit
         uncommittedChanges = $changes
         consumers          = $Consumers
@@ -195,7 +197,7 @@ try {
         drain              = [ordered]@{ redisFirst = $redisFirst; redisLast = $redisLast; latency = Get-RedisLatency }
         samples            = $samples.ToArray()
     }
-    $output = Join-Path $outputDirectory "drain-$Consumers-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
+    $output = Join-Path $outputDirectory "drain-$(if ($WarmUp) { 'warmup-' })$Consumers-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
     [IO.File]::WriteAllText($output, ($result | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
     Write-Host "$Consumers consumer(s): $([Math]::Round($throughput, 1)) messages/s. Written $output"
 }
