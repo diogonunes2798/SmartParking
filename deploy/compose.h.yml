@@ -21,7 +21,7 @@ x-mongo: &mongo
   entrypoint: ["bash", "/opt/parking/entrypoint.sh"]
   # tini reaps the background init process started by the wrapper entrypoint.
   init: true
-  cpus: 0.90
+  cpus: 0.75
   # 3 x 1877 MiB stays within MongoDB's 5.5 GiB share.
   mem_limit: 1877m
   memswap_limit: 1877m
@@ -59,7 +59,7 @@ services:
   postgres-primary:
     <<: *postgres
     hostname: postgres-primary
-    cpus: 0.55
+    cpus: 1.0
     mem_limit: 2g
     memswap_limit: 2g
     environment:
