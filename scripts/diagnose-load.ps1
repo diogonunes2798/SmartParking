@@ -112,7 +112,7 @@ try {
     $loadExit = $LASTEXITCODE
 
     $file = Get-ChildItem $results -Filter "$Scenario-*.json" |
-        Where-Object { $known -notcontains $_.Name -and $_.Name -notlike '*-queue.json' } | Select-Object -First 1
+        Where-Object { $known -notcontains $_.Name -and $_.Name -match "^$Scenario-\d{8}T\d{6}Z\.json`$" } | Select-Object -First 1
     if (-not $file) { throw 'The load run left no result.' }
     $run = Get-Content $file.FullName -Raw | ConvertFrom-Json
     # The measured phase on the Docker VM's clock, which the probes read too.

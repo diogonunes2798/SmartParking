@@ -155,6 +155,8 @@ try {
     Invoke-Redis LATENCY RESET | Out-Null
     if ($accumulated -lt 0.9 * $Backlog) { throw "Only $accumulated of $Backlog messages are in the stream." }
 
+    . (Join-Path $PSScriptRoot 'profiling.ps1')
+    Start-Profiling $root
     $started = $workers[0..($Consumers - 1)]
     & docker compose -f $compose -f $override up -d --no-deps @started
     if ($LASTEXITCODE -ne 0) { throw 'Starting the consumers failed.' }
@@ -200,6 +202,8 @@ try {
     $output = Join-Path $outputDirectory "drain-$(if ($WarmUp) { 'warmup-' })$Consumers-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
     [IO.File]::WriteAllText($output, ($result | ConvertTo-Json -Depth 6), (New-Object Text.UTF8Encoding($false)))
     Write-Host "$Consumers consumer(s): $([Math]::Round($throughput, 1)) messages/s. Written $output"
+    # Beside the drain's file, and not matching drain-*.json, which the series script collects.
+    Save-Profile $root (Join-Path $outputDirectory "profile-$([IO.Path]::GetFileName($output))") ([IO.Path]::GetFileName($output))
 }
 finally {
     Remove-Item Env:REDISCLI_AUTH -ErrorAction SilentlyContinue

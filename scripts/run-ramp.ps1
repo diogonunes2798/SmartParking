@@ -34,9 +34,9 @@ for ($i = 0; $i -lt $Rates.Count; $i++) {
     & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-load.ps1') -Scenario F1-RAMP -Rate $rate -Seed (20261301 + $i) -LatePerMille 0 | Out-Host
 
     # run-load exits 1 when any answer is not the expected one; the result file says how many had none.
-    # The queue file beside the result (F5-QUEUE) also matches the filter, and sorts before it.
+    # The result is <scenario>-<instant>Z.json; the files beside it (-queue, -profile) sort before it.
     $file = Get-ChildItem $results -Filter 'F1-RAMP-*.json' |
-        Where-Object { $known -notcontains $_.Name -and $_.Name -notlike '*-queue.json' } | Select-Object -First 1
+        Where-Object { $known -notcontains $_.Name -and $_.Name -match '^F1-RAMP-\d{8}T\d{6}Z\.json$' } | Select-Object -First 1
     if (-not $file) { throw "The step at $rate/s left no result." }
     $result = Get-Content $file.FullName -Raw | ConvertFrom-Json
     $sent = 0

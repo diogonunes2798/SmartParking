@@ -11,6 +11,8 @@
     Without -DurationSeconds and -WarmUpSeconds the scenario runs as the specification defines it.
     Except for F1-BACKLOG, which needs the workers stopped, the queue is sampled during the run and until
     it is empty (scripts/queue-sampler.ps1, F5-QUEUE), into a file beside the result named -queue.json.
+    pg_stat_statements and the MongoDB profiler cover the same run (scripts/profiling.ps1, F5-PROFILE),
+    into a file named -profile.json.
 .EXAMPLE
     # Short rehearsal of E1.
     powershell -File scripts/run-load.ps1 -Scenario E1 -DurationSeconds 60 -WarmUpSeconds 10
@@ -101,12 +103,17 @@ if ($Scenario -eq 'F1-BACKLOG') {
 }
 
 . (Join-Path $PSScriptRoot 'queue-sampler.ps1')
+. (Join-Path $PSScriptRoot 'profiling.ps1')
+# The whole run, warm-up included (F5-PROFILE).
+Start-Profiling $root
 $sampler = Start-QueueSampler $root
 try {
     & docker @arguments
     $loadExit = $LASTEXITCODE
     if (Test-Path $output) {
         Wait-QueueEmpty $sampler
+        $profileFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-profile.json"
+        Save-Profile $root $profileFile $name
         $loadEnd = [string](Get-Content $output -Raw | ConvertFrom-Json).lastEventSentAtUtc
         $loadEndMs = [DateTimeOffset]::Parse($loadEnd, [Globalization.CultureInfo]::InvariantCulture).ToUnixTimeMilliseconds()
         $pendingSamples = Read-QueueSamples $sampler.Mongo
