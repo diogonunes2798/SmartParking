@@ -5,7 +5,8 @@
 .DESCRIPTION
     Restores the dataset once (which DELETES the data of variant H) and then runs scripts/run-load.ps1 with
     the F1-RAMP scenario at each rate, in rising order, each step with its own seed. It stops at the first
-    step with more than 1 % of requests without an answer. Each step leaves its own result in
+    step with more than 1 % of requests without an answer. The steps send no events out of order: too few
+    slots report twice in so short a run. Each step leaves its own result in
     results/raw/load/; this script writes no file of its own and prints a line per step.
 .EXAMPLE
     powershell -File scripts/run-ramp.ps1
@@ -30,7 +31,7 @@ if ($LASTEXITCODE -ne 0) { throw "Restoring $Dataset failed." }
 for ($i = 0; $i -lt $Rates.Count; $i++) {
     $rate = $Rates[$i]
     $known = @(Get-ChildItem $results -Filter 'F1-RAMP-*.json' -ErrorAction SilentlyContinue | ForEach-Object { $_.Name })
-    & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-load.ps1') -Scenario F1-RAMP -Rate $rate -Seed (20261301 + $i) | Out-Host
+    & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-load.ps1') -Scenario F1-RAMP -Rate $rate -Seed (20261301 + $i) -LatePerMille 0 | Out-Host
 
     # run-load exits 1 when any answer is not the expected one; the result file says how many had none.
     # The queue file beside the result (F5-QUEUE) also matches the filter, and sorts before it.
