@@ -1,0 +1,271 @@
+{
+    "run":  "E3-20261210T222133Z.json",
+    "postgresPrimary":  [
+                            {
+                                "queryid":  "-5139222690040673654",
+                                "calls":  5000,
+                                "total_ms":  1346.3,
+                                "mean_ms":  0.269,
+                                "rows":  5000,
+                                "query":  "SELECT s.id, s.firmware, s.model, s.slot_id, s.status, s.version, s.xmin\nFROM core.sensors AS s\nWHERE s.slot_id = $1\nORDER BY s.id"
+                            },
+                            {
+                                "queryid":  "-2976572256335739319",
+                                "calls":  1,
+                                "total_ms":  273.9,
+                                "mean_ms":  273.944,
+                                "rows":  30000,
+                                "query":  "INSERT INTO analytics.occupancy_hour\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT n.period_start, n.slot_id, n.park_id, n.zone_id, n.vehicle_type, n.occupied_ms / $10, n.available_ms / $11, n.transitions\nFROM unnest($1::timestamptz[], $2::uuid[], $3::uuid[], $4::uuid[], $5::text[], $6::bigint[], $7::bigint[], $8::int[], $9::boolean[])\n    AS n(period_start, slot_id, park_id, zone_id, vehicle_type, occupied_ms, available_ms, "
+                            },
+                            {
+                                "queryid":  "-181927935153313898",
+                                "calls":  272,
+                                "total_ms":  110.7,
+                                "mean_ms":  0.407,
+                                "rows":  272,
+                                "query":  "INSERT INTO core.sessions (id, amount, ended_at, park_id, planned_end_at, slot_id, started_at, status, tariff_id, user_id, vehicle_id, vehicle_type, zone_id)\nVALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)\nRETURNING xmin"
+                            },
+                            {
+                                "queryid":  "3187345890450349272",
+                                "calls":  1,
+                                "total_ms":  87.8,
+                                "mean_ms":  87.822,
+                                "rows":  5000,
+                                "query":  "INSERT INTO analytics.occupancy_week\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT date_trunc($4, period_start, $5), slot_id, park_id, zone_id, vehicle_type,\n       sum(occupied_seconds), sum(available_seconds), sum(transitions)\nFROM analytics.occupancy_day\nWHERE slot_id = ANY($1)\n  AND period_start \u003e= date_trunc($6, $2::timestamptz, $7)\n  AND period_start \u003c (date_trunc($8, $3::timestamptz AT TIME ZONE $9) + interval $10) AT "
+                            },
+                            {
+                                "queryid":  "3544278337386968096",
+                                "calls":  7694,
+                                "total_ms":  85.9,
+                                "mean_ms":  0.011,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            },
+                            {
+                                "queryid":  "5508768761838436492",
+                                "calls":  1,
+                                "total_ms":  78.0,
+                                "mean_ms":  78.021,
+                                "rows":  5000,
+                                "query":  "INSERT INTO analytics.occupancy_day\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT date_trunc($4, period_start, $5), slot_id, park_id, zone_id, vehicle_type,\n       sum(occupied_seconds), sum(available_seconds), sum(transitions)\nFROM analytics.occupancy_hour\nWHERE slot_id = ANY($1)\n  AND period_start \u003e= date_trunc($6, $2::timestamptz, $7)\n  AND period_start \u003c (date_trunc($8, $3::timestamptz AT TIME ZONE $9) + interval $10) AT "
+                            },
+                            {
+                                "queryid":  "723948177864304497",
+                                "calls":  1,
+                                "total_ms":  68.7,
+                                "mean_ms":  68.714,
+                                "rows":  5000,
+                                "query":  "INSERT INTO analytics.occupancy_month\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT date_trunc($4, period_start, $5), slot_id, park_id, zone_id, vehicle_type,\n       sum(occupied_seconds), sum(available_seconds), sum(transitions)\nFROM analytics.occupancy_day\nWHERE slot_id = ANY($1)\n  AND period_start \u003e= date_trunc($6, $2::timestamptz, $7)\n  AND period_start \u003c (date_trunc($8, $3::timestamptz AT TIME ZONE $9) + interval $10) AT"
+                            },
+                            {
+                                "queryid":  "3357092462328726004",
+                                "calls":  1,
+                                "total_ms":  66.1,
+                                "mean_ms":  66.088,
+                                "rows":  0,
+                                "query":  "UPDATE analytics.occupancy_hour AS t\nSET occupied_seconds = n.occupied_ms / $10, available_seconds = n.available_ms / $11, transitions = n.transitions\nFROM unnest($1::timestamptz[], $2::uuid[], $3::uuid[], $4::uuid[], $5::text[], $6::bigint[], $7::bigint[], $8::int[], $9::boolean[])\n    AS n(period_start, slot_id, park_id, zone_id, vehicle_type, occupied_ms, available_ms, transitions, can_create)\nWHERE t.period_start = n.period_start AND t.slot_id = n.slot_id"
+                            },
+                            {
+                                "queryid":  "8556695935329207323",
+                                "calls":  8,
+                                "total_ms":  60.2,
+                                "mean_ms":  7.520,
+                                "rows":  40000,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, se.id\nFROM core.slots s\nJOIN core.parks p ON p.id = s.park_id\nLEFT JOIN core.sensors se ON se.slot_id = s.id AND se.status = $1"
+                            },
+                            {
+                                "queryid":  "5904632715604130488",
+                                "calls":  1,
+                                "total_ms":  36.2,
+                                "mean_ms":  36.165,
+                                "rows":  0,
+                                "query":  "DELETE FROM messaging.inbox\nWHERE message_id IN (\n  SELECT i.message_id FROM messaging.inbox i\n  WHERE NOT EXISTS (SELECT $3 FROM messaging.outbox o WHERE o.id = i.message_id)\n  GROUP BY i.message_id\n  HAVING bool_and(i.stream_ms IS NOT NULL AND i.stream_ms \u003c $1)\n  LIMIT $2)"
+                            },
+                            {
+                                "queryid":  "6832134225574229337",
+                                "calls":  5,
+                                "total_ms":  24.2,
+                                "mean_ms":  4.834,
+                                "rows":  25000,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, s.vehicle_type, s.is_active FROM core.slots s JOIN core.parks p ON p.id = s.park_id"
+                            },
+                            {
+                                "queryid":  "409641044882195063",
+                                "calls":  227,
+                                "total_ms":  20.1,
+                                "mean_ms":  0.088,
+                                "rows":  544,
+                                "query":  "INSERT INTO messaging.inbox AS i (consumer, message_id, processed_at, stream_ms)\nSELECT $1, id, $3, max(ms) FROM unnest($2::uuid[], $4::bigint[]) AS receipts(id, ms)\nGROUP BY id\nORDER BY id\nON CONFLICT (consumer, message_id) DO UPDATE SET stream_ms = GREATEST(i.stream_ms, EXCLUDED.stream_ms)\nRETURNING message_id, old.message_id IS NULL"
+                            },
+                            {
+                                "queryid":  "316990794210487561",
+                                "calls":  272,
+                                "total_ms":  20.0,
+                                "mean_ms":  0.074,
+                                "rows":  272,
+                                "query":  "INSERT INTO audit.entries (id, action, actor_id, data, entity_id, entity_type, occurred_at)\nVALUES ($1, $2, $3, $4, $5, $6, $7)"
+                            },
+                            {
+                                "queryid":  "7596166794855108636",
+                                "calls":  893,
+                                "total_ms":  15.9,
+                                "mean_ms":  0.018,
+                                "rows":  272,
+                                "query":  "SELECT id, type, payload::text, occurred_at, attempts\nFROM messaging.outbox\nWHERE published_at IS NULL\nORDER BY occurred_at, id\nLIMIT $1\nFOR UPDATE SKIP LOCKED"
+                            },
+                            {
+                                "queryid":  "3175560230803026983",
+                                "calls":  1088,
+                                "total_ms":  14.7,
+                                "mean_ms":  0.014,
+                                "rows":  1088,
+                                "query":  "SELECT $2 FROM ONLY \"core\".\"slots\" x WHERE \"id\" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+                            },
+                            {
+                                "queryid":  "7271047683214448113",
+                                "calls":  50,
+                                "total_ms":  12.1,
+                                "mean_ms":  0.242,
+                                "rows":  5000,
+                                "query":  "SELECT s.id, s.code, s.is_active, s.park_id, s.vehicle_type, s.version, s.xmin\nFROM core.slots AS s\nWHERE s.park_id = $1\nORDER BY s.code"
+                            },
+                            {
+                                "queryid":  "-2455642934547990567",
+                                "calls":  272,
+                                "total_ms":  9.9,
+                                "mean_ms":  0.036,
+                                "rows":  272,
+                                "query":  "INSERT INTO messaging.outbox (id, occurred_at, payload, published_at, type)\nVALUES ($1, $2, $3, $4, $5)\nRETURNING attempts"
+                            },
+                            {
+                                "queryid":  "-7516507056327764903",
+                                "calls":  58,
+                                "total_ms":  6.3,
+                                "mean_ms":  0.109,
+                                "rows":  272,
+                                "query":  "UPDATE messaging.outbox AS o SET published_at = p.published_at\nFROM unnest($1::uuid[], $2::timestamptz[]) AS p(id, published_at)\nWHERE o.id = p.id"
+                            },
+                            {
+                                "queryid":  "-2058648966985132607",
+                                "calls":  272,
+                                "total_ms":  6.1,
+                                "mean_ms":  0.022,
+                                "rows":  272,
+                                "query":  "SELECT s.id, s.code, s.is_active, s.park_id, s.vehicle_type, s.version, s.xmin\nFROM core.slots AS s\nWHERE s.id = $1\nLIMIT $2"
+                            },
+                            {
+                                "queryid":  "-136398533349945750",
+                                "calls":  272,
+                                "total_ms":  5.8,
+                                "mean_ms":  0.021,
+                                "rows":  272,
+                                "query":  "SELECT t.id, t.maximum_per_period, t.minimum_per_period, t.price_per_hour, t.valid_from, t.valid_to, t.version, t.zone_id, t.xmin\nFROM core.tariffs AS t\nWHERE t.zone_id = $1 AND t.valid_from \u003c= $2 AND (t.valid_to IS NULL OR $3 \u003c t.valid_to)\nLIMIT $4"
+                            },
+                            {
+                                "queryid":  "10391602965542377",
+                                "calls":  1280,
+                                "total_ms":  5.6,
+                                "mean_ms":  0.004,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            },
+                            {
+                                "queryid":  "-7824388725659363346",
+                                "calls":  272,
+                                "total_ms":  5.1,
+                                "mean_ms":  0.019,
+                                "rows":  272,
+                                "query":  "SELECT v.id, v.encrypted_plate, v.plate_index, v.type, v.user_id\nFROM core.vehicles AS v\nWHERE v.id = $1\nLIMIT $2"
+                            },
+                            {
+                                "queryid":  "-1986196753300794687",
+                                "calls":  272,
+                                "total_ms":  5.0,
+                                "mean_ms":  0.018,
+                                "rows":  272,
+                                "query":  "SELECT p.id, p.capacity, p.name, p.operator_id, p.type, p.version, p.zone_id, p.xmin, p.latitude, p.longitude\nFROM core.parks AS p\nWHERE p.id = $1\nLIMIT $2"
+                            },
+                            {
+                                "queryid":  "-825400675189340368",
+                                "calls":  50,
+                                "total_ms":  2.5,
+                                "mean_ms":  0.049,
+                                "rows":  25,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, se.id\nFROM core.slots s\nJOIN core.parks p ON p.id = s.park_id\nLEFT JOIN core.sensors se ON se.slot_id = s.id AND se.status = $2 WHERE s.id = $1"
+                            },
+                            {
+                                "queryid":  "-2280118727415717080",
+                                "calls":  8,
+                                "total_ms":  2.1,
+                                "mean_ms":  0.258,
+                                "rows":  272,
+                                "query":  "DELETE FROM messaging.outbox\nWHERE id IN (\n  SELECT o.id FROM messaging.outbox o\n  WHERE o.published_at IS NOT NULL\n    AND NOT EXISTS (\n      SELECT $3 FROM unnest($1::text[]) AS c(name)\n      WHERE NOT EXISTS (SELECT $4 FROM messaging.inbox i WHERE i.consumer = c.name AND i.message_id = o.id))\n  ORDER BY o.published_at, o.id\n  LIMIT $2)"
+                            },
+                            {
+                                "queryid":  "7639671475709783333",
+                                "calls":  1,
+                                "total_ms":  1.5,
+                                "mean_ms":  1.541,
+                                "rows":  1,
+                                "query":  "SELECT pg_stat_statements_reset()"
+                            },
+                            {
+                                "queryid":  "6097083398544187049",
+                                "calls":  1280,
+                                "total_ms":  0.9,
+                                "mean_ms":  0.001,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            },
+                            {
+                                "queryid":  "-3688696628780506391",
+                                "calls":  88,
+                                "total_ms":  0.3,
+                                "mean_ms":  0.003,
+                                "rows":  88,
+                                "query":  "SELECT $1"
+                            },
+                            {
+                                "queryid":  "6729981613326879220",
+                                "calls":  2,
+                                "total_ms":  0.2,
+                                "mean_ms":  0.121,
+                                "rows":  100,
+                                "query":  "SELECT p.id, p.capacity, p.name, p.operator_id, p.type, p.version, p.zone_id, p.xmin, p.latitude, p.longitude\nFROM core.parks AS p\nORDER BY p.name, p.id"
+                            },
+                            {
+                                "queryid":  "-3647227711922516901",
+                                "calls":  5,
+                                "total_ms":  0.2,
+                                "mean_ms":  0.047,
+                                "rows":  5,
+                                "query":  "INSERT INTO analytics.aggregation_state (id, aggregated_from, aggregated_until, received_watermark)\nVALUES ($4, $1, $2, $3)\nON CONFLICT (id) DO UPDATE\nSET aggregated_from = $1, aggregated_until = $2, received_watermark = $3"
+                            }
+                        ],
+    "mongoPrimary":  {
+                         "slowms":  100,
+                         "sizeMb":  32,
+                         "shapes":  [
+                                        {
+                                            "op":  "insert",
+                                            "ns":  "parking.occupancy_events",
+                                            "plan":  null,
+                                            "count":  282,
+                                            "totalMillis":  51797,
+                                            "maxMillis":  562,
+                                            "keysExamined":  0,
+                                            "docsExamined":  0
+                                        },
+                                        {
+                                            "op":  "insert",
+                                            "ns":  "parking.rejected_events",
+                                            "plan":  null,
+                                            "count":  1,
+                                            "totalMillis":  117,
+                                            "maxMillis":  117,
+                                            "keysExamined":  0,
+                                            "docsExamined":  0
+                                        }
+                                    ]
+                     }
+}
