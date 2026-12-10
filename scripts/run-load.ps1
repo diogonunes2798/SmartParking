@@ -12,7 +12,8 @@
     Except for F1-BACKLOG, which needs the workers stopped, the queue is sampled during the run and until
     it is empty (scripts/queue-sampler.ps1, F5-QUEUE), into a file beside the result named -queue.json.
     pg_stat_statements and the MongoDB profiler cover the same run (scripts/profiling.ps1, F5-PROFILE),
-    into a file named -profile.json.
+    into a file named -profile.json. With the observability stack up, the Prometheus metrics of the measured
+    phase go to a file named -metrics.json (scripts/metrics.ps1, F5-METRICS).
 .EXAMPLE
     # Short rehearsal of E1.
     powershell -File scripts/run-load.ps1 -Scenario E1 -DurationSeconds 60 -WarmUpSeconds 10
@@ -104,6 +105,7 @@ if ($Scenario -eq 'F1-BACKLOG') {
 
 . (Join-Path $PSScriptRoot 'queue-sampler.ps1')
 . (Join-Path $PSScriptRoot 'profiling.ps1')
+. (Join-Path $PSScriptRoot 'metrics.ps1')
 # The whole run, warm-up included (F5-PROFILE).
 Start-Profiling $root
 $sampler = Start-QueueSampler $root
@@ -129,6 +131,9 @@ try {
         }
         $queueFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-queue.json"
         [IO.File]::WriteAllText($queueFile, ($queue | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding($false)))
+        # The measured phase: the warm-up is left out. The results are on the Docker VM's clock, as Prometheus is.
+        $measured = [long](1000 * (Get-Content $output -Raw | ConvertFrom-Json).durationSeconds)
+        Save-Metrics (Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-metrics.json") $name ($loadEndMs - $measured) $loadEndMs
         Write-Host "Queue: at load end $($queue.pending.atLoadEnd), empty after $($queue.pending.secondsToEmpty) s, max $($queue.pending.max) (stream max $($queue.stream.max)). Written $queueFile"
     }
 }
