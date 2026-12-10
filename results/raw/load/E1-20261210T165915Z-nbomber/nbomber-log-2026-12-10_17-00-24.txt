@@ -1,0 +1,19 @@
+2026-12-10 17:00:24.184 +00:00 [WRN] [ThreadId:11] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-10 17:00:24.238 +00:00 [INF] [ThreadId:11] NBomber 6.7.1 started a new session: 2026-12-10_17-00-24_5c722c4f
+2026-12-10 17:00:24.240 +00:00 [INF] [ThreadId:11] NBomber started as single node
+2026-12-10 17:00:24.243 +00:00 [INF] [ThreadId:11] License validation....
+2026-12-10 17:00:24.244 +00:00 [WRN] [ThreadId:11] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-10 17:00:24.255 +00:00 [INF] [ThreadId:11] Reports folder: /results/E1-20261210T165915Z-nbomber
+2026-12-10 17:00:24.256 +00:00 [INF] [ThreadId:11] Plugins: no plugins were loaded
+2026-12-10 17:00:24.256 +00:00 [INF] [ThreadId:11] Reporting sinks: no reporting sinks were loaded
+2026-12-10 17:00:24.257 +00:00 [INF] [ThreadId:11] Starting init...
+2026-12-10 17:00:24.265 +00:00 [INF] [ThreadId:11] Target scenarios: E1
+2026-12-10 17:00:24.268 +00:00 [INF] [ThreadId:11] Init finished
+2026-12-10 17:00:24.287 +00:00 [INF] [ThreadId:11] Starting warm up...
+2026-12-10 17:00:24.290 +00:00 [INF] [ThreadId:11] Warm up for scenarios: E1
+2026-12-10 17:00:24.295 +00:00 [INF] [ThreadId:11] Warm up duration: 00:00:10
+2026-12-10 17:00:35.316 +00:00 [INF] [ThreadId:17] Starting bombing...
+2026-12-10 17:01:38.326 +00:00 [INF] [ThreadId:15] Stopping scenarios...
+2026-12-10 17:01:38.329 +00:00 [INF] [ThreadId:15] Calculating final statistics...
+2026-12-10 17:01:38.681 +00:00 [INF] [ThreadId:15] Reports saved in folder: /results/E1-20261210T165915Z-nbomber
+2026-12-10 17:01:38.683 +00:00 [WRN] [ThreadId:15] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
