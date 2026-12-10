@@ -1,0 +1,7 @@
+# Diagnosis only (F5-E3-PROFILE): the API records the stages of every Redis command. It costs an
+# allocation per command; never in a measured run. Used by scripts/diagnose-load.ps1 -ProfileRedis:
+#   docker compose -f deploy/compose.h.yml -f deploy/compose.profile-redis.yml up -d --no-deps --force-recreate api
+services:
+  api:
+    environment:
+      Redis__ProfileCommands: "true"

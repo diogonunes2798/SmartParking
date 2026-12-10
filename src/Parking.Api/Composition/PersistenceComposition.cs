@@ -28,6 +28,11 @@ internal static class PersistenceComposition
                 services.AddSingleton(configuration.GetSection(RedisStreamSettings.SectionName).Get<RedisStreamSettings>() ?? new RedisStreamSettings());
                 services.AddSingleton(configuration.GetSection(RedisAvailabilitySettings.SectionName).Get<RedisAvailabilitySettings>() ?? new RedisAvailabilitySettings());
                 services.AddRedisInfrastructure(Required(configuration, "Redis"), ReadinessTag, CheckTimeout, configuration["Redis:TlsCaFile"]);
+                if (configuration.GetValue<bool>("Redis:ProfileCommands"))
+                {
+                    services.AddRedisCommandProfiling();
+                }
+
                 // MongoDB first, then stream:occupancy (spec section 7.1).
                 services.AddOccupancyStreamPublishing();
                 // Ingestion needs the variant's event store; V-PG and V-MG wire it in F6.

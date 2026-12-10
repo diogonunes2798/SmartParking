@@ -54,6 +54,11 @@ function Save-Metrics([string] $Path, [string] $Run, [long] $StartMs, [long] $En
         threadPoolThreadsMax = "max by (job, instance) (max_over_time(dotnet_thread_pool_thread_count[$w]))"
         kestrelQueuedMax     = "max by (job, instance) (max_over_time(kestrel_queued_connections[$w]))"
         gcPauseSeconds       = "sum by (job, instance) (increase(dotnet_gc_pause_time_seconds_total[$w]))"
+        httpOver250msShare   = "1 - sum by (job, http_route) (increase(http_server_request_duration_seconds_bucket{le=`"0.25`"}[$w])) / sum by (job, http_route) (increase(http_server_request_duration_seconds_count[$w]))"
+        # Only when the Redis commands are profiled (F5-E3-PROFILE); empty otherwise.
+        redisCommands        = "sum by (command) (increase(parking_redis_command_phase_seconds_count{phase=`"elapsed`"}[$w]))"
+        redisPhaseP95Seconds = "histogram_quantile(0.95, sum by (le, command, phase) (increase(parking_redis_command_phase_seconds_bucket[$w])))"
+        redisSlowByPhase     = "sum by (command, phase) (increase(parking_redis_command_slow_total[$w]))"
     }
     $values = [ordered]@{}
     foreach ($name in $queries.Keys) { $values[$name] = Invoke-PrometheusQuery $queries[$name] $EndMs }

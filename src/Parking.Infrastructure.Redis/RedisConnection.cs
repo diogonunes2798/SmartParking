@@ -8,7 +8,7 @@ namespace Parking.Infrastructure.Redis;
 /// Redis still yields a multiplexer that reconnects in the background; a connect that throws
 /// (bad configuration) is not cached, so the next call tries again.
 /// </summary>
-internal sealed class RedisConnection(ConfigurationOptions options) : IAsyncDisposable, IDisposable
+internal sealed class RedisConnection(ConfigurationOptions options, Action<IConnectionMultiplexer>? onOpened = null) : IAsyncDisposable, IDisposable
 {
     private readonly SemaphoreSlim gate = new(1, 1);
     private IConnectionMultiplexer? connection;
@@ -26,6 +26,7 @@ internal sealed class RedisConnection(ConfigurationOptions options) : IAsyncDisp
             if (connection is null)
             {
                 var opened = await ConnectionMultiplexer.ConnectAsync(options);
+                onOpened?.Invoke(opened);
                 Volatile.Write(ref connection, opened);
             }
 

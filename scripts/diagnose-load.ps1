@@ -18,7 +18,9 @@ param(
     [string] $Dataset = 'day1',
     [ValidateRange(30, 3600)] [int] $DurationSeconds = 120,
     [ValidateRange(1, 3600)] [int] $WarmUpSeconds = 30,
-    [int] $Seed = 20261208
+    [int] $Seed = 20261208,
+    # The API records the stages of every Redis command too (F5-E3-PROFILE, deploy/compose.profile-redis.yml).
+    [switch] $ProfileRedis
 )
 
 $ErrorActionPreference = 'Stop'
@@ -55,6 +57,11 @@ function Get-Share([object[]] $Items, [scriptblock] $Test) {
 & docker compose -f $compose stop api workers-1 workers-2 workers-3 workers-4 | Out-Null
 & powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset $Dataset | Out-Null
 if ($LASTEXITCODE -ne 0) { throw "Restoring $Dataset failed." }
+if ($ProfileRedis) {
+    # The API alone is recreated with the profiling on; the next restore undoes it.
+    & docker compose -f $compose -f (Join-Path $root 'deploy\compose.profile-redis.yml') up --detach --no-deps --force-recreate --wait api
+    if ($LASTEXITCODE -ne 0) { throw 'Recreating the API with profiling failed.' }
+}
 
 Invoke-Redis CONFIG SET latency-monitor-threshold 2 | Out-Null
 Invoke-Redis LATENCY RESET | Out-Null

@@ -31,7 +31,8 @@ public static class RedisServiceCollectionExtensions
         var options = RedisOptionsFactory.Create(connectionString, tlsCaFile);
 
         // A factory registration, so the container disposes the connection at shutdown.
-        services.AddSingleton(_ => new RedisConnection(options));
+        // The profiler is there only when AddRedisCommandProfiling was called.
+        services.AddSingleton(provider => new RedisConnection(options, provider.GetService<RedisCommandProfiler>() is { } profiler ? profiler.Attach : null));
         services.AddHostedService<RedisWarmUp>();
         services.TryAddSingleton(new RedisStreamSettings());
         services.TryAddSingleton<IEventBus, RedisEventBus>();
@@ -42,6 +43,17 @@ public static class RedisServiceCollectionExtensions
         services.AddHealthChecks()
             .AddCheck<RedisHealthCheck>("redis", failureStatus: null, tags: [readinessTag], timeout: checkTimeout);
 
+        return services;
+    }
+
+    /// <summary>
+    /// Diagnosis only (F5-E3-PROFILE): records the stages of every command of the connection that
+    /// <see cref="AddRedisInfrastructure"/> registers. Without this call the connection has no profiler.
+    /// </summary>
+    public static IServiceCollection AddRedisCommandProfiling(this IServiceCollection services)
+    {
+        services.AddSingleton<RedisCommandProfiler>();
+        services.AddHostedService(provider => provider.GetRequiredService<RedisCommandProfiler>());
         return services;
     }
 
