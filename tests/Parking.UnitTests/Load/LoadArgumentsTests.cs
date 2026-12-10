@@ -95,4 +95,31 @@ public sealed class LoadArgumentsTests
             File.Delete(existing);
         }
     }
+
+    [Fact]
+    public void TryParse_RampWithItsRate_ReadsIt()
+    {
+        string[] args = [.. Required.Select(a => a == "E1" ? "F1-RAMP" : a), "--rate", "255"];
+
+        var ok = LoadArguments.TryParse(args, out var options, out _);
+
+        Assert.True(ok);
+        Assert.Equal(255m, options!.Rate);
+    }
+
+    [Theory]
+    [InlineData("F1-RAMP", null)]
+    [InlineData("F1-RAMP", "0")]
+    [InlineData("F1-RAMP", "fast")]
+    // The rates of the specification's scenarios are not for the command line to change.
+    [InlineData("E2", "255")]
+    public void TryParse_RateThatDoesNotFitTheScenario_Refuses(string scenario, string? rate)
+    {
+        string[] args = [.. Required.Select(a => a == "E1" ? scenario : a), .. rate is null ? Array.Empty<string>() : ["--rate", rate]];
+
+        var ok = LoadArguments.TryParse(args, out _, out var error);
+
+        Assert.False(ok);
+        Assert.Contains("--rate", error, StringComparison.Ordinal);
+    }
 }

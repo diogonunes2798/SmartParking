@@ -12,10 +12,15 @@
 .EXAMPLE
     # Short rehearsal of E1.
     powershell -File scripts/run-load.ps1 -Scenario E1 -DurationSeconds 60 -WarmUpSeconds 10
+.EXAMPLE
+    # One step of the ramp of F1 (scripts/run-ramp.ps1 runs them all).
+    powershell -File scripts/run-load.ps1 -Scenario F1-RAMP -Rate 170 -Seed 20261301
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3', 'F1-BACKLOG')] [string] $Scenario,
+    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3', 'F1-BACKLOG', 'F1-RAMP')] [string] $Scenario,
+    # Sensor deliveries per second of a ramp step; only F1-RAMP takes it.
+    [ValidateRange(1, 5000)] [int] $Rate,
     [int] $Seed = 20261204,   # never the datasets' own seed, 20261203: the event ids would repeat the history's
     [ValidateRange(1, 86400)] [int] $DurationSeconds,
     [ValidateRange(1, 86400)] [int] $WarmUpSeconds,
@@ -54,11 +59,11 @@ $output = Join-Path $OutputDirectory "$Scenario-$([DateTimeOffset]::UtcNow.ToStr
 # so the API is reached as https://api:8443 with the CA of the stack. Its results folder is mounted at /results.
 $name = [IO.Path]::GetFileName($output)
 
-# E2 and E3 add availability reads and session opens (F5-LOAD-MIX). A session open needs a driver, one of the driver's vehicles
+# E2, E3 and the ramp add availability reads and session opens (F5-LOAD-MIX). A session open needs a driver, one of the driver's vehicles
 # and a free slot, which the API does not list: the ids are read from the restored dataset, in a fixed order, into a file beside
 # the result. Ids only, no personal data.
 $poolArguments = @()
-if ($Scenario -in 'E2', 'E3') {
+if ($Scenario -in 'E2', 'E3', 'F1-RAMP') {
     $sql = @'
 WITH v AS (
   SELECT ve.user_id, ve.id AS vehicle_id, row_number() OVER (ORDER BY ve.id) AS n
@@ -82,6 +87,7 @@ $arguments = @(
     '--scenario', $Scenario, '--base-url', 'https://api:8443', '--ca', '/tls/ca.crt',
     '--clock-offset', $offset, '--seed', $Seed, '--commit', $commit, '--out', "/results/$name")
 $arguments += $poolArguments
+if ($PSBoundParameters.ContainsKey('Rate')) { $arguments += @('--rate', $Rate) }
 if ($changes) { $arguments += '--uncommitted' }
 if ($PSBoundParameters.ContainsKey('DurationSeconds')) { $arguments += @('--duration-seconds', $DurationSeconds) }
 if ($PSBoundParameters.ContainsKey('WarmUpSeconds')) { $arguments += @('--warm-up-seconds', $WarmUpSeconds) }

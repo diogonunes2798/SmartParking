@@ -18,7 +18,7 @@ if (string.IsNullOrEmpty(key))
     return 2;
 }
 
-if (ScenarioDefinition.Find(options!.Scenario) is not { } found)
+if (ScenarioDefinition.Find(options!.Scenario, options.Rate) is not { } found)
 {
     await Console.Error.WriteLineAsync($"Scenario {options.Scenario} is not defined.");
     return 2;

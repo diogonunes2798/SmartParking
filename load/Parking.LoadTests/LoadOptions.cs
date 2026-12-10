@@ -14,4 +14,5 @@ internal sealed record LoadOptions(
     TimeSpan? Duration,
     TimeSpan? WarmUp,
     int LatePerMille,
-    FileInfo? Pool);
+    FileInfo? Pool,
+    decimal? Rate);
