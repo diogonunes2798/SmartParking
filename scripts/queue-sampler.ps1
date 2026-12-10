@@ -18,7 +18,7 @@ function Get-QueueSecret([string] $Root, [string] $Name) {
 function Start-QueueSampler([string] $Root) {
     $compose = Join-Path $Root 'deploy\compose.h.yml'
     $config = (& docker compose -f $compose config --format json | Out-String) | ConvertFrom-Json
-    $network = "$($config.name)_parking"
+    $network = $config.networks.parking.name
     $authority = (Join-Path $Root 'deploy\certs\ca.crt') + ':/ca.crt:ro'
     $suffix = [Guid]::NewGuid().ToString('N').Substring(0, 8)
     $sampler = [pscustomobject]@{ Mongo = "parking-queue-mongo-$suffix"; Redis = "parking-queue-redis-$suffix" }
@@ -33,9 +33,9 @@ while (true) { print(Date.now() + ' ' + events.countDocuments({ pending: true })
 while true; do
   now=$(date +%s%3N)
   reply=$(redis-cli -h redis-primary --tls --cacert /ca.crt XINFO GROUPS stream:occupancy)
-  lag=$(printf '%s\n' "$reply" | sed -n '/^lag$/{n;p;}')
-  pending=$(printf '%s\n' "$reply" | sed -n '/^pending$/{n;p;}')
-  echo "$now $(( ${lag:-0} + ${pending:-0} ))"
+  lag=$(printf '%s\n' $reply | sed -n '/^lag$/{n;p;}')
+  pending=$(printf '%s\n' $reply | sed -n '/^pending$/{n;p;}')
+  echo $now $(( ${lag:-0} + ${pending:-0} ))
   sleep 1
 done
 '@
@@ -48,6 +48,11 @@ done
         if ($LASTEXITCODE -ne 0) { throw 'Starting the MongoDB sampler failed.' }
         & docker run --detach --name $sampler.Redis --network $network -v $authority -e REDISCLI_AUTH $config.services.'redis-primary'.image sh -c ($redis -replace "`r", '') | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Starting the Redis sampler failed.' }
+    }
+    catch {
+        # A container that failed to start still exists.
+        Remove-QueueSampler $sampler
+        throw
     }
     finally {
         Remove-Item Env:MONGO_APP_PASSWORD, Env:REDISCLI_AUTH -ErrorAction SilentlyContinue
@@ -65,7 +70,10 @@ function Read-QueueSamples([string] $Container) {
 }
 
 function Remove-QueueSampler($Sampler) {
-    & docker rm --force $Sampler.Mongo $Sampler.Redis | Out-Null
+    # One at a time, and quietly: after a failed start one of them may not exist.
+    foreach ($container in $Sampler.Mongo, $Sampler.Redis) {
+        if (& docker ps --all --quiet --filter "name=^$container$") { & docker rm --force $container | Out-Null }
+    }
 }
 
 # Waits until the accepted events are all applied (a sample at zero taken after the call), or until the limit.
