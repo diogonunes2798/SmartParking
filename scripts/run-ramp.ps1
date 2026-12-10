@@ -22,6 +22,8 @@ Set-StrictMode -Version Latest
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $results = Join-Path $root 'results\raw\load'
 
+# The restore refuses while the application runs.
+& docker compose -f (Join-Path $root 'deploy\compose.h.yml') stop api workers-1 workers-2 workers-3 workers-4 | Out-Null
 & powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset $Dataset | Out-Host
 if ($LASTEXITCODE -ne 0) { throw "Restoring $Dataset failed." }
 
