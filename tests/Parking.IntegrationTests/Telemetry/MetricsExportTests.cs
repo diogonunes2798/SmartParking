@@ -50,29 +50,29 @@ public sealed class MetricsExportTests : IAsyncLifetime
         using var client = new HttpClient { BaseAddress = address };
         var count = await WaitForCountAsync(client, TimeSpan.FromSeconds(20));
         await host.StopAsync(Ct);
-        // At least one: the provider takes the application's meter from the whole process, so tests running beside this
-        // one add observations of their own.
-        Assert.NotNull(count);
-        Assert.True(int.Parse(count, CultureInfo.InvariantCulture) >= 1, $"count was {count}");
+        Assert.True(count >= 1, $"observations of at most 1 s: {count}");
     }
 
-    // The observations of the histogram that are at most 1 s, the bound of RNF-01.
-    private static async Task<string?> WaitForCountAsync(HttpClient client, TimeSpan limit)
+    // The observations of at most 1 s, the bound of RNF-01, once there is one or the time is up. The provider takes the
+    // application's meter from the whole process, so tests running beside this one add observations of their own, some
+    // longer than 1 s: the first export can hold only those.
+    private static async Task<int> WaitForCountAsync(HttpClient client, TimeSpan limit)
     {
-        var query = Uri.EscapeDataString("{__name__=~'parking_consistency_window.*_bucket', le=~'1|1[.]0', job='parking-test'}");
+        var query = Uri.EscapeDataString("{__name__=~'parking_consistency_window.*_bucket', le=~'1|1[.]0', job='parking-test', consumer='occupancy'}");
         var until = TimeProvider.System.GetUtcNow() + limit;
-        while (TimeProvider.System.GetUtcNow() < until)
+        var count = 0;
+        while (count < 1 && TimeProvider.System.GetUtcNow() < until)
         {
             using var answer = JsonDocument.Parse(await client.GetStringAsync(new Uri($"/api/v1/query?query={query}", UriKind.Relative), Ct));
             var series = answer.RootElement.GetProperty("data").GetProperty("result");
             if (series.GetArrayLength() > 0)
             {
-                return series[0].GetProperty("value")[1].GetString();
+                count = int.Parse(series[0].GetProperty("value")[1].GetString()!, CultureInfo.InvariantCulture);
             }
 
             await Task.Delay(TimeSpan.FromMilliseconds(500), Ct);
         }
 
-        return null;
+        return count;
     }
 }
