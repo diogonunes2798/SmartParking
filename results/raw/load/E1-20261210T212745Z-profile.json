@@ -1,0 +1,204 @@
+{
+    "run":  "E1-20261210T212745Z.json",
+    "postgresPrimary":  [
+                            {
+                                "queryid":  "-5139222690040673654",
+                                "calls":  5000,
+                                "total_ms":  1560.0,
+                                "mean_ms":  0.312,
+                                "rows":  5000,
+                                "query":  "SELECT s.id, s.firmware, s.model, s.slot_id, s.status, s.version, s.xmin\nFROM core.sensors AS s\nWHERE s.slot_id = $1\nORDER BY s.id"
+                            },
+                            {
+                                "queryid":  "-2976572256335739319",
+                                "calls":  1,
+                                "total_ms":  324.9,
+                                "mean_ms":  324.899,
+                                "rows":  30000,
+                                "query":  "INSERT INTO analytics.occupancy_hour\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT n.period_start, n.slot_id, n.park_id, n.zone_id, n.vehicle_type, n.occupied_ms / $10, n.available_ms / $11, n.transitions\nFROM unnest($1::timestamptz[], $2::uuid[], $3::uuid[], $4::uuid[], $5::text[], $6::bigint[], $7::bigint[], $8::int[], $9::boolean[])\n    AS n(period_start, slot_id, park_id, zone_id, vehicle_type, occupied_ms, available_ms, "
+                            },
+                            {
+                                "queryid":  "5508768761838436492",
+                                "calls":  1,
+                                "total_ms":  92.0,
+                                "mean_ms":  91.991,
+                                "rows":  5000,
+                                "query":  "INSERT INTO analytics.occupancy_day\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT date_trunc($4, period_start, $5), slot_id, park_id, zone_id, vehicle_type,\n       sum(occupied_seconds), sum(available_seconds), sum(transitions)\nFROM analytics.occupancy_hour\nWHERE slot_id = ANY($1)\n  AND period_start \u003e= date_trunc($6, $2::timestamptz, $7)\n  AND period_start \u003c (date_trunc($8, $3::timestamptz AT TIME ZONE $9) + interval $10) AT "
+                            },
+                            {
+                                "queryid":  "3187345890450349272",
+                                "calls":  1,
+                                "total_ms":  85.5,
+                                "mean_ms":  85.518,
+                                "rows":  5000,
+                                "query":  "INSERT INTO analytics.occupancy_week\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT date_trunc($4, period_start, $5), slot_id, park_id, zone_id, vehicle_type,\n       sum(occupied_seconds), sum(available_seconds), sum(transitions)\nFROM analytics.occupancy_day\nWHERE slot_id = ANY($1)\n  AND period_start \u003e= date_trunc($6, $2::timestamptz, $7)\n  AND period_start \u003c (date_trunc($8, $3::timestamptz AT TIME ZONE $9) + interval $10) AT "
+                            },
+                            {
+                                "queryid":  "3357092462328726004",
+                                "calls":  1,
+                                "total_ms":  70.6,
+                                "mean_ms":  70.618,
+                                "rows":  0,
+                                "query":  "UPDATE analytics.occupancy_hour AS t\nSET occupied_seconds = n.occupied_ms / $10, available_seconds = n.available_ms / $11, transitions = n.transitions\nFROM unnest($1::timestamptz[], $2::uuid[], $3::uuid[], $4::uuid[], $5::text[], $6::bigint[], $7::bigint[], $8::int[], $9::boolean[])\n    AS n(period_start, slot_id, park_id, zone_id, vehicle_type, occupied_ms, available_ms, transitions, can_create)\nWHERE t.period_start = n.period_start AND t.slot_id = n.slot_id"
+                            },
+                            {
+                                "queryid":  "3544278337386968096",
+                                "calls":  5705,
+                                "total_ms":  68.6,
+                                "mean_ms":  0.012,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            },
+                            {
+                                "queryid":  "723948177864304497",
+                                "calls":  1,
+                                "total_ms":  64.8,
+                                "mean_ms":  64.782,
+                                "rows":  5000,
+                                "query":  "INSERT INTO analytics.occupancy_month\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT date_trunc($4, period_start, $5), slot_id, park_id, zone_id, vehicle_type,\n       sum(occupied_seconds), sum(available_seconds), sum(transitions)\nFROM analytics.occupancy_day\nWHERE slot_id = ANY($1)\n  AND period_start \u003e= date_trunc($6, $2::timestamptz, $7)\n  AND period_start \u003c (date_trunc($8, $3::timestamptz AT TIME ZONE $9) + interval $10) AT"
+                            },
+                            {
+                                "queryid":  "5904632715604130488",
+                                "calls":  1,
+                                "total_ms":  38.9,
+                                "mean_ms":  38.901,
+                                "rows":  0,
+                                "query":  "DELETE FROM messaging.inbox\nWHERE message_id IN (\n  SELECT i.message_id FROM messaging.inbox i\n  WHERE NOT EXISTS (SELECT $3 FROM messaging.outbox o WHERE o.id = i.message_id)\n  GROUP BY i.message_id\n  HAVING bool_and(i.stream_ms IS NOT NULL AND i.stream_ms \u003c $1)\n  LIMIT $2)"
+                            },
+                            {
+                                "queryid":  "8556695935329207323",
+                                "calls":  5,
+                                "total_ms":  36.6,
+                                "mean_ms":  7.318,
+                                "rows":  25000,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, se.id\nFROM core.slots s\nJOIN core.parks p ON p.id = s.park_id\nLEFT JOIN core.sensors se ON se.slot_id = s.id AND se.status = $1"
+                            },
+                            {
+                                "queryid":  "6832134225574229337",
+                                "calls":  3,
+                                "total_ms":  14.2,
+                                "mean_ms":  4.737,
+                                "rows":  15000,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, s.vehicle_type, s.is_active FROM core.slots s JOIN core.parks p ON p.id = s.park_id"
+                            },
+                            {
+                                "queryid":  "7271047683214448113",
+                                "calls":  50,
+                                "total_ms":  13.0,
+                                "mean_ms":  0.259,
+                                "rows":  5000,
+                                "query":  "SELECT s.id, s.code, s.is_active, s.park_id, s.vehicle_type, s.version, s.xmin\nFROM core.slots AS s\nWHERE s.park_id = $1\nORDER BY s.code"
+                            },
+                            {
+                                "queryid":  "7596166794855108636",
+                                "calls":  585,
+                                "total_ms":  6.4,
+                                "mean_ms":  0.011,
+                                "rows":  0,
+                                "query":  "SELECT id, type, payload::text, occurred_at, attempts\nFROM messaging.outbox\nWHERE published_at IS NULL\nORDER BY occurred_at, id\nLIMIT $1\nFOR UPDATE SKIP LOCKED"
+                            },
+                            {
+                                "queryid":  "10391602965542377",
+                                "calls":  588,
+                                "total_ms":  2.6,
+                                "mean_ms":  0.004,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            },
+                            {
+                                "queryid":  "7639671475709783333",
+                                "calls":  1,
+                                "total_ms":  1.1,
+                                "mean_ms":  1.138,
+                                "rows":  1,
+                                "query":  "SELECT pg_stat_statements_reset()"
+                            },
+                            {
+                                "queryid":  "6097083398544187049",
+                                "calls":  588,
+                                "total_ms":  0.3,
+                                "mean_ms":  0.001,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            },
+                            {
+                                "queryid":  "-3688696628780506391",
+                                "calls":  57,
+                                "total_ms":  0.2,
+                                "mean_ms":  0.003,
+                                "rows":  57,
+                                "query":  "SELECT $1"
+                            },
+                            {
+                                "queryid":  "-3647227711922516901",
+                                "calls":  3,
+                                "total_ms":  0.2,
+                                "mean_ms":  0.056,
+                                "rows":  3,
+                                "query":  "INSERT INTO analytics.aggregation_state (id, aggregated_from, aggregated_until, received_watermark)\nVALUES ($4, $1, $2, $3)\nON CONFLICT (id) DO UPDATE\nSET aggregated_from = $1, aggregated_until = $2, received_watermark = $3"
+                            },
+                            {
+                                "queryid":  "-825400675189340368",
+                                "calls":  1,
+                                "total_ms":  0.2,
+                                "mean_ms":  0.160,
+                                "rows":  1,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, se.id\nFROM core.slots s\nJOIN core.parks p ON p.id = s.park_id\nLEFT JOIN core.sensors se ON se.slot_id = s.id AND se.status = $2 WHERE s.id = $1"
+                            },
+                            {
+                                "queryid":  "6729981613326879220",
+                                "calls":  1,
+                                "total_ms":  0.1,
+                                "mean_ms":  0.146,
+                                "rows":  50,
+                                "query":  "SELECT p.id, p.capacity, p.name, p.operator_id, p.type, p.version, p.zone_id, p.xmin, p.latitude, p.longitude\nFROM core.parks AS p\nORDER BY p.name, p.id"
+                            },
+                            {
+                                "queryid":  "1725946577019549741",
+                                "calls":  5,
+                                "total_ms":  0.0,
+                                "mean_ms":  0.009,
+                                "rows":  0,
+                                "query":  "SELECT o.id, o.type, o.payload::text, o.occurred_at, o.attempts, o.published_at\nFROM messaging.outbox o\nWHERE o.published_at IS NOT NULL\n  AND o.published_at \u003c $1\n  AND ($2::timestamptz IS NULL OR (o.published_at, o.id) \u003e ($2::timestamptz, $3::uuid))\n  AND EXISTS (\n    SELECT $6 FROM unnest($4::text[]) AS c(name)\n    WHERE NOT EXISTS (SELECT $7 FROM messaging.inbox i WHERE i.consumer = c.name AND i.message_id = o.id))\nORDER BY o.published_at, o.id\nLIMIT $5"
+                            },
+                            {
+                                "queryid":  "-2501254959121218321",
+                                "calls":  3,
+                                "total_ms":  0.0,
+                                "mean_ms":  0.012,
+                                "rows":  3,
+                                "query":  "SELECT aggregated_from, aggregated_until, received_watermark, archived_before FROM analytics.aggregation_state"
+                            },
+                            {
+                                "queryid":  "1103459079104774218",
+                                "calls":  1,
+                                "total_ms":  0.0,
+                                "mean_ms":  0.033,
+                                "rows":  1,
+                                "query":  "UPDATE analytics.aggregation_state SET archived_before = GREATEST(archived_before, $1) RETURNING archived_before"
+                            },
+                            {
+                                "queryid":  "-2280118727415717080",
+                                "calls":  5,
+                                "total_ms":  0.0,
+                                "mean_ms":  0.004,
+                                "rows":  0,
+                                "query":  "DELETE FROM messaging.outbox\nWHERE id IN (\n  SELECT o.id FROM messaging.outbox o\n  WHERE o.published_at IS NOT NULL\n    AND NOT EXISTS (\n      SELECT $3 FROM unnest($1::text[]) AS c(name)\n      WHERE NOT EXISTS (SELECT $4 FROM messaging.inbox i WHERE i.consumer = c.name AND i.message_id = o.id))\n  ORDER BY o.published_at, o.id\n  LIMIT $2)"
+                            },
+                            {
+                                "queryid":  "1236136978863254101",
+                                "calls":  1,
+                                "total_ms":  0.0,
+                                "mean_ms":  0.012,
+                                "rows":  0,
+                                "query":  "SELECT id, state, file_name, document_count, sha256, boundary FROM analytics.archive_batches WHERE state IN ($1 /*, ... */) ORDER BY created_at, id"
+                            }
+                        ],
+    "mongoPrimary":  {
+                         "slowms":  100,
+                         "sizeMb":  32,
+                         "shapes":  [
+
+                                    ]
+                     }
+}
