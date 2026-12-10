@@ -2,6 +2,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Npgsql;
 using OpenTelemetry;
+using OpenTelemetry.Exporter;
 using OpenTelemetry.Metrics;
 using OpenTelemetry.Resources;
 using OpenTelemetry.Trace;
@@ -12,9 +13,10 @@ namespace Parking.Telemetry;
 /// <summary>
 /// The OpenTelemetry registration shared by the API and the Workers host (spec section 11: one
 /// trace per event). It registers the application's sources by name, Npgsql's and the runtime
-/// metrics; the API adds ASP.NET Core's instrumentation through the callbacks. Export is OTLP and
-/// only when <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is set (compose sets it to the Prometheus and
-/// collector endpoints of the observability stack), so a host without a backend exports nothing.
+/// metrics; the API adds ASP.NET Core's instrumentation through the callbacks. Export is OTLP:
+/// every signal to a collector when <c>OTEL_EXPORTER_OTLP_ENDPOINT</c> is set; the metrics alone,
+/// over HTTP/protobuf, when <c>OTEL_EXPORTER_OTLP_METRICS_ENDPOINT</c> is (Prometheus's OTLP
+/// receiver takes nothing else, F5-OBS); a host with neither exports nothing.
 /// </summary>
 public static class TelemetryComposition
 {
@@ -49,6 +51,15 @@ public static class TelemetryComposition
         if (!string.IsNullOrWhiteSpace(configuration["OTEL_EXPORTER_OTLP_ENDPOINT"]))
         {
             telemetry.UseOtlpExporter();
+        }
+        else if (configuration["OTEL_EXPORTER_OTLP_METRICS_ENDPOINT"] is { } metricsEndpoint && !string.IsNullOrWhiteSpace(metricsEndpoint))
+        {
+            // The endpoint is the signal's own, used as it is. The interval comes from OTEL_METRIC_EXPORT_INTERVAL.
+            telemetry.WithMetrics(metrics => metrics.AddOtlpExporter(options =>
+            {
+                options.Protocol = OtlpExportProtocol.HttpProtobuf;
+                options.Endpoint = new Uri(metricsEndpoint);
+            }));
         }
 
         return services;
