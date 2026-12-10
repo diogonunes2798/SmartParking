@@ -1,4 +1,5 @@
 using System.Net;
+using Microsoft.Extensions.Time.Testing;
 using Parking.LoadTests;
 using Parking.Simulator.Anomalies;
 
@@ -6,6 +7,24 @@ namespace Parking.UnitTests.Load;
 
 public sealed class RunTallyTests
 {
+    [Fact]
+    public void EventStarted_ManyEvents_KeepsWhenTheLastOneWasSent()
+    {
+        var clock = new FakeTimeProvider(new DateTimeOffset(2026, 12, 10, 12, 0, 0, TimeSpan.Zero));
+        var tally = new RunTally(clock: clock);
+        Assert.Null(tally.LastEventSentAt);
+
+        tally.EventStarted();
+        clock.Advance(TimeSpan.FromSeconds(90));
+        tally.EventStarted();
+        clock.Advance(TimeSpan.FromSeconds(30));
+        // A request of the mix is not an event of the queue.
+        tally.Started();
+
+        Assert.Equal(new DateTimeOffset(2026, 12, 10, 12, 1, 30, TimeSpan.Zero), tally.LastEventSentAt);
+        Assert.Equal(3, tally.Unanswered);
+    }
+
     [Fact]
     public void Record_MixedKinds_CountsEachAgainstItsOwnKind()
     {

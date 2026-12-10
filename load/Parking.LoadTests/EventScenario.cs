@@ -61,7 +61,7 @@ internal sealed class EventScenario(
             Content = new StringContent(delivery.Body, Encoding.UTF8, "application/json"),
         };
         request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", sensorToken.Current);
-        tally.Started();
+        tally.EventStarted();
         try
         {
             // Not cancelled when the scenario ends: a request in flight gets its answer, which the tally records, instead of a

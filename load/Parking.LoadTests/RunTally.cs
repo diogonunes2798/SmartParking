@@ -7,7 +7,7 @@ namespace Parking.LoadTests;
 /// What each kind of request got, against what it was owed: the five kinds of sensor delivery and, in E2 and E3, the
 /// availability reads and the session opens of the mix. Thread safe.
 /// </summary>
-internal sealed class RunTally(IReadOnlySet<Guid>? duplicated = null)
+internal sealed class RunTally(IReadOnlySet<Guid>? duplicated = null, TimeProvider? clock = null)
 {
     public const string Availability = "Availability";
     public const string SessionOpen = "SessionOpen";
@@ -21,10 +21,25 @@ internal sealed class RunTally(IReadOnlySet<Guid>? duplicated = null)
     // The two answers of an event sent twice, [original, copy]; 0 until answered. Judged together, in the totals.
     private readonly Dictionary<Guid, int[]> pairs = (duplicated ?? new HashSet<Guid>()).ToDictionary(id => id, _ => new int[2]);
 
+    private long lastEventSent;
     private long started;
     private long finished;
 
     public void Started() => Interlocked.Increment(ref started);
+
+    /// <summary>A sensor delivery is being sent: the last one marks the end of the load for the queue measurement (F5-QUEUE).</summary>
+    public void EventStarted()
+    {
+        Started();
+        var now = (clock ?? TimeProvider.System).GetUtcNow().UtcTicks;
+        // The latest wins, whatever order the threads arrive in.
+        long seen;
+        while ((seen = Interlocked.Read(ref lastEventSent)) < now && Interlocked.CompareExchange(ref lastEventSent, now, seen) != seen)
+        {
+        }
+    }
+
+    public DateTimeOffset? LastEventSentAt => Interlocked.Read(ref lastEventSent) is var ticks and > 0 ? new DateTimeOffset(ticks, TimeSpan.Zero) : null;
 
     /// <summary>Waits for the requests still in flight when the scenario ended, as long as the client may take.</summary>
     public async Task WaitForAnswersAsync(TimeSpan limit)

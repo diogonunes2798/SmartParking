@@ -99,6 +99,7 @@ var report = new
     simulatedRunStart = runStarted.ToString("O"),
     clockOffset = options.ClockOffset.ToString("c"),
     deliveriesPerSecond = definition.EventsPerSecond,
+    lastEventSentAtUtc = tally.LastEventSentAt?.ToString("O"),
     warmUpSeconds = definition.WarmUp.TotalSeconds,
     durationSeconds = definition.Duration.TotalSeconds,
     slots = catalogue.Count,

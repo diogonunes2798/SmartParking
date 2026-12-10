@@ -9,6 +9,8 @@
     environment of the load container only. The result goes to results/raw/load/ as a new file, with the
     commit, the seed, the start and the sha256 of the plan; the NBomber report goes beside it.
     Without -DurationSeconds and -WarmUpSeconds the scenario runs as the specification defines it.
+    Except for F1-BACKLOG, which needs the workers stopped, the queue is sampled during the run and until
+    it is empty (scripts/queue-sampler.ps1, F5-QUEUE), into a file beside the result named -queue.json.
 .EXAMPLE
     # Short rehearsal of E1.
     powershell -File scripts/run-load.ps1 -Scenario E1 -DurationSeconds 60 -WarmUpSeconds 10
@@ -93,5 +95,37 @@ if ($PSBoundParameters.ContainsKey('DurationSeconds')) { $arguments += @('--dura
 if ($PSBoundParameters.ContainsKey('WarmUpSeconds')) { $arguments += @('--warm-up-seconds', $WarmUpSeconds) }
 if ($PSBoundParameters.ContainsKey('LatePerMille')) { $arguments += @('--late-per-mille', $LatePerMille) }
 
-& docker @arguments
-exit $LASTEXITCODE
+if ($Scenario -eq 'F1-BACKLOG') {
+    & docker @arguments
+    exit $LASTEXITCODE
+}
+
+. (Join-Path $PSScriptRoot 'queue-sampler.ps1')
+$sampler = Start-QueueSampler $root
+try {
+    & docker @arguments
+    $loadExit = $LASTEXITCODE
+    if (Test-Path $output) {
+        Wait-QueueEmpty $sampler
+        $loadEnd = [string](Get-Content $output -Raw | ConvertFrom-Json).lastEventSentAtUtc
+        $loadEndMs = [DateTimeOffset]::Parse($loadEnd, [Globalization.CultureInfo]::InvariantCulture).ToUnixTimeMilliseconds()
+        $pendingSamples = Read-QueueSamples $sampler.Mongo
+        $streamSamples = Read-QueueSamples $sampler.Redis
+        $queue = [ordered]@{
+            run              = $name
+            commit           = $commit
+            loadEndedAtUtc   = $loadEnd
+            pending          = Measure-Queue $pendingSamples $loadEndMs
+            stream           = Measure-Queue $streamSamples $loadEndMs
+            pendingSamples   = $pendingSamples
+            streamSamples    = $streamSamples
+        }
+        $queueFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-queue.json"
+        [IO.File]::WriteAllText($queueFile, ($queue | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding($false)))
+        Write-Host "Queue: at load end $($queue.pending.atLoadEnd), empty after $($queue.pending.secondsToEmpty) s, max $($queue.pending.max) (stream max $($queue.stream.max)). Written $queueFile"
+    }
+}
+finally {
+    Remove-QueueSampler $sampler
+}
+exit $loadExit
