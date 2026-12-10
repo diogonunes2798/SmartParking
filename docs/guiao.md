@@ -378,7 +378,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** histórico carregado e reposto a partir da cópia.
 - [x] **8. NBomber** com modelo aberto: E1, E2, E3 e rampa F1. Confirmar a licença.
   **Pronto:** cada cenário arranca num ensaio curto.
-- [ ] **9. Observabilidade:** Prometheus, Grafana, cAdvisor, `pg_stat_statements` e *profiler*.  
+- [x] **9. Observabilidade:** Prometheus, Grafana, cAdvisor, `pg_stat_statements` e *profiler*.  
   **Skills:** `opentelemetry`, `docker`  
   **Pronto:** métricas visíveis durante um ensaio.
 - [ ] **10. `scripts/run-scenario.ps1`:** repor, carregar, aquecer 5 min, medir, recolher, verificar integridade e gravar em `results/raw/<cenário>/<variante>/<repetição>/` com versões, semente e *hash* do commit.
