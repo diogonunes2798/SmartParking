@@ -1,0 +1,19 @@
+2026-12-10 23:40:32.174 +00:00 [WRN] [ThreadId:5] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-10 23:40:32.209 +00:00 [INF] [ThreadId:5] NBomber 6.7.1 started a new session: 2026-12-10_23-40-32_a62b2163
+2026-12-10 23:40:32.211 +00:00 [INF] [ThreadId:5] NBomber started as single node
+2026-12-10 23:40:32.212 +00:00 [INF] [ThreadId:5] License validation....
+2026-12-10 23:40:32.213 +00:00 [WRN] [ThreadId:5] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-10 23:40:32.223 +00:00 [INF] [ThreadId:5] Reports folder: /results/F1-RAMP-20261210T233925Z-nbomber
+2026-12-10 23:40:32.224 +00:00 [INF] [ThreadId:5] Plugins: no plugins were loaded
+2026-12-10 23:40:32.224 +00:00 [INF] [ThreadId:5] Reporting sinks: no reporting sinks were loaded
+2026-12-10 23:40:32.225 +00:00 [INF] [ThreadId:5] Starting init...
+2026-12-10 23:40:32.232 +00:00 [INF] [ThreadId:5] Target scenarios: F1-RAMP, F1-RAMP-availability, F1-RAMP-sessions
+2026-12-10 23:40:32.235 +00:00 [INF] [ThreadId:5] Init finished
+2026-12-10 23:40:32.250 +00:00 [INF] [ThreadId:5] Starting warm up...
+2026-12-10 23:40:32.252 +00:00 [INF] [ThreadId:5] Warm up for scenarios: F1-RAMP, F1-RAMP-availability, F1-RAMP-sessions
+2026-12-10 23:40:32.254 +00:00 [INF] [ThreadId:5] Warm up duration: 00:00:30
+2026-12-10 23:41:03.308 +00:00 [INF] [ThreadId:16] Starting bombing...
+2026-12-10 23:43:07.319 +00:00 [INF] [ThreadId:12] Stopping scenarios...
+2026-12-10 23:43:07.323 +00:00 [INF] [ThreadId:12] Calculating final statistics...
+2026-12-10 23:43:07.731 +00:00 [INF] [ThreadId:11] Reports saved in folder: /results/F1-RAMP-20261210T233925Z-nbomber
+2026-12-10 23:43:07.732 +00:00 [WRN] [ThreadId:11] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
