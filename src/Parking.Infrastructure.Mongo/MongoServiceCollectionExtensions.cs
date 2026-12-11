@@ -3,6 +3,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using MongoDB.Driver;
 using Parking.Application.Analytics;
 using Parking.Application.Auditing;
+using Parking.Application.Availability;
 using Parking.Application.Ingestion;
 using Parking.Application.Lifecycle;
 using Parking.Application.Messaging;
@@ -106,6 +107,38 @@ public static class MongoServiceCollectionExtensions
         services.AddScoped<ITariffRepository, MongoTariffRepository>();
         services.AddScoped<ISessionRepository, MongoSessionRepository>();
         services.AddScoped<IUserDirectory, MongoUserDirectory>();
+        return services;
+    }
+
+
+    /// <summary>
+    /// V-MG: events with the state of their slot, the lookup of a slot and the bulk load of a history. Call
+    /// after <see cref="AddMongoInfrastructure"/>, whose event store H uses.
+    /// </summary>
+    public static IServiceCollection AddMongoMonolithicIngestion(this IServiceCollection services)
+    {
+        services.Replace(ServiceDescriptor.Singleton<IOccupancyEventStore, MongoMonolithicEventStore>());
+        services.AddSingleton<ITopologySource, MongoTopologySource>();
+        services.AddSingleton<IOccupancyEventImport, MongoMonolithicEventImport>();
+        return services;
+    }
+
+    /// <summary>V-MG: availability and nearby parks counted on each query (decision 49a).</summary>
+    public static IServiceCollection AddMongoMonolithicAvailability(this IServiceCollection services)
+    {
+        services.AddSingleton<IAvailabilityReadModel, MongoAvailabilityReadModel>();
+        services.AddSingleton<INearbyParks, MongoNearbyParks>();
+        return services;
+    }
+
+    /// <summary>V-MG: the summaries, the reports over them and the records of the archive.</summary>
+    public static IServiceCollection AddMongoMonolithicAnalytics(this IServiceCollection services)
+    {
+        services.TryAddSingleton(TimeProvider.System);
+        services.AddSingleton<IOccupancySummaryStore, MongoOccupancySummaryStore>();
+        services.AddSingleton<IAnalyticsReports, MongoAnalyticsReports>();
+        services.AddSingleton<IAnalyticsSlotSource, MongoAnalyticsSlotSource>();
+        services.AddSingleton<IArchiveCatalog, MongoArchiveCatalog>();
         return services;
     }
 

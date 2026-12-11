@@ -72,6 +72,12 @@ internal static class WorkerComposition
             case "VMG":
                 services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
                 services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout, configuration["Mongo:TlsCaFile"]);
+                // As in V-PG, only the aggregation and the lifecycle; rejected events expire by their TTL index.
+                services.AddMongoMonolithicIngestion();
+                services.AddMongoMonolithicCommands();
+                services.AddMongoMonolithicAnalytics();
+                services.AddAggregation(configuration, configuration.GetValue("Workers:Singletons", true));
+                services.AddMongoArchive();
                 break;
             case var other:
                 throw new InvalidOperationException($"Persistence:Variant must be one of H, VPG, VMG; got '{other}'.");

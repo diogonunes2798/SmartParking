@@ -18,5 +18,13 @@ internal static class MonolithicCollections
     public const string PaymentMethods = "payment_methods";
     public const string AuditEntries = "audit_entries";
 
+    /// <summary>The latest state of each slot, written with its event.</summary>
+    public const string SlotState = "slot_state";
+
+    public const string AggregationState = "aggregation_state";
+    public const string ArchiveBatches = "archive_batches";
+
+    public static string Occupancy(string level) => $"occupancy_{level}";
+
     public static string Revenue(string level) => $"revenue_{level}";
 }

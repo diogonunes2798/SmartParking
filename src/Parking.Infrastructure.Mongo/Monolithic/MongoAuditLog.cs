@@ -1,6 +1,7 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MongoDB.Bson;
+using MongoDB.Bson.Serialization;
 using Parking.Application.Auditing;
 
 namespace Parking.Infrastructure.Mongo.Monolithic;
@@ -25,7 +26,8 @@ internal sealed class MongoAuditLog(MongoCommandContext context) : IAuditLog
             { "action", record.Action },
             { "entityType", record.EntityType },
             { "entityId", MongoFilters.Uuid(record.EntityId) },
-            { "data", BsonDocument.Parse(JsonSerializer.Serialize(record.Details, record.Details.GetType(), Options)) },
+            // Any JSON value: some details are a list.
+            { "data", BsonSerializer.Deserialize<BsonValue>(JsonSerializer.Serialize(record.Details, record.Details.GetType(), Options)) },
         });
     }
 }

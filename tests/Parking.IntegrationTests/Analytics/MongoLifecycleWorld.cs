@@ -8,7 +8,7 @@ using Parking.IntegrationTests.Fixtures;
 namespace Parking.IntegrationTests.Analytics;
 
 /// <summary>
-/// Variant H. The TTL index is dropped, so what the lifecycle marked stays readable; the TTL monitor itself
+/// H and V-MG, whose event logs are the same collection. The TTL index is dropped, so what the lifecycle marked stays readable; the TTL monitor itself
 /// is MongoDB's and <see cref="ExpireNowAsync"/> stands in for it.
 /// </summary>
 internal sealed class MongoLifecycleWorld : LifecycleWorld
@@ -19,11 +19,12 @@ internal sealed class MongoLifecycleWorld : LifecycleWorld
         mongo.Client.GetDatabase(Aggregation.MongoDatabase).GetCollection<BsonDocument>("occupancy_events");
 
     public static async Task<MongoLifecycleWorld> CreateAsync(
-        PostgresFixture postgres, MongoFixture mongo, RedisFixture redis, int slots, bool enabled, Action<IServiceCollection>? configure)
+        PostgresFixture postgres, MongoFixture mongo, RedisFixture redis, int slots, bool enabled, Action<IServiceCollection>? configure,
+        string variant = "H")
     {
         var world = new MongoLifecycleWorld { mongo = mongo };
         var aggregation = await AggregationWorld.CreateAsync(
-            postgres, mongo, redis, Now, settings: world.Settings(enabled), configure: configure);
+            postgres, mongo, redis, Now, settings: world.Settings(enabled), configure: configure, variant: variant);
         // The indexes as in production, the selection hints one of them; without the TTL, see above.
         await aggregation.Services.GetRequiredService<MongoIndexInitializer>().InitializeAsync(Ct);
         await aggregation.Services.GetRequiredService<IMongoDatabase>().GetCollection<BsonDocument>("occupancy_events")

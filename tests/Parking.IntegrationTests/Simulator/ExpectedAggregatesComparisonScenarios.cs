@@ -61,9 +61,12 @@ public abstract class ExpectedAggregatesComparisonScenarios(PostgresFixture post
     public async Task Reports_SmallGeneratedSet_EqualTheIndependentReference()
     {
         var name = $"reference_{Guid.CreateVersion7():N}";
-        var database = Variant == "H"
-            ? await postgres.CreateMigratedDatabaseAsync(name, Ct)
-            : await postgres.CreateMonolithicDatabaseAsync(name, Ct);
+        var database = Variant switch
+        {
+            "H" => await postgres.CreateMigratedDatabaseAsync(name, Ct),
+            "VPG" => await postgres.CreateMonolithicDatabaseAsync(name, Ct),
+            _ => string.Empty,
+        };
         var settings = new Dictionary<string, string?>
         {
             ["Persistence:Variant"] = Variant,

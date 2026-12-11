@@ -80,6 +80,18 @@ internal sealed class MonolithicSchema(IMongoDatabase database) : IDisposable
         await CreateAsync(MonolithicCollections.Vehicles, cancellationToken,
             new(keys.Ascending("userId"), new CreateIndexOptions { Name = "ix_vehicles_user" }),
             new(keys.Ascending("plateIndex"), new CreateIndexOptions { Name = "ix_vehicles_plate_index" }));
+        foreach (var level in new[] { "hour", "day", "week", "month" })
+        {
+            // Reports read by period; the roll-up reads the slots of a chunk.
+            var summaries = new CreateIndexModel<BsonDocument>[]
+            {
+                new(keys.Ascending("periodStart"), new CreateIndexOptions { Name = "ix_period" }),
+                new(keys.Ascending("slotId").Ascending("periodStart"), new CreateIndexOptions { Name = "ix_slot_period" }),
+            };
+            await CreateAsync(MonolithicCollections.Occupancy(level), cancellationToken, summaries);
+            await CreateAsync(MonolithicCollections.Revenue(level), cancellationToken, summaries[0]);
+        }
+
         await CreateAsync(MonolithicCollections.AuditEntries, cancellationToken,
             new CreateIndexModel<BsonDocument>(keys.Ascending("entityId"), new CreateIndexOptions { Name = "ix_audit_entity" }));
     }

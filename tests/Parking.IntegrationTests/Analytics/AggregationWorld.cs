@@ -1,8 +1,8 @@
 extern alias workers;
-
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
+using MongoDB.Driver;
 using Npgsql;
 using Parking.Application.Analytics;
 using Parking.Application.Ingestion;
@@ -12,6 +12,7 @@ using Parking.Application.Slots;
 using Parking.Domain.Common;
 using Parking.Domain.Parks;
 using Parking.Domain.Slots;
+using Parking.Infrastructure.Mongo;
 using Parking.IntegrationTests.Fixtures;
 using workers::Parking.Workers.Composition;
 
@@ -37,7 +38,9 @@ internal sealed class AggregationWorld : IAsyncDisposable
 
     public OccupancyAggregator Aggregator => workers.GetRequiredService<OccupancyAggregator>();
 
-    public IAnalyticsProbe Probe => new PostgresAnalyticsProbe(workers.GetRequiredService<NpgsqlDataSource>());
+    public IAnalyticsProbe Probe => workers.GetService<NpgsqlDataSource>() is { } relational
+        ? new PostgresAnalyticsProbe(relational)
+        : new MongoAnalyticsProbe(workers.GetRequiredService<IMongoDatabase>());
 
     public static async Task<AggregationWorld> CreateAsync(
         PostgresFixture postgres,
@@ -50,9 +53,12 @@ internal sealed class AggregationWorld : IAsyncDisposable
         string variant = "H")
     {
         var name = $"aggregation_{Guid.CreateVersion7():N}";
-        var connectionString = variant == "H"
-            ? await postgres.CreateMigratedDatabaseAsync(name, TestContext.Current.CancellationToken)
-            : await postgres.CreateMonolithicDatabaseAsync(name, TestContext.Current.CancellationToken);
+        var connectionString = variant switch
+        {
+            "H" => await postgres.CreateMigratedDatabaseAsync(name, TestContext.Current.CancellationToken),
+            "VPG" => await postgres.CreateMonolithicDatabaseAsync(name, TestContext.Current.CancellationToken),
+            _ => string.Empty,
+        };
         var values = new Dictionary<string, string?>
         {
             ["Persistence:Variant"] = variant,
@@ -73,7 +79,14 @@ internal sealed class AggregationWorld : IAsyncDisposable
             .AddWorkers(configuration)
             .AddSingleton<TimeProvider>(clock);
         configure?.Invoke(collection);
-        return new AggregationWorld(collection.BuildServiceProvider(), clock, name);
+        var services = collection.BuildServiceProvider();
+        if (variant == "VMG")
+        {
+            // No host runs the index worker here, and the lifecycle's selection hints one of them.
+            await services.GetRequiredService<MongoIndexInitializer>().InitializeAsync(TestContext.Current.CancellationToken);
+        }
+
+        return new AggregationWorld(services, clock, name);
     }
 
     /// <summary>A park with its zone and one slot per entry (vehicle type, active).</summary>

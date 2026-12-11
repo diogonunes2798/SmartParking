@@ -53,6 +53,12 @@ internal static class PersistenceComposition
             case PersistenceVariant.VMG:
                 services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
                 services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout, configuration["Mongo:TlsCaFile"]);
+                // The same in MongoDB alone, with multi-document transactions; no bus (Q1).
+                services.AddMongoMonolithicIngestion();
+                services.AddMongoMonolithicAvailability();
+                services.AddMongoMonolithicCommands();
+                services.AddMongoMonolithicAnalytics();
+                services.AddIngestion();
                 break;
             default:
                 throw new InvalidOperationException($"Unsupported persistence variant '{variant}'.");
