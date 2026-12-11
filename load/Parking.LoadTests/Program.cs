@@ -114,6 +114,7 @@ var report = new
     // The tally counts every delivery, the warm-up included; the NBomber statistics leave the warm-up out.
     notAsExpected = tally.NotAsExpected,
     unanswered = tally.Unanswered,
+    noAnswer = tally.NoAnswer,
     mismatches = tally.Mismatches,
     mix = new { availabilityPerHundred = definition.AvailabilityPerHundred, sessionOpensPerHundred = definition.SessionOpensPerHundred, pool = candidates.Count },
     // One entry per scenario of the run: the sensor events, then the availability reads and the session opens of the mix.

@@ -44,6 +44,22 @@ public sealed class RunTallyTests
     }
 
     [Fact]
+    public void RecordNoAnswer_RequestThatTimedOut_IsCountedAsNoAnswerAndNotAsExpected()
+    {
+        var tally = new RunTally();
+
+        tally.Started();
+        tally.RecordNoAnswer(nameof(DeliveryKind.Valid), "TaskCanceledException");
+        tally.Started();
+        tally.Record(RunTally.SessionOpen, false, "expected 201, got 409");
+
+        Assert.Equal(1, tally.NoAnswer);
+        Assert.Equal(2, tally.NotAsExpected);
+        // Unanswered stays what it was in the results already recorded: still in flight at the end.
+        Assert.Equal(0, tally.Unanswered);
+    }
+
+    [Fact]
     public void Unanswered_RequestStartedAndNotRecorded_IsCounted()
     {
         var tally = new RunTally();

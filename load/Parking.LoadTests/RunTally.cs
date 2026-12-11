@@ -24,6 +24,7 @@ internal sealed class RunTally(IReadOnlySet<Guid>? duplicated = null, TimeProvid
     private long lastEventSent;
     private long started;
     private long finished;
+    private long noAnswer;
 
     public void Started() => Interlocked.Increment(ref started);
 
@@ -52,6 +53,15 @@ internal sealed class RunTally(IReadOnlySet<Guid>? duplicated = null, TimeProvid
     }
 
     public long Unanswered => Volatile.Read(ref started) - Volatile.Read(ref finished);
+
+    /// <summary>Requests that timed out or whose connection failed: lost, and counted in <see cref="NotAsExpected"/> too.</summary>
+    public long NoAnswer => Volatile.Read(ref noAnswer);
+
+    public void RecordNoAnswer(string kind, string detail)
+    {
+        Interlocked.Increment(ref noAnswer);
+        Record(kind, false, detail);
+    }
 
     /// <summary>
     /// Records the answer to a sensor delivery and says whether it is acceptable on its own. An event sent twice is owed one 202 and

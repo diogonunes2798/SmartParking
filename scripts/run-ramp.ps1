@@ -42,8 +42,10 @@ for ($i = 0; $i -lt $Rates.Count; $i++) {
     $sent = 0
     foreach ($kind in $result.byKind.PSObject.Properties) { $sent += $kind.Value.sent }
     $p95 = ($result.nbomber | ForEach-Object { "$($_.scenario)=$($_.p95Ms) ms" }) -join ', '
-    Write-Host "Step $rate/s: sent $sent, unanswered $($result.unanswered), not as expected $($result.notAsExpected), P95 $p95"
-    if ($result.unanswered -gt 0.01 * $sent) {
+    # Lost: still in flight at the end, or timed out or cut before that.
+    $lost = $result.unanswered + $result.noAnswer
+    Write-Host "Step $rate/s: sent $sent, without answer $lost, not as expected $($result.notAsExpected), P95 $p95"
+    if ($lost -gt 0.01 * $sent) {
         Write-Host "Stopped: more than 1 % of the requests at $rate/s had no answer."
         break
     }

@@ -87,7 +87,7 @@ internal sealed class MixScenarios(
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
-            tally.Record(kind, false, exception.GetType().Name);
+            tally.RecordNoAnswer(kind, exception.GetType().Name);
             return Response.Fail(statusCode: "no-answer", message: exception.GetType().Name);
         }
     }

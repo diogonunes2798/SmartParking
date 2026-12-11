@@ -82,8 +82,8 @@ internal sealed class EventScenario(
         }
         catch (Exception exception) when (exception is HttpRequestException or TaskCanceledException)
         {
-            // A request with no answer is a lost delivery: it counts against the kind, with no status.
-            tally.Record(delivery.Kind, false, exception.GetType().Name);
+            // A request with no answer is a lost delivery: it counts against the kind, with no status, and as no answer.
+            tally.RecordNoAnswer(delivery.Kind.ToString(), exception.GetType().Name);
             return Response.Fail(statusCode: "no-answer", message: exception.GetType().Name);
         }
     }
