@@ -122,6 +122,8 @@ function Wait-MongoPrimary {
 if (-not (Test-Path $composeFile)) { throw "Compose file not found: $composeFile" }
 
 $started = Get-Date
+# A variable left in the shell would win over the one written to deploy/.env.
+Remove-Item Env:CLOCK_OFFSET -ErrorAction SilentlyContinue
 
 Initialize-EnvFile
 Set-EnvValue -Name 'CLOCK_OFFSET' -Value $ClockOffset
