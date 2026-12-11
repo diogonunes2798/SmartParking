@@ -1,9 +1,12 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Runs one load scenario (NBomber, open model) against the variant H stack that is up (guide F5, step 8).
+    Runs one load scenario (NBomber, open model) against the stack that is up, of variant H (guide F5, step 8) or,
+    with -Variant, of V-PG or V-MG (F6, step 8).
 .DESCRIPTION
-    The stack must be up with a dataset restored (scripts/restore.ps1). The events carry the time of the
+    The stack must be up with a dataset restored (scripts/restore.ps1). V-PG and V-MG have no stream or outbox (Q1): the
+    queue is not sampled and -queue.json says so; their engines are profiled alone (pg_stat_statements for V-PG, the
+    MongoDB profiler for V-MG). The events carry the time of the
     stack's simulated clock, read from the running API (F5-H-CLK), so the offset is never taken from
     deploy/.env, which goes stale. The JWT signing key comes from deploy/.env through the compose file, into the
     environment of the load container only. The result goes to results/raw/load/ as a new file, with the
@@ -33,6 +36,7 @@ param(
     # Events sent out of order, per thousand (default 5, the 0.5 % of the spec). A run too short for a slot to
     # report twice cannot have any: a rehearsal gives 0 and says so in its result.
     [ValidateRange(0, 1000)] [int] $LatePerMille,
+    [ValidateSet('H', 'VPG', 'VMG')] [string] $Variant = 'H',
     [ValidateSet('formative', 'summative')] [string] $Kind = 'formative',
     [string] $OutputDirectory
 )
@@ -41,6 +45,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
+if ($Variant -ne 'H' -and $Scenario -eq 'F1-BACKLOG') { throw 'F1-BACKLOG needs the stream and the workers of variant H (no stream in V-PG and V-MG, Q1).' }
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'results\raw\load' }
 New-Item -ItemType Directory -Force $OutputDirectory | Out-Null
 $OutputDirectory = (Resolve-Path $OutputDirectory).Path
@@ -50,7 +55,7 @@ $line = Get-Content $envFile | Where-Object { $_ -match '^JWT_SIGNING_KEY=' } | 
 if (-not $line) { throw "JWT_SIGNING_KEY is not set in $envFile" }
 
 # The offset the API runs with, from the container itself.
-$compose = Join-Path $root 'deploy\compose.h.yml'
+$compose = Join-Path $root "deploy\compose.$($Variant.ToLowerInvariant()).yml"
 $container = (& docker compose -f $compose ps --quiet api | Select-Object -First 1)
 if (-not $container) { throw 'The API is not running: restore a dataset first (scripts/restore.ps1).' }
 $offset = (& docker inspect $container --format '{{range .Config.Env}}{{println .}}{{end}}' | Where-Object { $_ -like 'Clock__Offset=*' } | Select-Object -First 1)
@@ -83,7 +88,15 @@ s AS (
   WHERE sl.is_active AND NOT EXISTS (SELECT 1 FROM core.sessions x WHERE x.slot_id = sl.id AND x.status = 'Open'))
 SELECT v.user_id, v.vehicle_id, s.slot_id FROM v JOIN s USING (n) ORDER BY n
 '@
-    $rows = & docker compose -f $compose exec -T postgres-primary gosu postgres psql -d parking -X -t -A -F "`t" -c $sql
+    if ($Variant -eq 'VMG') {
+        # The same rows from the collections, by mongosh through the replica set (the root password stays in the container).
+        & docker compose -f $compose cp (Join-Path $root 'scripts\profiling\mongo-pool.js') mongo1:/tmp/mongo-pool.js | Out-Null
+        $command = 'mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt ''mongodb://mongo1,mongo2,mongo3/?replicaSet=rs0&authSource=admin'' -u root -p $MONGO_ROOT_PASSWORD --file /tmp/mongo-pool.js'
+        $rows = & docker compose -f $compose exec -T mongo1 sh -c $command | Where-Object { $_ -like 'ROW*' } | ForEach-Object { $_.Substring(4) }
+    }
+    else {
+        $rows = & docker compose -f $compose exec -T postgres-primary gosu postgres psql -d parking -X -t -A -F "`t" -c $sql
+    }
     if ($LASTEXITCODE -ne 0) { throw 'Reading the pool of session opens failed.' }
     $poolFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-pool.tsv"
     [IO.File]::WriteAllLines($poolFile, [string[]]@($rows | Where-Object { $_ }), (New-Object Text.UTF8Encoding($false)))
@@ -110,37 +123,53 @@ if ($Scenario -eq 'F1-BACKLOG') {
 . (Join-Path $PSScriptRoot 'profiling.ps1')
 . (Join-Path $PSScriptRoot 'metrics.ps1')
 # The whole run, warm-up included (F5-PROFILE).
-Start-Profiling $root
-$sampler = Start-QueueSampler $root
+Start-Profiling $root $Variant
+$sampler = if ($Variant -eq 'H') { Start-QueueSampler $root }
 try {
     & docker @arguments
     $loadExit = $LASTEXITCODE
     if (Test-Path $output) {
-        Wait-QueueEmpty $sampler
+        if ($Variant -eq 'H') { Wait-QueueEmpty $sampler }
         $profileFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-profile.json"
-        Save-Profile $root $profileFile $name
+        Save-Profile $root $profileFile $name $Variant
         $loadEnd = [string](Get-Content $output -Raw | ConvertFrom-Json).lastEventSentAtUtc
         $loadEndMs = [DateTimeOffset]::Parse($loadEnd, [Globalization.CultureInfo]::InvariantCulture).ToUnixTimeMilliseconds()
-        $pendingSamples = Read-QueueSamples $sampler.Mongo
-        $streamSamples = Read-QueueSamples $sampler.Redis
-        $queue = [ordered]@{
-            run              = $name
-            commit           = $commit
-            loadEndedAtUtc   = $loadEnd
-            pending          = Measure-Queue $pendingSamples $loadEndMs
-            stream           = Measure-Queue $streamSamples $loadEndMs
-            pendingSamples   = $pendingSamples
-            streamSamples    = $streamSamples
+        if ($Variant -eq 'H') {
+            $pendingSamples = Read-QueueSamples $sampler.Mongo
+            $streamSamples = Read-QueueSamples $sampler.Redis
+            $queue = [ordered]@{
+                run              = $name
+                commit           = $commit
+                loadEndedAtUtc   = $loadEnd
+                pending          = Measure-Queue $pendingSamples $loadEndMs
+                stream           = Measure-Queue $streamSamples $loadEndMs
+                pendingSamples   = $pendingSamples
+                streamSamples    = $streamSamples
+            }
+        }
+        else {
+            # Q1: the event and the state of its slot are one commit; nothing waits to be projected.
+            $queue = [ordered]@{
+                run            = $name
+                commit         = $commit
+                variant        = $Variant
+                loadEndedAtUtc = $loadEnd
+                applicable     = $false
+                reason         = 'V-PG and V-MG have no stream, outbox or projector (decision Q1): the queue does not exist.'
+            }
         }
         $queueFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-queue.json"
         [IO.File]::WriteAllText($queueFile, ($queue | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding($false)))
         # The measured phase: the warm-up is left out. The results are on the Docker VM's clock, as Prometheus is.
         $measured = [long](1000 * (Get-Content $output -Raw | ConvertFrom-Json).durationSeconds)
         Save-Metrics (Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-metrics.json") $name ($loadEndMs - $measured) $loadEndMs
-        Write-Host "Queue: at load end $($queue.pending.atLoadEnd), empty after $($queue.pending.secondsToEmpty) s, max $($queue.pending.max) (stream max $($queue.stream.max)). Written $queueFile"
+        if ($Variant -eq 'H') {
+            Write-Host "Queue: at load end $($queue.pending.atLoadEnd), empty after $($queue.pending.secondsToEmpty) s, max $($queue.pending.max) (stream max $($queue.stream.max)). Written $queueFile"
+        }
+        else { Write-Host "Queue: not applicable in $Variant (Q1). Written $queueFile" }
     }
 }
 finally {
-    Remove-QueueSampler $sampler
+    if ($sampler) { Remove-QueueSampler $sampler }
 }
 exit $loadExit
