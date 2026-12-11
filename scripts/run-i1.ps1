@@ -20,39 +20,7 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$envFile = Join-Path $root 'deploy\.env'
-$ca = Join-Path $root 'deploy\certs\ca.crt'
+. (Join-Path $PSScriptRoot 'send-common.ps1')
 
-$line = Get-Content $envFile | Where-Object { $_ -match '^JWT_SIGNING_KEY=' } | Select-Object -First 1
-if (-not $line) { throw "JWT_SIGNING_KEY is not set in $envFile" }
-
-# The offset the API runs with, from the container itself: a restored stack has a simulated clock (F5-H).
-$container = (& docker compose -f (Join-Path $root 'deploy\compose.h.yml') ps --quiet api | Select-Object -First 1)
-if (-not $container) { throw 'The API is not running.' }
-$offset = (& docker inspect $container --format '{{range .Config.Env}}{{println .}}{{end}}' | Where-Object { $_ -like 'Clock__Offset=*' } | Select-Object -First 1)
-if (-not $offset) { throw 'The API has no Clock__Offset.' }
-$offset = $offset.Substring('Clock__Offset='.Length)
-
-$directory = Join-Path $root 'results\raw\i1'
-New-Item -ItemType Directory -Force $directory | Out-Null
-$output = Join-Path $directory "$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')).json"
-$commit = (& git -C $root rev-parse HEAD)
-# About the code under test: results of earlier runs, not yet committed, are not changes to it.
-$changes = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
-
-& dotnet build (Join-Path $root 'tools\Parking.Simulator') -c Release --nologo -v quiet
-if ($LASTEXITCODE -ne 0) { throw 'The simulator did not build.' }
-
-$arguments = @(
-    'run', '--project', (Join-Path $root 'tools\Parking.Simulator'), '-c', 'Release', '--no-build', '--',
-    'send', '--base-url', 'https://localhost:8443', '--ca', $ca, '--rate', $Rate.ToString([Globalization.CultureInfo]::InvariantCulture),
-    '--duration-seconds', $DurationSeconds, '--change-after-seconds', $ChangeAfterSeconds, '--out', $output, '--commit', $commit, '--clock-offset', $offset)
-if ($changes) { $arguments += '--uncommitted' }
-
-# Through the environment, never the command line; removed when the run ends.
-$env:PARKING_JWT_SIGNING_KEY = $line.Substring('JWT_SIGNING_KEY='.Length)
-try { & dotnet @arguments; $code = $LASTEXITCODE }
-finally { Remove-Item Env:PARKING_JWT_SIGNING_KEY }
-
-if ($code -ne 0) { throw "The run failed or measured failures (exit code $code); see $output" }
-Write-Host "Written $output"
+Invoke-SendRun -Root $root -ComposeFile (Join-Path $root 'deploy\compose.h.yml') -Scenario 'I1' -Variant 'H' `
+    -OutputDirectory (Join-Path $root 'results\raw\i1') -DurationSeconds $DurationSeconds -ChangeAfterSeconds $ChangeAfterSeconds -Rate $Rate
