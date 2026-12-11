@@ -17,7 +17,7 @@
     phase go to a file named -metrics.json (scripts/metrics.ps1, F5-METRICS).
 .EXAMPLE
     # Short rehearsal of E1.
-    powershell -File scripts/run-load.ps1 -Scenario E1 -DurationSeconds 60 -WarmUpSeconds 10
+    powershell -File scripts/run-load.ps1 -Scenario E1 -DurationSeconds 60 -WarmUpSeconds 10 -LatePerMille 0
 .EXAMPLE
     # One step of the ramp of F1 (scripts/run-ramp.ps1 runs them all).
     powershell -File scripts/run-load.ps1 -Scenario F1-RAMP -Rate 170 -Seed 20261301
