@@ -398,7 +398,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
 **Antes de começar:** F5 concluída e Q1 decidida.
 
-- [ ] **1. Abrir sessão e colar o *prompt*:**
+- [x] **1. Abrir sessão e colar o *prompt*:**
 
   ```text
   Fase F6 do guião. Implementa primeiro a variante V-PG, apenas atrás das
@@ -408,7 +408,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   ```
 
   **Pronto:** plano apresentado.
-- [ ] **2. Rever e aprovar o plano.**
+- [x] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
 - [ ] **3. V-PG:** implementações dos repositórios, índices e `compose.vpg.yml`.  
   **Skills:** `ef-core`, `docker`  
