@@ -66,4 +66,16 @@ public static class PostgresServiceCollectionExtensions
 
         return services;
     }
+
+    /// <summary>
+    /// V-PG: accepted and rejected events in PostgreSQL, where variant H uses MongoDB. The state of each slot
+    /// is written with its event. Needs <see cref="AddPostgresInfrastructure"/> and the tables of
+    /// <see cref="ParkingDatabase.MigrateMonolithicAsync"/>.
+    /// </summary>
+    public static IServiceCollection AddPostgresMonolithicIngestion(this IServiceCollection services)
+    {
+        services.AddSingleton<IOccupancyEventStore, PostgresOccupancyEventStore>();
+        services.AddSingleton<IRejectedEventStore, PostgresRejectedEventStore>();
+        return services;
+    }
 }

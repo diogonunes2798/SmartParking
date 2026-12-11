@@ -43,7 +43,9 @@ internal sealed class ParkingDbContext(DbContextOptions<ParkingDbContext> option
     {
         modelBuilder.HasPostgresExtension("postgis");
         modelBuilder.HasPostgresExtension("btree_gist");
-        modelBuilder.ApplyConfigurationsFromAssembly(typeof(ParkingDbContext).Assembly);
+        // The tables of V-PG belong to its own context (MonolithicDbContext), not to this schema.
+        modelBuilder.ApplyConfigurationsFromAssembly(
+            typeof(ParkingDbContext).Assembly, type => type.Namespace?.Contains(".Monolithic.", StringComparison.Ordinal) != true);
         SnakeCaseNames.Apply(modelBuilder.Model);
     }
 }

@@ -101,8 +101,9 @@ powershell -File scripts/run-f1-series.ps1                                      
 powershell -File scripts/run-ramp.ps1                                         # rampa do F1 (F5-F1-RAMP, ~20 min); APAGA os dados da variante H; grava em results/raw/load/
 powershell -File scripts/check-bitlocker.ps1                        # L2: cifragem do disco do Docker (Q7); grava em results/raw/l2/ (-NoRecord para só ver)
 dotnet tool restore                   # dotnet-ef 10.0.15, ferramenta local (dotnet-tools.json)
-dotnet ef migrations add <Name> --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output-dir Persistence/Migrations
-dotnet ef migrations script --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output <ficheiro>.sql
+dotnet ef migrations add <Name> --context ParkingDbContext --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output-dir Persistence/Migrations
+dotnet ef migrations script --context ParkingDbContext --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output <ficheiro>.sql
+# V-PG tem um contexto próprio (F6, 46a): os mesmos comandos com --context MonolithicDbContext --output-dir Persistence/Monolithic/Migrations
 ```
 
 - Um filtro que não encontre testes sai com o código 8 (falha na MTP): os filtros `Scenario=…` só passam depois de existir o primeiro teste do cenário.
