@@ -422,7 +422,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **6. Teste I3.**  
   **Skills:** `testing`  
   **Pronto:** tempos e indisponibilidade registados nas duas variantes.
-- [ ] **7. `docs/baselines.md`:** índices e configuração, com justificação.
+- [x] **7. `docs/baselines.md`:** índices e configuração, com justificação.
   **Pronto:** documento completo.
 - [ ] **8. Ensaio formativo de carga;** fixar a repartição de recursos (Q9).
   **Pronto:** repartição registada e aplicada.
