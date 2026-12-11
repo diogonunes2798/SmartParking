@@ -38,6 +38,19 @@ public sealed class CommandProfilingTests(PausableRedisFixture redis) : IClassFi
         Assert.DoesNotContain(measurements, m => m.Instrument == Slow);
     }
 
+    /// <summary>The API reads availability on a connection of its own (F5-E3-READS): its commands are profiled too.</summary>
+    [Fact]
+    public async Task Drain_ReadsOnTheirOwnConnection_RecordsTheirCommands()
+    {
+        await using var services = Services(profile: true, separateReads: true);
+        using var recorded = Listen(services, out var measurements);
+
+        await services.GetRequiredService<IAvailabilityReadModel>().GetAsync(Query, Ct);
+        services.GetRequiredService<RedisCommandProfiler>().Drain();
+
+        Assert.Contains(measurements, m => m.Instrument == Phase && m.Command == "HGETALL");
+    }
+
     [Fact]
     public async Task Drain_CommandSlowerThan250Ms_CountsTheStageThatHeldTheMostTime()
     {
@@ -71,10 +84,10 @@ public sealed class CommandProfilingTests(PausableRedisFixture redis) : IClassFi
         Assert.Empty(measurements);
     }
 
-    private ServiceProvider Services(bool profile)
+    private ServiceProvider Services(bool profile, bool separateReads = false)
     {
         var services = new ServiceCollection().AddLogging().AddMetrics().AddSingleton(TimeProvider.System);
-        services.AddRedisInfrastructure(redis.ConnectionString, "ready", TimeSpan.FromSeconds(5));
+        services.AddRedisInfrastructure(redis.ConnectionString, "ready", TimeSpan.FromSeconds(5), separateReads: separateReads);
         if (profile)
         {
             services.AddRedisCommandProfiling();

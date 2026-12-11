@@ -32,11 +32,10 @@ public static class RedisServiceCollectionExtensions
         var options = RedisOptionsFactory.Create(connectionString, tlsCaFile);
 
         // A factory registration, so the container disposes the connection at shutdown.
-        // The profiler is there only when AddRedisCommandProfiling was called.
-        services.AddSingleton(provider => new RedisConnection(options, provider.GetService<RedisCommandProfiler>() is { } profiler ? profiler.Attach : null));
+        services.AddSingleton(provider => new RedisConnection(options, Profiling(provider)));
         // Its own options, so the two connections share no certificate handler.
         services.AddKeyedSingleton(RedisConnectionKeys.Reads, (provider, _) => separateReads
-            ? new RedisConnection(RedisOptionsFactory.Create(connectionString, tlsCaFile))
+            ? new RedisConnection(RedisOptionsFactory.Create(connectionString, tlsCaFile), Profiling(provider))
             : provider.GetRequiredService<RedisConnection>());
         services.AddHostedService<RedisWarmUp>();
         services.TryAddSingleton(new RedisStreamSettings());
@@ -52,8 +51,8 @@ public static class RedisServiceCollectionExtensions
     }
 
     /// <summary>
-    /// Diagnosis only (F5-E3-PROFILE): records the stages of every command of the connection that
-    /// <see cref="AddRedisInfrastructure"/> registers. Without this call the connection has no profiler.
+    /// Diagnosis only (F5-E3-PROFILE): records the stages of every command of the connections that
+    /// <see cref="AddRedisInfrastructure"/> registers. Without this call they have no profiler.
     /// </summary>
     public static IServiceCollection AddRedisCommandProfiling(this IServiceCollection services)
     {
@@ -119,6 +118,10 @@ public static class RedisServiceCollectionExtensions
         services.AddSingleton<IAvailabilityRebuildStore, RedisAvailabilityRebuildStore>();
         return services;
     }
+
+    // There only when AddRedisCommandProfiling was called.
+    private static Action<IConnectionMultiplexer>? Profiling(IServiceProvider provider) =>
+        provider.GetService<RedisCommandProfiler>() is { } profiler ? profiler.Attach : null;
 
     private static object Create(IServiceProvider provider, ServiceDescriptor descriptor) =>
         descriptor.ImplementationInstance
