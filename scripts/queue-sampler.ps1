@@ -44,9 +44,9 @@ done
     $env:MONGO_APP_PASSWORD = Get-QueueSecret $Root 'MONGO_APP_PASSWORD'
     $env:REDISCLI_AUTH = Get-QueueSecret $Root 'REDIS_PASSWORD'
     try {
-        & docker run --detach --name $sampler.Mongo --network $network -v $authority -e MONGO_APP_PASSWORD $config.services.mongo1.image mongosh --quiet --nodb --eval ($mongo -replace "`r", '') | Out-Null
+        & docker run --detach --name $sampler.Mongo --cpus 0.5 --memory 512m --network $network -v $authority -e MONGO_APP_PASSWORD $config.services.mongo1.image mongosh --quiet --nodb --eval ($mongo -replace "`r", '') | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Starting the MongoDB sampler failed.' }
-        & docker run --detach --name $sampler.Redis --network $network -v $authority -e REDISCLI_AUTH $config.services.'redis-primary'.image sh -c ($redis -replace "`r", '') | Out-Null
+        & docker run --detach --name $sampler.Redis --cpus 0.25 --memory 128m --network $network -v $authority -e REDISCLI_AUTH $config.services.'redis-primary'.image sh -c ($redis -replace "`r", '') | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Starting the Redis sampler failed.' }
     }
     catch {

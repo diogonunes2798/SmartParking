@@ -103,9 +103,9 @@ $known = @(Get-ChildItem $results -Filter "$Scenario-*.json" | ForEach-Object { 
 try {
     $env:REDISCLI_AUTH = Get-QueueSecret $root 'REDIS_PASSWORD'
     try {
-        & docker run --detach --name $ping --network $network -v $authority -e REDISCLI_AUTH $image sh -c ($pingProgram -replace "`r", '') | Out-Null
+        & docker run --detach --name $ping --cpus 0.5 --memory 128m --network $network -v $authority -e REDISCLI_AUTH $image sh -c ($pingProgram -replace "`r", '') | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Starting the ping probe failed.' }
-        & docker run --detach --name $loop --network $network -v $authority -e REDISCLI_AUTH $image sh -c ($loopProgram -replace "`r", '') | Out-Null
+        & docker run --detach --name $loop --cpus 0.25 --memory 128m --network $network -v $authority -e REDISCLI_AUTH $image sh -c ($loopProgram -replace "`r", '') | Out-Null
         if ($LASTEXITCODE -ne 0) { throw 'Starting the loop probe failed.' }
     }
     finally { Remove-Item Env:REDISCLI_AUTH -ErrorAction SilentlyContinue }
