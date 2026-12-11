@@ -29,6 +29,7 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
     private int accepted;
     private int failed;
     private int newAccepted;
+    private readonly ConcurrentBag<(TimeSpan Start, double Milliseconds)> oldLatencies = [];
 
     public async Task<SendResult> RunAsync(SendOptions options, CancellationToken cancellationToken)
     {
@@ -78,7 +79,14 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
                 var current = Volatile.Read(ref active);
                 var sensor = current[tick % current.Length];
                 Interlocked.Increment(ref sent);
-                if (await SendAsync(Event(sensor), HttpStatusCode.Accepted, options.Timeout, cancellationToken) is { } failure)
+                var begun = clock.GetElapsedTime(started);
+                var failure = await SendAsync(Event(sensor), HttpStatusCode.Accepted, options.Timeout, cancellationToken);
+                if (sensor.Type == OldType)
+                {
+                    oldLatencies.Add((begun, (clock.GetElapsedTime(started) - begun).TotalMilliseconds));
+                }
+
+                if (failure is not null)
                 {
                     Interlocked.Increment(ref failed);
                     Record($"load {sensor.Type}: {failure}");
@@ -147,6 +155,7 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
                 options.ProbeInterval.TotalMilliseconds, probeStarts.Count, requests, failedRequests, failedTicks.Count, longest,
                 gaps.Average(), gaps.Max()),
             new LoadSummary(sent, accepted, failed, newAccepted, loadStarts.Count / options.Duration.TotalSeconds),
+            LatencySummary.Of(oldLatencies, options.NewSensors == 0 ? TimeSpan.MaxValue : changed.At),
             [.. failures.Take(20)],
             [.. changed.Added.Select(sensor => sensor.SlotId)]);
     }

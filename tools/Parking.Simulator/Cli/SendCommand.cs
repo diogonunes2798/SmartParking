@@ -31,12 +31,13 @@ internal static class SendCommand
         Option<FileInfo> output = new("--out") { Description = "Result file; must not exist", Required = true };
         Option<string> commit = new("--commit") { Description = "Commit of the system under test", Required = true };
         Option<string> scenario = new("--scenario") { Description = "Scenario recorded in the result", DefaultValueFactory = _ => "I1" };
+        Option<string> variant = new("--variant") { Description = "Variant under test, recorded in the result (H, VPG or VMG)", DefaultValueFactory = _ => "H" };
         Option<bool> uncommitted = new("--uncommitted") { Description = "The working tree had changes" };
         Option<string> clockOffset = new("--clock-offset") { Description = "Offset of the API's simulated clock, e.g. -11.06:00:00", DefaultValueFactory = _ => "00:00:00" };
 
         Command send = new("send", "Send events and probe the API while a new sensor type is introduced (I1)")
         {
-            baseUrl, ca, rate, duration, changeAfter, oldSlots, newSensors, probeMs, timeoutMs, output, commit, uncommitted, scenario, clockOffset,
+            baseUrl, ca, rate, duration, changeAfter, oldSlots, newSensors, probeMs, timeoutMs, output, commit, uncommitted, scenario, clockOffset, variant,
         };
         send.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -85,6 +86,7 @@ internal static class SendCommand
             var report = new
             {
                 scenario = parseResult.GetValue(scenario),
+                variant = parseResult.GetValue(variant),
                 kind = "formative",
                 startedAtUtc = startedAt,
                 commit = parseResult.GetValue(commit),

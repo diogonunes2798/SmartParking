@@ -12,5 +12,6 @@ internal sealed record SendResult(
     double UnavailableSeconds,
     ProbeSummary Probe,
     LoadSummary Load,
+    LatencySummary Latency,
     IReadOnlyList<string> Failures,
     IReadOnlyList<Guid> NewSlotIds);
