@@ -14,9 +14,18 @@ namespace Parking.IntegrationTests.Api;
 /// the application role, with a random signing key per factory, the probe endpoints and a
 /// controllable clock (it starts at the real time, so tokens and tests that ignore it are unaffected).
 /// </summary>
-public sealed class ApiFactory(PostgresFixture postgres, MongoFixture mongo, RedisFixture redis)
+public class ApiFactory(PostgresFixture postgres, MongoFixture mongo, RedisFixture redis)
     : WebApplicationFactory<Program>
 {
+    /// <summary>The relational database the API of this factory uses.</summary>
+    public virtual ITestDatabase Database { get; } = postgres;
+
+    /// <summary>Whether a command's events go through the outbox (H) or are applied at once, with none written (Q1).</summary>
+    public virtual bool PublishesDomainEvents => true;
+
+    /// <summary>The expected outbox types of the variant: those given, or none.</summary>
+    public string[] Published(params string[] types) => PublishesDomainEvents ? types : [];
+
     public TestTokens Tokens { get; } = new(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
 
     /// <summary>The API's <see cref="TimeProvider"/>. JWT lifetimes still use the system clock (F1-REVIEW 5).</summary>
@@ -41,6 +50,8 @@ public sealed class ApiFactory(PostgresFixture postgres, MongoFixture mongo, Red
             builder.UseSetting("Clock:Offset", ClockOffset);
         }
 
+        ConfigureVariant(builder);
+
         builder.ConfigureTestServices(services =>
         {
             services.AddSingleton<IEndpoint, ProbeEndpoints>();
@@ -49,5 +60,10 @@ public sealed class ApiFactory(PostgresFixture postgres, MongoFixture mongo, Red
                 services.AddSingleton<TimeProvider>(Clock);
             }
         });
+    }
+
+    /// <summary>The settings of another variant, applied over those of H.</summary>
+    protected virtual void ConfigureVariant(IWebHostBuilder builder)
+    {
     }
 }

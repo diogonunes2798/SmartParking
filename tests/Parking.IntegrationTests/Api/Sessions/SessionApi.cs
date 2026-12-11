@@ -30,7 +30,7 @@ internal static class SessionApi
     /// have no order among them (version 7 ids are not monotonic within a millisecond), so ties
     /// sort by type.
     /// </summary>
-    public static async Task<List<string>> OutboxTypesAsync(PostgresFixture postgres, Guid sessionId, CancellationToken ct)
+    public static async Task<List<string>> OutboxTypesAsync(ITestDatabase postgres, Guid sessionId, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand(
             "SELECT type FROM messaging.outbox WHERE payload->>'sessionId' = $1 ORDER BY occurred_at, type");
@@ -45,7 +45,7 @@ internal static class SessionApi
         return types;
     }
 
-    public static async Task<JsonElement> OutboxPayloadAsync(PostgresFixture postgres, Guid sessionId, string type, CancellationToken ct)
+    public static async Task<JsonElement> OutboxPayloadAsync(ITestDatabase postgres, Guid sessionId, string type, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand(
             "SELECT payload::text FROM messaging.outbox WHERE payload->>'sessionId' = $1 AND type = $2");
@@ -55,7 +55,7 @@ internal static class SessionApi
         return JsonDocument.Parse(payload).RootElement.Clone();
     }
 
-    public static async Task<long> PaymentsAsync(PostgresFixture postgres, Guid sessionId, CancellationToken ct)
+    public static async Task<long> PaymentsAsync(ITestDatabase postgres, Guid sessionId, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand("SELECT count(*) FROM core.payments WHERE session_id = $1");
         command.Parameters.AddWithValue(sessionId);

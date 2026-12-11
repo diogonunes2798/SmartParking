@@ -52,7 +52,7 @@ internal static class OperatorApi
     /// monotonic within a millisecond).
     /// </summary>
     public static async Task<List<(string Type, JsonElement Payload)>> OutboxForAsync(
-        PostgresFixture postgres, string idProperty, Guid entityId, CancellationToken ct)
+        ITestDatabase postgres, string idProperty, Guid entityId, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand(
             $"SELECT type, payload::text FROM messaging.outbox WHERE payload->>'{idProperty}' = $1 ORDER BY occurred_at, (payload->>'version')::bigint");
@@ -68,7 +68,7 @@ internal static class OperatorApi
         return messages;
     }
 
-    public static async Task<List<string>> AuditActionsAsync(PostgresFixture postgres, Guid entityId, CancellationToken ct)
+    public static async Task<List<string>> AuditActionsAsync(ITestDatabase postgres, Guid entityId, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand(
             "SELECT action || ':' || entity_type || ':' || (actor_id IS NOT NULL) FROM audit.entries WHERE entity_id = $1 ORDER BY occurred_at, (data->>'version')::bigint NULLS FIRST, id");

@@ -24,7 +24,7 @@ internal sealed record DriverWorld(
 {
     public static readonly DateTimeOffset TariffStart = new(2027, 1, 4, 0, 0, 0, TimeSpan.Zero);
 
-    public static async Task<DriverWorld> CreateAsync(ApiFactory factory, PostgresFixture postgres, CancellationToken ct, bool withTariff = true)
+    public static async Task<DriverWorld> CreateAsync(ApiFactory factory, ITestDatabase postgres, CancellationToken ct, bool withTariff = true)
     {
         using var operatorClient = OperatorApi.Client(factory);
         var zoneId = Guid.CreateVersion7();
@@ -65,7 +65,7 @@ internal sealed record DriverWorld(
 /// <summary>A driver seeded with one vehicle and one payment method, and an HTTP client authenticated as them.</summary>
 internal sealed record Driver(Guid UserId, Guid VehicleId, Guid PaymentMethodId, HttpClient Client)
 {
-    public static async Task<Driver> CreateAsync(ApiFactory factory, PostgresFixture postgres, CancellationToken ct)
+    public static async Task<Driver> CreateAsync(ApiFactory factory, ITestDatabase postgres, CancellationToken ct)
     {
         var user = User.Create();
         var vehicle = Vehicle.Create(user.Id, VehicleType.Car);

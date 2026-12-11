@@ -12,7 +12,7 @@ namespace Parking.IntegrationTests.Fixtures;
 /// The migrations run once, as the owner role (decision F2-MIG); <c>parking_app</c> is
 /// created as in <c>deploy/postgres/initdb/20-roles.sh</c>, and the code under test connects as it.
 /// </summary>
-public sealed class PostgresFixture : IAsyncLifetime
+public sealed class PostgresFixture : IAsyncLifetime, ITestDatabase
 {
     public const string AppRole = "parking_app";
 
@@ -65,7 +65,7 @@ public sealed class PostgresFixture : IAsyncLifetime
         }
 
         await ParkingDatabase.MigrateAsync(ConnectionString, CancellationToken.None);
-        await InstallFaultInjectionAsync();
+        await InstallFaultInjectionAsync(DataSource, CancellationToken.None);
 
         Services = new ServiceCollection()
             .AddLogging()
@@ -110,9 +110,9 @@ public sealed class PostgresFixture : IAsyncLifetime
     // Test-only schema, never in a migration (guide F2, step 10). The constraint trigger is deferred:
     // it fires at COMMIT, after every statement of the transaction, whatever order EF Core used.
     // SECURITY DEFINER so that parking_app needs no privilege on test_support.
-    private async Task InstallFaultInjectionAsync()
+    internal static async Task InstallFaultInjectionAsync(NpgsqlDataSource owner, CancellationToken ct)
     {
-        await using var command = DataSource.CreateCommand(
+        await using var command = owner.CreateCommand(
             """
             CREATE SCHEMA test_support;
             CREATE TABLE test_support.failing_payment_sessions (session_id uuid PRIMARY KEY);
@@ -132,19 +132,23 @@ public sealed class PostgresFixture : IAsyncLifetime
                 DEFERRABLE INITIALLY DEFERRED
                 FOR EACH ROW EXECUTE FUNCTION test_support.fail_listed_payment();
             """);
-        await command.ExecuteNonQueryAsync();
+        await command.ExecuteNonQueryAsync(ct);
     }
 
-    public async Task FailPaymentsOfAsync(Guid sessionId, CancellationToken ct)
+    public Task FailPaymentsOfAsync(Guid sessionId, CancellationToken ct) => FailPaymentsOfAsync(DataSource, sessionId, ct);
+
+    public Task StopFailingPaymentsOfAsync(Guid sessionId, CancellationToken ct) => StopFailingPaymentsOfAsync(DataSource, sessionId, ct);
+
+    internal static async Task FailPaymentsOfAsync(NpgsqlDataSource owner, Guid sessionId, CancellationToken ct)
     {
-        await using var command = DataSource.CreateCommand("INSERT INTO test_support.failing_payment_sessions (session_id) VALUES ($1)");
+        await using var command = owner.CreateCommand("INSERT INTO test_support.failing_payment_sessions (session_id) VALUES ($1)");
         command.Parameters.AddWithValue(sessionId);
         await command.ExecuteNonQueryAsync(ct);
     }
 
-    public async Task StopFailingPaymentsOfAsync(Guid sessionId, CancellationToken ct)
+    internal static async Task StopFailingPaymentsOfAsync(NpgsqlDataSource owner, Guid sessionId, CancellationToken ct)
     {
-        await using var command = DataSource.CreateCommand("DELETE FROM test_support.failing_payment_sessions WHERE session_id = $1");
+        await using var command = owner.CreateCommand("DELETE FROM test_support.failing_payment_sessions WHERE session_id = $1");
         command.Parameters.AddWithValue(sessionId);
         await command.ExecuteNonQueryAsync(ct);
     }
