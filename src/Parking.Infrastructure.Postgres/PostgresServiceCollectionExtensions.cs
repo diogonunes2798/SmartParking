@@ -21,6 +21,7 @@ using Parking.Infrastructure.Postgres.Availability;
 using Parking.Infrastructure.Postgres.Ingestion;
 using Parking.Infrastructure.Postgres.Messaging;
 using Parking.Infrastructure.Postgres.Persistence;
+using Parking.Infrastructure.Postgres.Persistence.Monolithic;
 using Parking.Infrastructure.Postgres.Repositories;
 
 namespace Parking.Infrastructure.Postgres;
@@ -78,6 +79,19 @@ public static class PostgresServiceCollectionExtensions
     {
         services.AddSingleton<IOccupancyEventStore, PostgresOccupancyEventStore>();
         services.AddSingleton<IRejectedEventStore, PostgresRejectedEventStore>();
+        return services;
+    }
+
+    /// <summary>
+    /// V-PG (Q1): replaces the outbox and the unit of work of <see cref="AddPostgresInfrastructure"/>, so that a
+    /// command's effects are applied in its own transaction and nothing is published.
+    /// </summary>
+    public static IServiceCollection AddPostgresMonolithicCommands(this IServiceCollection services)
+    {
+        services.AddScoped<PostgresUnitOfWork>();
+        services.AddScoped<MonolithicOutbox>();
+        services.Replace(ServiceDescriptor.Scoped<IOutbox>(provider => provider.GetRequiredService<MonolithicOutbox>()));
+        services.Replace(ServiceDescriptor.Scoped<IUnitOfWork, MonolithicUnitOfWork>());
         return services;
     }
 

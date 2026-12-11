@@ -49,17 +49,24 @@ internal sealed class PostgresRevenueLedger(NpgsqlDataSource dataSource, TimePro
 
         if (added.Count > 0)
         {
-            foreach (var level in Levels)
-            {
-                await AddAsync(connection, transaction, level, added, cancellationToken);
-            }
+            await AddAsync(connection, transaction, added, cancellationToken);
         }
 
         await transaction.CommitAsync(cancellationToken);
     }
 
+    /// <summary>Adds the entries to every period level, in the caller's transaction (V-PG applies them in the command's).</summary>
+    internal static async Task AddAsync(
+        NpgsqlConnection connection, NpgsqlTransaction transaction, IReadOnlyList<RevenueEntry> entries, CancellationToken cancellationToken)
+    {
+        foreach (var level in Levels)
+        {
+            await AddAsync(connection, transaction, level, entries, cancellationToken);
+        }
+    }
+
     private static async Task AddAsync(
-        NpgsqlConnection connection, NpgsqlTransaction transaction, string level, List<RevenueEntry> entries, CancellationToken cancellationToken)
+        NpgsqlConnection connection, NpgsqlTransaction transaction, string level, IReadOnlyList<RevenueEntry> entries, CancellationToken cancellationToken)
     {
         // level is one of the constants above, never input.
         await using var command = new NpgsqlCommand(

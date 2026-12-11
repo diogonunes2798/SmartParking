@@ -27,6 +27,7 @@ public sealed class MonolithicDatabaseFixture(PostgresFixture postgres) : IAsync
             .AddPostgresInfrastructure(connection, readinessTag: "ready", checkTimeout: TimeSpan.FromSeconds(3))
             .AddPostgresMonolithicIngestion()
             .AddPostgresMonolithicAvailability()
+            .AddPostgresMonolithicCommands()
             .BuildServiceProvider();
     }
 
