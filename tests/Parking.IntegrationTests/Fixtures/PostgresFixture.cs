@@ -22,6 +22,9 @@ public sealed class PostgresFixture : IAsyncLifetime
 
     private readonly PostgreSqlContainer container = new PostgreSqlBuilder(TestImages.PostgreSql)
         .WithDatabase("parking")
+        // Many test classes keep databases of their own, each with idle pooled connections: the default of
+        // 100 runs out. Only this container; the compose sets its own.
+        .WithCommand("-c", "max_connections=300")
         .Build();
 
     /// <summary>Data source of the owner role, for assertions on the catalog and the data.</summary>
