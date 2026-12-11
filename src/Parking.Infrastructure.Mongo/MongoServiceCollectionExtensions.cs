@@ -2,14 +2,24 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using MongoDB.Driver;
 using Parking.Application.Analytics;
+using Parking.Application.Auditing;
 using Parking.Application.Ingestion;
 using Parking.Application.Lifecycle;
+using Parking.Application.Messaging;
+using Parking.Application.Parks;
+using Parking.Application.Persistence;
 using Parking.Application.Projection;
 using Parking.Application.Republishing;
 using Parking.Application.Security;
+using Parking.Application.Sensors;
+using Parking.Application.Sessions;
+using Parking.Application.Slots;
+using Parking.Application.Tariffs;
+using Parking.Application.Users;
 using Parking.Infrastructure.Mongo.Analytics;
 using Parking.Infrastructure.Mongo.Archive;
 using Parking.Infrastructure.Mongo.Ingestion;
+using Parking.Infrastructure.Mongo.Monolithic;
 
 namespace Parking.Infrastructure.Mongo;
 
@@ -76,4 +86,27 @@ public static class MongoServiceCollectionExtensions
         services.AddSingleton<IEventArchive, GzipEventArchive>();
         return services;
     }
+
+    /// <summary>
+    /// V-MG: the repositories, the unit of work, the audit log and the outbox of its commands (Q1), over the
+    /// database of <see cref="AddMongoInfrastructure"/>, and the indexes of their collections.
+    /// </summary>
+    public static IServiceCollection AddMongoMonolithicCommands(this IServiceCollection services)
+    {
+        MongoEntityMaps.Register();
+        services.AddSingleton<MonolithicSchema>();
+        services.AddHostedService<MonolithicSchemaWorker>();
+        services.AddScoped<MongoCommandContext>();
+        services.AddScoped<IUnitOfWork, MongoUnitOfWork>();
+        services.AddScoped<IAuditLog, MongoAuditLog>();
+        services.AddScoped<IOutbox, MongoMonolithicOutbox>();
+        services.AddScoped<IParkRepository, MongoParkRepository>();
+        services.AddScoped<ISlotRepository, MongoSlotRepository>();
+        services.AddScoped<ISensorRepository, MongoSensorRepository>();
+        services.AddScoped<ITariffRepository, MongoTariffRepository>();
+        services.AddScoped<ISessionRepository, MongoSessionRepository>();
+        services.AddScoped<IUserDirectory, MongoUserDirectory>();
+        return services;
+    }
+
 }
