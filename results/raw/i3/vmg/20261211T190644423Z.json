@@ -1,0 +1,47 @@
+{
+  "scenario": "I3",
+  "variant": "VMG",
+  "kind": "formative",
+  "startedAtUtc": "2026-12-11T19:06:47.2242999+00:00",
+  "commit": "715605f3f46a316bc953b72853ef8a9646ed6027",
+  "uncommittedChanges": true,
+  "clockOffset": "-5.08:12:43",
+  "eventsPerSecond": 17,
+  "timeoutMs": 1000,
+  "result": {
+    "durationSeconds": 180,
+    "changeStartedAtSeconds": 60.0165888,
+    "changeDurationSeconds": 0.0762765,
+    "newSensors": 3,
+    "unavailableSeconds": 0,
+    "probe": {
+      "intervalMs": 100,
+      "ticks": 1800,
+      "requests": 4799,
+      "failedRequests": 0,
+      "failedTicks": 0,
+      "longestFailedRun": 0,
+      "meanGapMs": 99.9971689271819,
+      "maxGapMs": 115.0719
+    },
+    "load": {
+      "sent": 3060,
+      "accepted": 3060,
+      "failed": 0,
+      "newTypeAccepted": 267,
+      "achievedPerSecond": 17
+    },
+    "latency": {
+      "beforeCount": 1021,
+      "beforeP95Ms": 16.0043,
+      "afterCount": 1772,
+      "afterP95Ms": 24.045
+    },
+    "failures": [],
+    "newSlotIds": [
+      "01a26681-287a-794e-a59b-5d03a3d3dcc4",
+      "01a26681-2891-7e91-88c9-475bcae99525",
+      "01a26681-28aa-7c52-adde-35483ae49834"
+    ]
+  }
+}

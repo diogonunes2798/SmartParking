@@ -419,7 +419,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **5. V-MG:** pedir «Agora a V-MG, nas mesmas condições». Implementações, transações, 2dsphere e `compose.vmg.yml`.  
   **Skills:** `docker`  
   **Pronto:** os mesmos testes verdes nas três variantes.
-- [ ] **6. Teste I3.**  
+- [x] **6. Teste I3.**  
   **Skills:** `testing`  
   **Pronto:** tempos e indisponibilidade registados nas duas variantes.
 - [ ] **7. `docs/baselines.md`:** índices e configuração, com justificação.
