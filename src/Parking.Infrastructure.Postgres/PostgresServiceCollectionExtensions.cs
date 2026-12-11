@@ -79,6 +79,7 @@ public static class PostgresServiceCollectionExtensions
     {
         services.AddSingleton<IOccupancyEventStore, PostgresOccupancyEventStore>();
         services.AddSingleton<IRejectedEventStore, PostgresRejectedEventStore>();
+        services.AddSingleton<IOccupancyHistory, PostgresOccupancyHistory>();
         return services;
     }
 
