@@ -1,0 +1,205 @@
+{
+    "scenario":  "E1",
+    "variant":  "H",
+    "kind":  "formative",
+    "repetition":  1,
+    "attempt":  1,
+    "seed":  20270101,
+    "commit":  "28361ed48372793de243a2481696e40779d8d5b9",
+    "evalV1Commit":  null,
+    "dataset":  "day1",
+    "overrides":  [
+                      "DurationSeconds",
+                      "WarmUpSeconds",
+                      "LatePerMille"
+                  ],
+    "startedAtUtc":  "2026-12-11T13:07:49.1904996+00:00",
+    "finishedAtUtc":  "2026-12-11T13:13:48.3609998+00:00",
+    "loadExitCode":  0,
+    "valid":  false,
+    "criteriaMet":  null,
+    "integrityPassed":  true,
+    "validity":  [
+                     {
+                         "name":  "eventsSentOfTheTargetRate",
+                         "limit":  "within 1 %",
+                         "value":  8.655,
+                         "passed":  false
+                     },
+                     {
+                         "name":  "generatorCpuCores",
+                         "limit":  "\u003c= 1.6",
+                         "value":  0.0249,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "containers",
+                         "limit":  "none stopped, restarted or out of memory",
+                         "value":  "",
+                         "passed":  true
+                     },
+                     {
+                         "name":  "metricsRecorded",
+                         "limit":  "present",
+                         "value":  true,
+                         "passed":  true
+                     }
+                 ],
+    "criteria":  [
+                     {
+                         "name":  "lowestShareVisibleWithin1s",
+                         "value":  1
+                     },
+                     {
+                         "name":  "unansweredOrNotAsExpected",
+                         "value":  0
+                     },
+                     {
+                         "name":  "unappliedAtLoadEnd",
+                         "value":  0
+                     },
+                     {
+                         "name":  "secondsToEmptyQueue",
+                         "value":  0.1
+                     }
+                 ],
+    "integrity":  [
+                      {
+                          "check":  "storedEvents",
+                          "expected":  652,
+                          "actual":  652,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "rejectedEvents",
+                          "expected":  4,
+                          "actual":  4,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "openedSessions",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "pendingEvents",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "unpublishedOutbox",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "unreadMessages",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "slotsCompared",
+                          "expected":  5000,
+                          "actual":  5000,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "slotsWhoseStateDiffers",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "availabilityCountersThatDiffer",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "containersStoppedRestartedOrOutOfMemory",
+                          "expected":  "",
+                          "actual":  "",
+                          "passed":  true
+                      }
+                  ],
+    "versions":  {
+                     "dockerServer":  "29.9.3",
+                     "dockerCpus":  12,
+                     "dockerMemory":  18858848256,
+                     "dotnetSdk":  "10.0.404",
+                     "hostSystem":  "Microsoft Windows NT 10.0.26300.0"
+                 },
+    "images":  {
+                   "postgres-primary":  {
+                                            "image":  "postgis/postgis:18-3.7@sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf",
+                                            "id":  "sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf"
+                                        },
+                   "postgres-replica":  {
+                                            "image":  "postgis/postgis:18-3.7@sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf",
+                                            "id":  "sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf"
+                                        },
+                   "mongo1":  {
+                                  "image":  "mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f",
+                                  "id":  "sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f"
+                              },
+                   "mongo2":  {
+                                  "image":  "mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f",
+                                  "id":  "sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f"
+                              },
+                   "mongo3":  {
+                                  "image":  "mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f",
+                                  "id":  "sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f"
+                              },
+                   "redis-primary":  {
+                                         "image":  "redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed",
+                                         "id":  "sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed"
+                                     },
+                   "redis-replica":  {
+                                         "image":  "redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed",
+                                         "id":  "sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed"
+                                     },
+                   "api":  {
+                               "image":  "parking-api:local",
+                               "id":  "sha256:68b2c47944dffb539f8f030fc40c74b2a2d431666b7a9d5d9dd162564c3f6cd5"
+                           },
+                   "workers-1":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:f2a409a2a317c3c7fed541f9c658c71ae7c18e6f453146c9c4c6f7ccec51f9f1"
+                                 },
+                   "workers-2":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:f2a409a2a317c3c7fed541f9c658c71ae7c18e6f453146c9c4c6f7ccec51f9f1"
+                                 },
+                   "workers-3":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:f2a409a2a317c3c7fed541f9c658c71ae7c18e6f453146c9c4c6f7ccec51f9f1"
+                                 },
+                   "workers-4":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:f2a409a2a317c3c7fed541f9c658c71ae7c18e6f453146c9c4c6f7ccec51f9f1"
+                                 },
+                   "loadgen":  {
+                                   "image":  "parking-loadgen:local",
+                                   "id":  "sha256:4e5050204422f872805a8959188d2f5b89cd13ed63510c5d01ed8b70946fbe97"
+                               }
+               },
+    "composeFiles":  {
+                         "compose.h.yml":  "18a081cc1d2d7190f5d964cc3763546fc9cd67bc014ea6f7999d9e0894bbc94a",
+                         "compose.observability.yml":  "60f83da49254bd8fb4456b4768c24c5a24a2d25373977898cee5c1b6fdb7060b"
+                     },
+    "files":  {
+                  "day1-restore-20261211T131048015Z.json":  "fee51ce3373fe6176c23f9ee055fd878c8b1cf6b7d219928b6970e5c212d0d19",
+                  "E1-20261211T131056Z.json":  "b09ea2a6c17413a035c6e3a4618e33b7e77a3716067fea83dab86e5b7f491974",
+                  "E1-20261211T131056Z-metrics.json":  "9a2cac37f14bf065688aeb9465d8e28698dd04c400323e3f0900a83be2bf99da",
+                  "E1-20261211T131056Z-nbomber/nbomber_report_2026-12-11--13-13-27.csv":  "c804365d529d9d050e551a713769e2eb13865f3e584385b17ab572bf0a9b3a5c",
+                  "E1-20261211T131056Z-nbomber/nbomber_report_2026-12-11--13-13-27.html":  "fba95f20e82617c7f8547336e14ff10c8b731cb6324fe45bfec2893d6df2be01",
+                  "E1-20261211T131056Z-nbomber/nbomber_report_2026-12-11--13-13-27.md":  "935a045bfc6b6383b5c044c0febadcc7c73b8d39ad33ff11563becc70d336b9b",
+                  "E1-20261211T131056Z-nbomber/nbomber_report_2026-12-11--13-13-27.txt":  "5a265462a712f8ac18883b5fcdffa47440463a7c4518ddf8baaa73ff56dcc3c6",
+                  "E1-20261211T131056Z-nbomber/nbomber-log-2026-12-11_13-12-07.txt":  "588c2838f4cb65055cf8672f2a4b641f93ef8827eecec87c6a3637fb8d50e5d5",
+                  "E1-20261211T131056Z-profile.json":  "5dacad290694a3ca23b6c6b81407867e6095a27d24c0f5b0601a86ad4f9b4217",
+                  "E1-20261211T131056Z-queue.json":  "b2dcd7defd848070132c829ff62436382db5730c49e9fbb187a9044dc81e2f7f"
+              }
+}
