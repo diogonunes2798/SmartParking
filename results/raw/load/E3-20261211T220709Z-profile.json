@@ -1,0 +1,21 @@
+{
+    "run":  "E3-20261211T220709Z.json",
+    "variant":  "VMG",
+    "postgresPrimary":  null,
+    "mongoPrimary":  {
+                         "slowms":  100,
+                         "sizeMb":  32,
+                         "shapes":  [
+                                        {
+                                            "op":  "getmore",
+                                            "ns":  "parking.slots",
+                                            "plan":  "COLLSCAN, IXSCAN { _id: 1 }",
+                                            "count":  5,
+                                            "totalMillis":  977,
+                                            "maxMillis":  228,
+                                            "keysExamined":  48375,
+                                            "docsExamined":  72255
+                                        }
+                                    ]
+                     }
+}

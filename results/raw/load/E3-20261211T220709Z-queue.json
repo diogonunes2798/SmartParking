@@ -1,0 +1,8 @@
+{
+    "run":  "E3-20261211T220709Z.json",
+    "commit":  "c86bc88edfef868cbfff8c98d99879233540ce08",
+    "variant":  "VMG",
+    "loadEndedAtUtc":  "2026-12-11T22:09:31.0887720+00:00",
+    "applicable":  false,
+    "reason":  "V-PG and V-MG have no stream, outbox or projector (decision Q1): the queue does not exist."
+}
