@@ -53,6 +53,26 @@ public sealed class NewSensorTypeUnderLoadTests(PostgresFixture postgres, MongoF
         }
     }
 
+    /// <summary>
+    /// A stack restored from a dataset runs on a simulated clock (F5-H), so the events must be dated by it. Ten minutes
+    /// ahead of the API's clock, beyond the skew it accepts, every event is refused: the offset reached the events.
+    /// </summary>
+    [Fact]
+    public async Task Send_EventClockOffset_DatesTheEventsByThatClock()
+    {
+        await using var world = new ProjectionWorld(postgres, mongo, redis);
+        await world.Redis.StringSetAsync(world.ReadyKey, "1");
+        using var api = world.Api.CreateClient();
+        var load = new SensorLoad(api, new IssuerTokens(world.Factory.Tokens.SigningKey, TimeProvider.System), TimeProvider.System, TimeSpan.FromMinutes(10));
+
+        var result = await load.RunAsync(
+            new SendOptions(5, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(60), 2, 0, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(1)),
+            Ct);
+
+        Assert.Equal((5, 0, 5), (result.Load.Sent, result.Load.Accepted, result.Load.Failed));
+        Assert.All(result.Failures, failure => Assert.Contains("400", failure));
+    }
+
     /// <summary>The J1 load has no schema change in it (F4-J1).</summary>
     [Fact]
     public async Task Send_NoNewSensor_SendsOnlyTheOldTypeAndNothingFails()

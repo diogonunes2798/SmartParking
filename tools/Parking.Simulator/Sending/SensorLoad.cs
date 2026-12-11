@@ -8,13 +8,14 @@ namespace Parking.Simulator.Sending;
 
 /// <summary>
 /// Sends a fixed rate of events and probes the API while a new sensor type is introduced (I1;
-/// F4-I1). Every probe tick sends one magnetic-v1 event, one multi-v2 event once the change is
+/// F4-I1). Events are dated <paramref name="eventClockOffset"/> from the clock, the simulated clock of a restored
+/// stack (F5-H); tokens and timings stay on the real one. Every probe tick sends one magnetic-v1 event, one multi-v2 event once the change is
 /// done, and one availability query. With no new sensor (J1) there is no change. A request fails when there is no answer within the timeout, on
 /// a 5xx, or on any other status than the expected one (202 for an event, 200 for the query).
 /// Requests start on schedule whether or not earlier ones have answered. Load and probe share this
 /// process and host, which interferes with what they measure (to be addressed in F5).
 /// </summary>
-internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvider clock)
+internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvider clock, TimeSpan eventClockOffset = default)
 {
     private const string OldType = "magnetic-v1";
     private const string NewType = "multi-v2";
@@ -204,7 +205,7 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
             sensorId = sensor.SensorId,
             slotId = sensor.SlotId,
             type = count % 2 == 0 ? "occupied" : "free",
-            occurredAt = clock.GetUtcNow().UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
+            occurredAt = (clock.GetUtcNow() + eventClockOffset).UtcDateTime.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture),
             sensorType = sensor.Type,
             metadata,
         });

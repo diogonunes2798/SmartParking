@@ -26,6 +26,13 @@ $ca = Join-Path $root 'deploy\certs\ca.crt'
 $line = Get-Content $envFile | Where-Object { $_ -match '^JWT_SIGNING_KEY=' } | Select-Object -First 1
 if (-not $line) { throw "JWT_SIGNING_KEY is not set in $envFile" }
 
+# The offset the API runs with, from the container itself: a restored stack has a simulated clock (F5-H).
+$container = (& docker compose -f (Join-Path $root 'deploy\compose.h.yml') ps --quiet api | Select-Object -First 1)
+if (-not $container) { throw 'The API is not running.' }
+$offset = (& docker inspect $container --format '{{range .Config.Env}}{{println .}}{{end}}' | Where-Object { $_ -like 'Clock__Offset=*' } | Select-Object -First 1)
+if (-not $offset) { throw 'The API has no Clock__Offset.' }
+$offset = $offset.Substring('Clock__Offset='.Length)
+
 $directory = Join-Path $root 'results\raw\i1'
 New-Item -ItemType Directory -Force $directory | Out-Null
 $output = Join-Path $directory "$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')).json"
@@ -39,7 +46,7 @@ if ($LASTEXITCODE -ne 0) { throw 'The simulator did not build.' }
 $arguments = @(
     'run', '--project', (Join-Path $root 'tools\Parking.Simulator'), '-c', 'Release', '--no-build', '--',
     'send', '--base-url', 'https://localhost:8443', '--ca', $ca, '--rate', $Rate.ToString([Globalization.CultureInfo]::InvariantCulture),
-    '--duration-seconds', $DurationSeconds, '--change-after-seconds', $ChangeAfterSeconds, '--out', $output, '--commit', $commit)
+    '--duration-seconds', $DurationSeconds, '--change-after-seconds', $ChangeAfterSeconds, '--out', $output, '--commit', $commit, '--clock-offset', $offset)
 if ($changes) { $arguments += '--uncommitted' }
 
 # Through the environment, never the command line; removed when the run ends.

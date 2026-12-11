@@ -1,4 +1,5 @@
 using System.CommandLine;
+using System.Globalization;
 using System.Text.Json;
 using Parking.Simulator.Sending;
 
@@ -31,10 +32,11 @@ internal static class SendCommand
         Option<string> commit = new("--commit") { Description = "Commit of the system under test", Required = true };
         Option<string> scenario = new("--scenario") { Description = "Scenario recorded in the result", DefaultValueFactory = _ => "I1" };
         Option<bool> uncommitted = new("--uncommitted") { Description = "The working tree had changes" };
+        Option<string> clockOffset = new("--clock-offset") { Description = "Offset of the API's simulated clock, e.g. -11.06:00:00", DefaultValueFactory = _ => "00:00:00" };
 
         Command send = new("send", "Send events and probe the API while a new sensor type is introduced (I1)")
         {
-            baseUrl, ca, rate, duration, changeAfter, oldSlots, newSensors, probeMs, timeoutMs, output, commit, uncommitted, scenario,
+            baseUrl, ca, rate, duration, changeAfter, oldSlots, newSensors, probeMs, timeoutMs, output, commit, uncommitted, scenario, clockOffset,
         };
         send.SetAction(async (parseResult, cancellationToken) =>
         {
@@ -62,6 +64,12 @@ internal static class SendCommand
                 return ExitCodes.ValidationFailed;
             }
 
+            if (!TimeSpan.TryParseExact(parseResult.GetValue(clockOffset), "c", CultureInfo.InvariantCulture, out var offset))
+            {
+                await stderr.WriteLineAsync("--clock-offset must be written as [-][d.]hh:mm:ss.");
+                return ExitCodes.ValidationFailed;
+            }
+
             var target = parseResult.GetValue(output)!;
             if (target.Exists || !Uri.TryCreate(parseResult.GetValue(baseUrl), UriKind.Absolute, out var address))
             {
@@ -72,7 +80,7 @@ internal static class SendCommand
             using var handler = ApiConnection.Handler(parseResult.GetValue(ca));
             using var api = new HttpClient(handler) { BaseAddress = address };
             var startedAt = TimeProvider.System.GetUtcNow();
-            var result = await new SensorLoad(api, new IssuerTokens(key, TimeProvider.System), TimeProvider.System)
+            var result = await new SensorLoad(api, new IssuerTokens(key, TimeProvider.System), TimeProvider.System, offset)
                 .RunAsync(options, cancellationToken);
             var report = new
             {
@@ -81,6 +89,7 @@ internal static class SendCommand
                 startedAtUtc = startedAt,
                 commit = parseResult.GetValue(commit),
                 uncommittedChanges = parseResult.GetValue(uncommitted),
+                clockOffset = offset.ToString("c"),
                 eventsPerSecond = options.EventsPerSecond,
                 timeoutMs = options.Timeout.TotalMilliseconds,
                 result,
