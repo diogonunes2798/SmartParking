@@ -381,7 +381,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **9. Observabilidade:** Prometheus, Grafana, cAdvisor, `pg_stat_statements` e *profiler*.  
   **Skills:** `opentelemetry`, `docker`  
   **Pronto:** métricas visíveis durante um ensaio.
-- [ ] **10. `scripts/run-scenario.ps1`:** repor, carregar, aquecer 5 min, medir, recolher, verificar integridade e gravar em `results/raw/<cenário>/<variante>/<repetição>/` com versões, semente e *hash* do commit.
+- [x] **10. `scripts/run-scenario.ps1`:** repor, carregar, aquecer 5 min, medir, recolher, verificar integridade e gravar em `results/raw/<cenário>/<variante>/<repetição>/` com versões, semente e *hash* do commit.
   **Pronto:** uma execução completa de E2 produzida só pelo *script*.
 - [ ] **11. Confirmar a capacidade da máquina:** variante, API, gerador e observabilidade dentro dos 18 GB.
   **Pronto:** sem trocas de memória nem CPU do gerador saturada.
