@@ -46,13 +46,16 @@ internal sealed class AggregationWorld : IAsyncDisposable
         DateTimeOffset now,
         string postgresOptions = "",
         Dictionary<string, string?>? settings = null,
-        Action<IServiceCollection>? configure = null)
+        Action<IServiceCollection>? configure = null,
+        string variant = "H")
     {
         var name = $"aggregation_{Guid.CreateVersion7():N}";
-        var connectionString = await postgres.CreateMigratedDatabaseAsync(name, TestContext.Current.CancellationToken);
+        var connectionString = variant == "H"
+            ? await postgres.CreateMigratedDatabaseAsync(name, TestContext.Current.CancellationToken)
+            : await postgres.CreateMonolithicDatabaseAsync(name, TestContext.Current.CancellationToken);
         var values = new Dictionary<string, string?>
         {
-            ["Persistence:Variant"] = "H",
+            ["Persistence:Variant"] = variant,
             ["ConnectionStrings:Postgres"] = connectionString + postgresOptions,
             ["ConnectionStrings:Mongo"] = mongo.ConnectionString,
             ["ConnectionStrings:Redis"] = redis.ConnectionString,

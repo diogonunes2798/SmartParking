@@ -2,35 +2,32 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
-using MongoDB.Bson;
-using MongoDB.Driver;
 using Npgsql;
 using Parking.Application.Lifecycle;
 using Parking.Domain.Common;
-using Parking.Infrastructure.Mongo;
-using Parking.IntegrationTests.Fixtures;
+using Parking.Domain.Parks;
+using Parking.Domain.Slots;
 
 namespace Parking.IntegrationTests.Analytics;
 
 /// <summary>
-/// An <see cref="AggregationWorld"/> with the lifecycle on and a temporary archive directory, at
-/// 2027-04-01 02:30 UTC: 90 days earlier is 2027-01-01 02:30, so the boundary is 02:00 that day. Its
-/// MongoDB database has every index but the TTL one, so nothing is deleted behind a test's back; a
-/// test deletes the expired documents itself to stand for the TTL monitor.
+/// The lifecycle over a database of its own, with the simulated clock three months after the events
+/// (spec section 9). "Expiring" is an event on its way out: marked for the TTL in H, deleted in V-PG.
 /// </summary>
-internal sealed class LifecycleWorld : IAsyncDisposable
+public abstract class LifecycleWorld : IAsyncDisposable
 {
     public static readonly DateTimeOffset Now = new(2027, 4, 1, 2, 30, 0, TimeSpan.Zero);
+
+    /// <summary>90 days before <see cref="Now"/>, ten minutes later (events are aggregated before running).</summary>
     public static readonly DateTimeOffset Boundary = new(2027, 1, 1, 2, 0, 0, TimeSpan.Zero);
 
-    private readonly MongoFixture mongo;
+    private protected LifecycleWorld()
+    {
+    }
 
-    private LifecycleWorld(AggregationWorld world, MongoFixture mongo, string directory) =>
-        (Aggregation, this.mongo, Directory) = (world, mongo, directory);
+    private protected AggregationWorld Aggregation { get; private set; } = null!;
 
-    public AggregationWorld Aggregation { get; }
-
-    public string Directory { get; }
+    public string Directory { get; } = System.IO.Directory.CreateTempSubdirectory("parking-archive-").FullName;
 
     public Guid ParkId { get; private set; }
 
@@ -38,75 +35,77 @@ internal sealed class LifecycleWorld : IAsyncDisposable
 
     public List<Guid> Slots { get; private set; } = [];
 
-    public LifecycleRunner Lifecycle => Aggregation.Services.GetRequiredService<LifecycleRunner>();
+    /// <summary>The events appended through <see cref="EventAsync"/>.</summary>
+    protected List<Guid> Appended { get; } = [];
 
-    public IMongoCollection<BsonDocument> Events =>
-        mongo.Client.GetDatabase(Aggregation.MongoDatabase).GetCollection<BsonDocument>("occupancy_events");
+    public IServiceProvider Services => Aggregation.Services;
 
-    public static async Task<LifecycleWorld> CreateAsync(
-        PostgresFixture postgres,
-        MongoFixture mongo,
-        RedisFixture redis,
-        int slots = 1,
-        bool enabled = true,
-        Action<IServiceCollection>? configure = null)
+    public LifecycleRunner Lifecycle => Services.GetRequiredService<LifecycleRunner>();
+
+    protected static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    private protected async Task StartAsync(AggregationWorld aggregation, int slots)
     {
-        var directory = System.IO.Directory.CreateTempSubdirectory("parking-archive-").FullName;
-        var aggregation = await AggregationWorld.CreateAsync(
-            postgres,
-            mongo,
-            redis,
-            Now,
-            settings: new()
-            {
-                ["Lifecycle:Enabled"] = enabled ? "true" : "false",
-                ["Lifecycle:ArchiveDirectory"] = directory,
-                ["Lifecycle:BatchSize"] = "3",
-            },
-            configure: configure);
-        var world = new LifecycleWorld(aggregation, mongo, directory);
-        // The indexes as in production, the selection hints one of them; without the TTL, see above.
-        await aggregation.Services.GetRequiredService<MongoIndexInitializer>().InitializeAsync(TestContext.Current.CancellationToken);
-        await world.Events.Indexes.DropOneAsync("ttl_expire_at", TestContext.Current.CancellationToken);
+        Aggregation = aggregation;
         var (park, created) = await aggregation.SeedAsync([.. Enumerable.Repeat((VehicleType.Car, true), slots)]);
-        (world.ParkId, world.ZoneId, world.Slots) = (park.Id, park.ZoneId, [.. created.Select(slot => slot.Id)]);
-        return world;
+        (ParkId, ZoneId, Slots) = (park.Id, park.ZoneId, [.. created.Select(slot => slot.Id)]);
     }
+
+    private protected Dictionary<string, string?> Settings(bool enabled) => new()
+    {
+        ["Lifecycle:Enabled"] = enabled ? "true" : "false",
+        ["Lifecycle:ArchiveDirectory"] = Directory,
+        ["Lifecycle:BatchSize"] = "3",
+    };
 
     public async Task<Guid> EventAsync(Guid slot, string type, DateTimeOffset occurredAt, Guid? id = null)
     {
         var eventId = id ?? Guid.CreateVersion7();
         await Aggregation.AppendAsync(ParkId, ZoneId, slot, type, occurredAt, eventId);
+        Appended.Add(eventId);
         return eventId;
     }
 
-    /// <summary>Ten minutes later, so what was received is behind the watermark minus the overlap.</summary>
+    /// <summary>Aggregates ten minutes after the events arrived, so the lifecycle sees them aggregated.</summary>
     public async Task AggregateAsync()
     {
         Aggregation.Clock.Advance(TimeSpan.FromMinutes(10));
-        await Aggregation.Aggregator.RunAsync(TestContext.Current.CancellationToken);
+        await Aggregation.Aggregator.RunAsync(Ct);
     }
 
-    public async Task<List<Guid>> ExpiringAsync()
-    {
-        var documents = await Events.Find(new BsonDocument("expireAt", new BsonDocument("$ne", BsonNull.Value)))
-            .ToListAsync(TestContext.Current.CancellationToken);
-        return [.. documents.Select(document => Uuid(document["_id"]))];
-    }
+    public void AdvanceClock(TimeSpan by) => Aggregation.Clock.Advance(by);
 
-    public async Task<BsonDocument> DocumentAsync(Guid id) =>
-        await Events.Find(new BsonDocument("_id", new BsonBinaryData(id, GuidRepresentation.Standard)))
-            .SingleAsync(TestContext.Current.CancellationToken);
+    public DateTimeOffset UtcNow => Aggregation.Clock.GetUtcNow();
 
-    /// <summary>(id, state, file name, count, sha256) of every batch.</summary>
+    public Task<List<(DateTimeOffset Period, decimal Occupied, decimal Available, int Transitions)>> RowsAsync(string level, Guid slotId) =>
+        Aggregation.RowsAsync(level, slotId);
+
+    public Task ExecuteAsync(string sql, params object[] parameters) => Aggregation.ExecuteAsync(sql, parameters);
+
+    /// <summary>What the projectors do before an event may be archived; V-PG has none to wait for.</summary>
+    public abstract Task ProjectAllAsync();
+
+    public abstract Task<List<Guid>> ExpiringAsync();
+
+    /// <summary>Whether the event is stored and not on its way out.</summary>
+    public abstract Task<bool> IsKeptAsync(Guid id);
+
+    /// <summary>Removes the events on their way out, as the TTL monitor would.</summary>
+    public abstract Task ExpireNowAsync();
+
+    /// <summary>Gives the event an earlier instant of reception, as one that came in before the last aggregation.</summary>
+    public abstract Task SetReceivedAtAsync(Guid id, DateTimeOffset receivedAt);
+
+    /// <summary>The invariant of the archive: nothing is expiring without being in a verified file.</summary>
+    public abstract Task AssertExpiringOnlyIfArchivedAsync();
+
     public async Task<List<(Guid Id, string State, string File, int Count, string Sha256)>> BatchesAsync()
     {
-        var ct = TestContext.Current.CancellationToken;
-        await using var command = Aggregation.Services.GetRequiredService<NpgsqlDataSource>()
+        await using var command = Services.GetRequiredService<NpgsqlDataSource>()
             .CreateCommand("SELECT id, state, file_name, document_count, sha256 FROM analytics.archive_batches ORDER BY id");
-        await using var reader = await command.ExecuteReaderAsync(ct);
+        await using var reader = await command.ExecuteReaderAsync(Ct);
         var batches = new List<(Guid, string, string, int, string)>();
-        while (await reader.ReadAsync(ct))
+        while (await reader.ReadAsync(Ct))
         {
             batches.Add((reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetInt32(3), reader.GetString(4)));
         }
@@ -114,8 +113,8 @@ internal sealed class LifecycleWorld : IAsyncDisposable
         return batches;
     }
 
-    /// <summary>The archived documents of a file, read independently of the code under test.</summary>
-    public List<BsonDocument> ReadFile(string file, out string sha256)
+    /// <summary>The lines of one archive file, and the hash of its uncompressed content.</summary>
+    public string[] ReadLines(string file, out string sha256)
     {
         using var content = new MemoryStream();
         using (var stream = File.OpenRead(Path.Combine(Directory, file)))
@@ -126,46 +125,30 @@ internal sealed class LifecycleWorld : IAsyncDisposable
 
         var bytes = content.ToArray();
         sha256 = Convert.ToHexStringLower(SHA256.HashData(bytes));
-        return [.. Encoding.UTF8.GetString(bytes).Split('\n', StringSplitOptions.RemoveEmptyEntries).Select(BsonDocument.Parse)];
+        return Encoding.UTF8.GetString(bytes).Split('\n', StringSplitOptions.RemoveEmptyEntries);
     }
 
-    /// <summary>
-    /// The invariant of the lifecycle: every document that will expire is, exactly as stored, in a
-    /// verified or marked batch whose file still has its recorded count and hash.
-    /// </summary>
-    public async Task AssertExpiringOnlyIfArchivedAsync()
+    /// <summary>The lines of every verified or marked batch, each checked against its record.</summary>
+    protected async Task<List<string>> VerifiedLinesAsync()
     {
-        var archived = new Dictionary<Guid, BsonDocument>();
+        var lines = new List<string>();
         foreach (var batch in (await BatchesAsync()).Where(batch => batch.State is "Verified" or "Marked"))
         {
-            var documents = ReadFile(batch.File, out var sha256);
-            Assert.Equal(batch.Count, documents.Count);
+            var read = ReadLines(batch.File, out var sha256);
+            Assert.Equal(batch.Count, read.Length);
             Assert.Equal(batch.Sha256, sha256);
-            foreach (var document in documents)
-            {
-                archived[Uuid(document["_id"])] = document;
-            }
+            lines.AddRange(read);
         }
 
-        foreach (var id in await ExpiringAsync())
-        {
-            Assert.True(archived.TryGetValue(id, out var copy), $"Event {id} expires without being in a verified file.");
-            var stored = await DocumentAsync(id);
-            stored.Remove("expireAt");
-            Assert.Equal(stored, copy);
-        }
+        return lines;
     }
-
-    /// <summary>What the TTL monitor does to the marked documents.</summary>
-    public Task ExpireNowAsync() =>
-        Events.DeleteManyAsync(new BsonDocument("expireAt", new BsonDocument("$ne", BsonNull.Value)), TestContext.Current.CancellationToken);
 
     public async Task<DateTimeOffset?> ArchivedBeforeAsync()
     {
-        await using var command = Aggregation.Services.GetRequiredService<NpgsqlDataSource>()
+        await using var command = Services.GetRequiredService<NpgsqlDataSource>()
             .CreateCommand("SELECT archived_before FROM analytics.aggregation_state");
-        await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
-        return await reader.ReadAsync(TestContext.Current.CancellationToken) && !reader.IsDBNull(0)
+        await using var reader = await command.ExecuteReaderAsync(Ct);
+        return await reader.ReadAsync(Ct) && !reader.IsDBNull(0)
             ? reader.GetFieldValue<DateTimeOffset>(0)
             : null;
     }
@@ -174,7 +157,6 @@ internal sealed class LifecycleWorld : IAsyncDisposable
     {
         await Aggregation.DisposeAsync();
         System.IO.Directory.Delete(Directory, recursive: true);
+        GC.SuppressFinalize(this);
     }
-
-    private static Guid Uuid(BsonValue value) => value.AsBsonBinaryData.ToGuid(GuidRepresentation.Standard);
 }
