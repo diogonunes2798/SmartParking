@@ -1,7 +1,7 @@
 using System.Text.RegularExpressions;
-using MongoDB.Driver;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
+using MongoDB.Driver;
 using Parking.IntegrationTests.Fixtures;
 
 namespace Parking.IntegrationTests.Api.Ingestion;

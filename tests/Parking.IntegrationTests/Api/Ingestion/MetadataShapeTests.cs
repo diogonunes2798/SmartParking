@@ -1,7 +1,7 @@
-using Parking.Application.Republishing;
 using Microsoft.Extensions.DependencyInjection;
 using MongoDB.Bson;
 using Parking.Application.Ingestion;
+using Parking.Application.Republishing;
 using Parking.IntegrationTests.Fixtures;
 
 namespace Parking.IntegrationTests.Api.Ingestion;

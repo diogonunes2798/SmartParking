@@ -1,4 +1,3 @@
-using Parking.IntegrationTests.Api.Ingestion;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -6,6 +5,7 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using Parking.Api.Endpoints;
+using Parking.IntegrationTests.Api.Ingestion;
 using Parking.IntegrationTests.Fixtures;
 
 namespace Parking.IntegrationTests.Api;
