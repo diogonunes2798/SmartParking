@@ -385,7 +385,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** uma execução completa de E2 produzida só pelo *script*.
 - [x] **11. Confirmar a capacidade da máquina:** variante, API, gerador e observabilidade dentro dos 18 GB.
   **Pronto:** sem trocas de memória nem CPU do gerador saturada.
-- [ ] **12. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
+- [x] **12. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
 - [ ] **13. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
