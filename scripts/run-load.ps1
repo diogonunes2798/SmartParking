@@ -7,7 +7,8 @@
     stack's simulated clock, read from the running API (F5-H-CLK), so the offset is never taken from
     deploy/.env, which goes stale. The JWT signing key comes from deploy/.env through the compose file, into the
     environment of the load container only. The result goes to results/raw/load/ as a new file, with the
-    commit, the seed, the start and the sha256 of the plan; the NBomber report goes beside it.
+    commit, the seed, the start and the sha256 of the plan; the NBomber report goes beside it. -OutputDirectory
+    puts all of it elsewhere (scripts/run-scenario.ps1 gives each run its own folder).
     Without -DurationSeconds and -WarmUpSeconds the scenario runs as the specification defines it.
     Except for F1-BACKLOG, which needs the workers stopped, the queue is sampled during the run and until
     it is empty (scripts/queue-sampler.ps1, F5-QUEUE), into a file beside the result named -queue.json.
@@ -31,15 +32,16 @@ param(
     [ValidateRange(1, 86400)] [int] $WarmUpSeconds,
     # Events sent out of order, per thousand (default 5, the 0.5 % of the spec). A run too short for a slot to
     # report twice cannot have any: a rehearsal gives 0 and says so in its result.
-    [ValidateRange(0, 1000)] [int] $LatePerMille
+    [ValidateRange(0, 1000)] [int] $LatePerMille,
+    [ValidateSet('formative', 'summative')] [string] $Kind = 'formative',
+    [string] $OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-# The folder the loadgen service mounts (deploy/compose.h.yml).
-$OutputDirectory = Join-Path $root 'results\raw\load'
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'results\raw\load' }
 New-Item -ItemType Directory -Force $OutputDirectory | Out-Null
 $OutputDirectory = (Resolve-Path $OutputDirectory).Path
 
@@ -61,7 +63,8 @@ $changes = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
 $output = Join-Path $OutputDirectory "$Scenario-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
 
 # The generator runs in the compose service "loadgen" (2 vCPU, 2 GB; orchestration.md), on the stack's network,
-# so the API is reached as https://api:8443 with the CA of the stack. Its results folder is mounted at /results.
+# so the API is reached as https://api:8443 with the CA of the stack. The folder of the run is mounted at /results,
+# over the one of the compose file.
 $name = [IO.Path]::GetFileName($output)
 
 # E2, E3 and the ramp add availability reads and session opens (F5-LOAD-MIX). A session open needs a driver, one of the driver's vehicles
@@ -87,10 +90,10 @@ SELECT v.user_id, v.vehicle_id, s.slot_id FROM v JOIN s USING (n) ORDER BY n
     $poolArguments = @('--pool', "/results/$([IO.Path]::GetFileName($poolFile))")
 }
 $arguments = @(
-    'compose', '-f', $compose, '--profile', 'load', 'run', '--rm', '--no-deps', '-T',
+    'compose', '-f', $compose, '--profile', 'load', 'run', '--rm', '--no-deps', '-T', '-v', "$($OutputDirectory):/results",
     '-e', "Clock__Offset=$offset", 'loadgen',
     '--scenario', $Scenario, '--base-url', 'https://api:8443', '--ca', '/tls/ca.crt',
-    '--clock-offset', $offset, '--seed', $Seed, '--commit', $commit, '--out', "/results/$name")
+    '--clock-offset', $offset, '--seed', $Seed, '--commit', $commit, '--out', "/results/$name", '--kind', $Kind)
 $arguments += $poolArguments
 if ($PSBoundParameters.ContainsKey('Rate')) { $arguments += @('--rate', $Rate) }
 if ($changes) { $arguments += '--uncommitted' }
