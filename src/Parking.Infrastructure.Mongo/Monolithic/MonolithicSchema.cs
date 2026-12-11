@@ -82,14 +82,14 @@ internal sealed class MonolithicSchema(IMongoDatabase database) : IDisposable
             new(keys.Ascending("plateIndex"), new CreateIndexOptions { Name = "ix_vehicles_plate_index" }));
         foreach (var level in new[] { "hour", "day", "week", "month" })
         {
-            // Reports read by period; the roll-up reads the slots of a chunk.
-            var summaries = new CreateIndexModel<BsonDocument>[]
-            {
-                new(keys.Ascending("periodStart"), new CreateIndexOptions { Name = "ix_period" }),
-                new(keys.Ascending("slotId").Ascending("periodStart"), new CreateIndexOptions { Name = "ix_slot_period" }),
-            };
-            await CreateAsync(MonolithicCollections.Occupancy(level), cancellationToken, summaries);
-            await CreateAsync(MonolithicCollections.Revenue(level), cancellationToken, summaries[0]);
+            // Reports read by period. The roll-up reads the slots of a chunk only from hour (for the day) and
+            // from day (for the week and the month), as in V-PG (54a): week and month get no slot index.
+            var byPeriod = new CreateIndexModel<BsonDocument>(keys.Ascending("periodStart"), new CreateIndexOptions { Name = "ix_period" });
+            var occupancy = level is "hour" or "day"
+                ? new[] { byPeriod, new(keys.Ascending("slotId").Ascending("periodStart"), new CreateIndexOptions { Name = "ix_slot_period" }) }
+                : [byPeriod];
+            await CreateAsync(MonolithicCollections.Occupancy(level), cancellationToken, occupancy);
+            await CreateAsync(MonolithicCollections.Revenue(level), cancellationToken, byPeriod);
         }
 
         await CreateAsync(MonolithicCollections.AuditEntries, cancellationToken,

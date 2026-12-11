@@ -106,6 +106,21 @@ public sealed class MonolithicIndexPlanTests(MongoFixture mongo) : IClassFixture
         Assert.Contains("\"indexName\" : \"ix_parks_location\"", plan, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("occupancy_hour", true)]
+    [InlineData("occupancy_day", true)]
+    [InlineData("occupancy_week", false)]
+    [InlineData("occupancy_month", false)]
+    public async Task Schema_OccupancySummaries_HaveASlotIndexOnlyWhereTheRollUpReadsBySlot(string collection, bool expected)
+    {
+        var indexes = await (await database.Collection(collection).Indexes.ListAsync(Ct)).ToListAsync(Ct);
+
+        var names = indexes.Select(index => index["name"].AsString).ToList();
+
+        Assert.Contains("ix_period", names);
+        Assert.Equal(expected, names.Contains("ix_slot_period"));
+    }
+
     private async Task<string> ExplainAsync(BsonDocument command)
     {
         var result = await database.Database.RunCommandAsync<BsonDocument>(

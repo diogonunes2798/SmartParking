@@ -106,7 +106,7 @@ Os índices dos eventos são criados pelo inicializador da H (`MongoIndexInitial
 | `uq_sessions_open_slot`, `uq_sessions_open_vehicle` (únicos, parciais `Open`) | `sessions` | uma sessão aberta por lugar e por viatura | `:66-77` |
 | `uq_payments_session` (único) | `payments` | um pagamento por sessão | `:79` |
 | `ix_vehicles_user`, `ix_vehicles_plate_index` | `vehicles` | viaturas de um utilizador; procura por matrícula | `:81-82` |
-| `ix_period`, `ix_slot_period` | `occupancy_{hour,day,week,month}` | relatórios por período; leitura por lugares do agregador (só `hour` e `day`; ver secção 6) | `:83-91` |
+| `ix_period`, `ix_slot_period` | `occupancy_{hour,day,week,month}` | relatórios por período; leitura por lugares do agregador (só `hour` e `day`, 54a) | `:83-92` |
 | `ix_period` | `revenue_{hour,day,week,month}` | relatórios por período | `:92` |
 | `ix_audit_entity` | `audit_entries` | leitura da auditoria | `:96` |
 | `_id` | `slot_state` | estado de cada lugar | implícito |
@@ -141,12 +141,11 @@ Duas lacunas, ditas sem eufemismo:
 - **Raio da pesquisa.** O `$geoNear` esférico difere cerca de 0,1 % da esfera do PostGIS.
 - **Arquivo e expiração.** A H marca o evento para o TTL; a V-PG apaga-o depois de verificar o arquivo (45a). A regra de seleção é a mesma.
 - **Índices herdados.** Na V-MG, `ix_pending_received` vem da H por partilharem o inicializador; o armazenamento de eventos da V-MG não escreve `pending` (Q1), pelo que o índice parcial não recebe entradas. Na V-PG, `ix_occupancy_events_park_occurred` custa uma escrita por evento e não tem consulta quente com prova.
-- **Paridade dos índices dos resumos.** A V-MG cria `ix_slot_period` nos quatro níveis de ocupação (`MonolithicSchema.cs:89`); o PostgreSQL só em `hour` e `day`. O agregador da V-MG só lê por lugar os níveis `hour` (para o dia) e `day` (para a semana e o mês) (`MongoOccupancySummaryStore.cs:45-47`), por isso `ix_slot_period` em `week` e `month` é escrita sem leitura e quebra a paridade com a V-PG. Pende uma decisão de código (retirar esses dois índices da V-MG), registada para o autor.
+- **Paridade dos índices dos resumos (54a).** O agregador da V-MG só lê por lugar os níveis `hour` (para o dia) e `day` (para a semana e o mês) (`MongoOccupancySummaryStore.cs:45-47`). A V-MG criava `ix_slot_period` também em `week` e `month`, escrita sem leitura; deixou de o criar (`MonolithicSchema.cs:83-92`), como a V-PG, que só o tem em `hour` e `day`. Teste: `Schema_OccupancySummaries_HaveASlotIndexOnlyWhereTheRollUpReadsBySlot`. Um volume da V-MG criado antes desta alteração conserva os dois índices; nenhum conjunto de dados da V-MG foi ainda construído (passo 8).
 
 ## 7. O que está por fazer antes de `eval-v1`
 
 - Fixar a repartição de recursos no ensaio formativo (passo 8, Q9) e atualizar as secções 1 e 2.
 - Confirmar `max_connections` e o tamanho dos *pools* com `pg_stat_activity`.
 - Decidir se se acrescentam testes de plano em PostgreSQL (secção 5, lacuna 1).
-- Decidir a paridade dos índices dos resumos (secção 6, último ponto): retirar `ix_slot_period` de `occupancy_week` e `occupancy_month` na V-MG, ou manter e justificar.
 - Este documento não se altera depois de `eval-v1` sem registar a razão e repetir as execuções afetadas (`CLAUDE.md`).
