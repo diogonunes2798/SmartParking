@@ -416,7 +416,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **4. Parametrizar os testes funcionais** pelas variantes.  
   **Skills:** `testing`  
   **Pronto:** testes verdes em H e V-PG.
-- [ ] **5. V-MG:** pedir «Agora a V-MG, nas mesmas condições». Implementações, transações, 2dsphere e `compose.vmg.yml`.  
+- [x] **5. V-MG:** pedir «Agora a V-MG, nas mesmas condições». Implementações, transações, 2dsphere e `compose.vmg.yml`.  
   **Skills:** `docker`  
   **Pronto:** os mesmos testes verdes nas três variantes.
 - [ ] **6. Teste I3.**  

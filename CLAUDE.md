@@ -81,6 +81,8 @@ powershell -File scripts/build-images.ps1                           # imagens da
 docker compose -f deploy/compose.h.yml up -d --wait                     # exige CLOCK_OFFSET em deploy/.env, que o reset.ps1 grava
 docker compose -f deploy/compose.vpg.yml up -d --wait                    # variante V-PG (parar antes a H: mesmas portas)
 powershell -File scripts/smoke-vpg.ps1                               # prova de ponta a ponta da V-PG
+docker compose -f deploy/compose.vmg.yml up -d --wait                    # variante V-MG (parar antes as outras: mesmas portas)
+powershell -File scripts/smoke-vmg.ps1                               # prova de ponta a ponta da V-MG, com os secundários parados (48a)
 docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder catalogue                                   # catálogo de referência numa base vazia; parar antes a API e os workers
 docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder history --window-end <aaaa-mm-dd> --days <dias>  # histórico; CLOCK_OFFSET tem de pôr o «agora» no fim da janela
 powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário); falha se faltarem as imagens
