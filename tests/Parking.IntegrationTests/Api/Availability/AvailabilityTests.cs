@@ -9,161 +9,25 @@ using StackExchange.Redis;
 
 namespace Parking.IntegrationTests.Api.Availability;
 
-/// <summary>
-/// C1 (spec section 12): the counts GET /availability returns equal the real state, by park, zone
-/// and operator and by vehicle type. The state is seeded in Redis through the Lua script (the same
-/// code the projectors run), the answer is read straight from Redis with no cache in between
-/// (performance.md), and 503 availability.rebuilding stands while state:ready is missing (section 7.3).
-/// </summary>
+/// <summary><see cref="AvailabilityScenarios"/> in variant H: the state the projectors keep in Redis, written by the same script.</summary>
 [Trait("Category", "Integration")]
-public sealed class AvailabilityTests(PostgresFixture postgres, MongoFixture mongo, RedisFixture redis)
+public sealed class AvailabilityTests(PostgresFixture postgres, MongoFixture mongo, RedisFixture redis) : AvailabilityScenarios
 {
     private const long T = 1_798_000_000_000;
 
-    private static CancellationToken Ct => TestContext.Current.CancellationToken;
-
-    [Fact]
-    [Trait("Scenario", "C1")]
-    public async Task Get_ByPark_CountsEqualTheRealStateByVehicleType()
-    {
-        await using var world = await StateAsync();
-
-        var body = await GetOkAsync(world, $"parkId={world.P1}");
-
-        Assert.Equal("Park", body.GetProperty("scope").GetString());
-        Assert.Equal(world.P1, body.GetProperty("id").GetGuid());
-        Assert.Equal((2L, 0L, 1L), Free(body));
-        Assert.Equal(3, body.GetProperty("total").GetInt64());
-        Assert.False(body.TryGetProperty("parks", out _));
-    }
-
-    [Fact]
-    [Trait("Scenario", "C1")]
-    public async Task Get_ByZone_SumsEveryParkOfTheZone()
-    {
-        await using var world = await StateAsync();
-
-        var body = await GetOkAsync(world, $"zoneId={world.Z1}");
-
-        // P1 (2 Car, 1 Van) + P2 (1 Car, 1 Motorcycle) + P3 (1 Car), all in the zone.
-        Assert.Equal((4L, 1L, 1L), Free(body));
-        Assert.Equal(6, body.GetProperty("total").GetInt64());
-    }
-
-    [Fact]
-    [Trait("Scenario", "C1")]
-    public async Task Get_ByOperator_SumsItsParksAndListsThem()
-    {
-        await using var world = await StateAsync();
-
-        var body = await GetOkAsync(world, $"operatorId={world.Operator}");
-
-        Assert.Equal((3L, 1L, 1L), Free(body));
-        Assert.Equal(5, body.GetProperty("total").GetInt64());
-        var parks = body.GetProperty("parks").EnumerateArray().ToDictionary(p => p.GetProperty("parkId").GetGuid());
-        Assert.Equal(new[] { world.P1, world.P2 }.Order(), parks.Keys.Order());
-        Assert.Equal((2L, 0L, 1L), Free(parks[world.P1]));
-        Assert.Equal((1L, 1L, 0L), Free(parks[world.P2]));
-    }
-
-    [Fact]
-    [Trait("Scenario", "C1")]
-    public async Task Get_WithVehicleType_ReturnsOnlyThatType()
-    {
-        await using var world = await StateAsync();
-
-        var body = await GetOkAsync(world, $"zoneId={world.Z1}&vehicleType=Car");
-
-        var free = body.GetProperty("free");
-        Assert.Equal(4, free.GetProperty("Car").GetInt64());
-        Assert.False(free.TryGetProperty("Van", out _));
-        Assert.Equal(4, body.GetProperty("total").GetInt64());
-    }
-
-    [Fact]
-    [Trait("Scenario", "C1")]
-    public async Task Get_UnknownPark_ReturnsZeroCounts()
-    {
-        await using var world = await StateAsync();
-
-        var body = await GetOkAsync(world, $"parkId={Guid.CreateVersion7()}");
-
-        Assert.Equal((0L, 0L, 0L), Free(body));
-        Assert.Equal(0, body.GetProperty("total").GetInt64());
-    }
-
-    [Fact]
-    [Trait("Scenario", "C1")]
-    public async Task Get_AfterAnEventChangesState_ReflectsItAtOnceWithoutCache()
-    {
-        await using var world = await StateAsync();
-        Assert.Equal((2L, 0L, 1L), Free(await GetOkAsync(world, $"parkId={world.P1}")));
-
-        await OccupancyScript.ApplyEventAsync(
-            world.Db, new OccupancyChange(world.FreeCarSlotOfP1, Guid.CreateVersion7(), "occupied", T + 100), Ct);
-
-        Assert.Equal((1L, 0L, 1L), Free(await GetOkAsync(world, $"parkId={world.P1}")));
-    }
+    protected override async Task<AvailabilityWorld> StateAsync() => await SeedAsync(ready: true);
 
     [Fact]
     public async Task Get_StateNotReady_Returns503Rebuilding()
     {
-        await using var world = await StateAsync(ready: false);
+        await using var world = await SeedAsync(ready: false);
 
         using var response = await world.Client().GetAsync($"/api/v1/availability?parkId={world.P1}", Ct);
 
         await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.ServiceUnavailable, "availability.rebuilding", Ct);
     }
 
-    [Theory]
-    [InlineData("")]
-    [InlineData("vehicleType=Car")]
-    [InlineData("parkId=00000000-0000-0000-0000-000000000000")]
-    [InlineData("parkId=11111111-1111-1111-1111-111111111111&zoneId=22222222-2222-2222-2222-222222222222")]
-    [InlineData("parkId=11111111-1111-1111-1111-111111111111&vehicleType=Truck")]
-    [InlineData("parkId=not-a-guid")]
-    public async Task Get_InvalidQuery_Returns400(string query)
-    {
-        await using var world = await StateAsync();
-
-        using var response = await world.Client().GetAsync($"/api/v1/availability?{query}", Ct);
-
-        await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation-failed", Ct);
-    }
-
-    [Theory]
-    [InlineData("Sensor", HttpStatusCode.Forbidden)]
-    [InlineData("ParkOperator", HttpStatusCode.Forbidden)]
-    [InlineData(null, HttpStatusCode.Unauthorized)]
-    public async Task Get_WithoutDriverRole_IsRefused(string? role, HttpStatusCode expected)
-    {
-        await using var world = await StateAsync();
-
-        using var response = await world.Client(role).GetAsync($"/api/v1/availability?parkId={world.P1}", Ct);
-
-        Assert.Equal(expected, response.StatusCode);
-    }
-
-    /// <summary>The counts of a response as (Car, Motorcycle, Van).</summary>
-    private static (long Car, long Motorcycle, long Van) Free(JsonElement body)
-    {
-        var free = body.GetProperty("free");
-        return (free.GetProperty("Car").GetInt64(), free.GetProperty("Motorcycle").GetInt64(), free.GetProperty("Van").GetInt64());
-    }
-
-    private static async Task<JsonElement> GetOkAsync(World world, string query)
-    {
-        using var response = await world.Client().GetAsync($"/api/v1/availability?{query}", Ct);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return await response.Content.ReadFromJsonAsync<JsonElement>(Ct);
-    }
-
-    /// <summary>
-    /// Three parks in one zone (P1 and P2 of one operator, P3 of another), and slots with events:
-    /// P1: 3 Car (1 occupied), 2 Van (1 occupied), 1 inactive Car; P2: 2 Car (1 occupied), 1 Motorcycle;
-    /// P3: 1 Car. So free: P1 2 Car and 1 Van; P2 1 Car and 1 Motorcycle; P3 1 Car.
-    /// </summary>
-    private async Task<World> StateAsync(bool ready = true)
+    private async Task<World> SeedAsync(bool ready)
     {
         var world = new World(postgres, mongo, redis);
         var db = world.Db;
@@ -210,7 +74,7 @@ public sealed class AvailabilityTests(PostgresFixture postgres, MongoFixture mon
         return lastFree;
     }
 
-    private sealed class World : IAsyncDisposable
+    private sealed class World : AvailabilityWorld
     {
         private readonly ApiFactory factory;
         private readonly Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactory<Program> api;
@@ -218,6 +82,7 @@ public sealed class AvailabilityTests(PostgresFixture postgres, MongoFixture mon
         public World(PostgresFixture postgres, MongoFixture mongo, RedisFixture redis)
         {
             Db = redis.Connection.GetDatabase();
+            (P1, P2, P3) = (Guid.CreateVersion7(), Guid.CreateVersion7(), Guid.CreateVersion7());
             factory = new ApiFactory(postgres, mongo, redis);
             api = factory.WithWebHostBuilder(builder => builder.UseSetting("Redis:Availability:ReadyKey", ReadyKey));
         }
@@ -226,19 +91,16 @@ public sealed class AvailabilityTests(PostgresFixture postgres, MongoFixture mon
 
         public string ReadyKey { get; } = $"state:ready:test:{Guid.CreateVersion7():N}";
 
-        public Guid P1 { get; } = Guid.CreateVersion7();
+        public new Guid FreeCarSlotOfP1
+        {
+            get => base.FreeCarSlotOfP1;
+            set => base.FreeCarSlotOfP1 = value;
+        }
 
-        public Guid P2 { get; } = Guid.CreateVersion7();
+        public override async Task OccupyAsync(Guid slotId) =>
+            await OccupancyScript.ApplyEventAsync(Db, new OccupancyChange(slotId, Guid.CreateVersion7(), "occupied", T + 100), Ct);
 
-        public Guid P3 { get; } = Guid.CreateVersion7();
-
-        public Guid Z1 { get; } = Guid.CreateVersion7();
-
-        public Guid Operator { get; } = Guid.CreateVersion7();
-
-        public Guid FreeCarSlotOfP1 { get; set; }
-
-        public HttpClient Client(string? role = "Driver")
+        public override HttpClient Client(string? role = "Driver")
         {
             var client = api.CreateClient();
             if (role is not null)
@@ -249,7 +111,7 @@ public sealed class AvailabilityTests(PostgresFixture postgres, MongoFixture mon
             return client;
         }
 
-        public async ValueTask DisposeAsync()
+        public override async ValueTask DisposeAsync()
         {
             await api.DisposeAsync();
             await factory.DisposeAsync();
