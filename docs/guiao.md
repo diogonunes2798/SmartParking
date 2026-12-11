@@ -410,7 +410,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** plano apresentado.
 - [x] **2. Rever e aprovar o plano.**
   **Pronto:** aprovado por ti.
-- [ ] **3. V-PG:** implementações dos repositórios, índices e `compose.vpg.yml`.  
+- [x] **3. V-PG:** implementações dos repositórios, índices e `compose.vpg.yml`.  
   **Skills:** `ef-core`, `docker`  
   **Pronto:** a variante arranca saudável.
 - [ ] **4. Parametrizar os testes funcionais** pelas variantes.  
