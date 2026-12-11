@@ -200,6 +200,18 @@ public sealed class PostgresOccupancyEventStoreTests(MonolithicDatabaseFixture d
         Assert.Equal(1, await CountAsync("SELECT count(*) FROM ingest.rejected_events WHERE body = '\\x7b2261223a00'::bytea AND expire_at > now() + interval '29 days'"));
     }
 
+    /// <summary>Variant H stores it, so V-PG must: a sender told "unavailable" would retry for ever (decision 47a).</summary>
+    [Fact]
+    [Trait("Scenario", "A1")]
+    public async Task AppendAsync_MetadataWithAnEscapedNul_IsAccepted()
+    {
+        var stored = Event(Guid.CreateVersion7(), "occupied", At, metadata: """{"label":"a\u0000b"}""");
+
+        var outcome = await Store.AppendAsync(stored, Ct);
+
+        Assert.Equal(AppendOutcome.Accepted, outcome);
+    }
+
     [Fact]
     public async Task ApplicationRole_StoredEvent_CannotBeChanged()
     {

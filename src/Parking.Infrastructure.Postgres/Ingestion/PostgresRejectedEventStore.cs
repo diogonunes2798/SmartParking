@@ -30,7 +30,7 @@ internal sealed partial class PostgresRejectedEventStore(NpgsqlDataSource dataSo
             command.Parameters.AddWithValue(rejected.Id);
             command.Parameters.AddWithValue(NpgsqlDbType.TimestampTz, rejected.ReceivedAt.UtcDateTime);
             command.Parameters.AddWithValue(rejected.Code);
-            command.Parameters.AddWithValue(NpgsqlDbType.Jsonb, JsonSerializer.Serialize(rejected.Errors));
+            command.Parameters.AddWithValue(NpgsqlDbType.Json, JsonSerializer.Serialize(rejected.Errors));
             command.Parameters.AddWithValue(Encoding.UTF8.GetBytes(rejected.Body));
             command.Parameters.AddWithValue(rejected.BodyLength);
             command.Parameters.AddWithValue(rejected.Truncated);

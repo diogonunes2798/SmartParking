@@ -48,7 +48,7 @@ internal sealed class PostgresOccupancyEventImport(NpgsqlDataSource dataSource) 
                 await copy.WriteAsync(Milliseconds(stored.OccurredAt), NpgsqlDbType.TimestampTz, cancellationToken);
                 await copy.WriteAsync(Milliseconds(stored.ReceivedAt), NpgsqlDbType.TimestampTz, cancellationToken);
                 await WriteOptionalAsync(copy, stored.SensorType, NpgsqlDbType.Text, cancellationToken);
-                await WriteOptionalAsync(copy, stored.MetadataJson, NpgsqlDbType.Jsonb, cancellationToken);
+                await WriteOptionalAsync(copy, stored.MetadataJson, NpgsqlDbType.Json, cancellationToken);
             }
 
             await copy.CompleteAsync(cancellationToken);

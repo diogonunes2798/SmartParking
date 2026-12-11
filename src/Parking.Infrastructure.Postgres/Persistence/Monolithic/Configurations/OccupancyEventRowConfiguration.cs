@@ -13,7 +13,8 @@ internal sealed class OccupancyEventRowConfiguration : IEntityTypeConfiguration<
             table.HasCheckConstraint("ck_occupancy_events_type", "type IN ('free', 'occupied')"));
         builder.HasKey(row => row.EventId);
         builder.Property(row => row.EventId).ValueGeneratedNever();
-        builder.Property(row => row.Metadata).HasColumnType("jsonb");
+        // json, not jsonb: it keeps the text as sent, so it takes what variant H takes, an escaped NUL included (47a).
+        builder.Property(row => row.Metadata).HasColumnType("json");
         builder.HasIndex(row => new { row.SlotId, row.OccurredAt }).IsDescending(false, true).HasDatabaseName("ix_occupancy_events_slot_occurred");
         builder.HasIndex(row => row.ReceivedAt).HasDatabaseName("ix_occupancy_events_received");
         builder.HasIndex(row => new { row.ParkId, row.OccurredAt }).HasDatabaseName("ix_occupancy_events_park_occurred");

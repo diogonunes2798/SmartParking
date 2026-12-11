@@ -11,7 +11,7 @@ internal sealed class RejectedEventRowConfiguration : IEntityTypeConfiguration<R
         builder.ToTable("rejected_events", MonolithicSchema.Name);
         builder.HasKey(row => row.Id);
         builder.Property(row => row.Id).ValueGeneratedNever();
-        builder.Property(row => row.Errors).HasColumnType("jsonb");
+        builder.Property(row => row.Errors).HasColumnType("json");
         builder.HasIndex(row => row.ExpireAt).HasDatabaseName("ix_rejected_events_expire");
     }
 }

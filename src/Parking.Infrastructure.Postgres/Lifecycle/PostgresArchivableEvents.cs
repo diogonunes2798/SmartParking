@@ -98,8 +98,10 @@ internal sealed class PostgresArchivableEvents(NpgsqlDataSource dataSource) : IA
 
             if (!await reader.IsDBNullAsync(9, cancellationToken))
             {
+                // Rewritten without the sender's spacing: a line of the archive is one event.
                 json.WritePropertyName("metadata");
-                json.WriteRawValue(reader.GetString(9));
+                using var metadata = JsonDocument.Parse(reader.GetString(9));
+                metadata.RootElement.WriteTo(json);
             }
 
             json.WriteEndObject();

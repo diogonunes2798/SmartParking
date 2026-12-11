@@ -110,7 +110,8 @@ public sealed class PostgresLifecycleTests(MonolithicDatabaseFixture database)
     [Fact]
     public async Task WriteAsync_ThenReadAsync_GivesBackTheSameContentAndAnAlteredFileGivesNone()
     {
-        await EventAsync("occupied", Old(20), """{"temperatureC":18.2}""");
+        // As a sender may write it: over several lines, which an archive of one line per event cannot keep.
+        await EventAsync("occupied", Old(20), "{\n  \"temperatureC\": 18.2\n}");
         await EventAsync("free", Old(28));
         await AggregateAsync();
         var archive = services.GetRequiredService<IEventArchive>();
@@ -122,7 +123,8 @@ public sealed class PostgresLifecycleTests(MonolithicDatabaseFixture database)
         var read = await archive.ReadAsync(written.FileName, Ct);
 
         Assert.Equal((1, written.Sha256), (read!.Count, read.Sha256));
-        Assert.Contains("\"temperatureC\": 18.2", batches.Current[0].Document, StringComparison.Ordinal);
+        Assert.Contains("\"temperatureC\":18.2", batches.Current[0].Document, StringComparison.Ordinal);
+        Assert.DoesNotContain('\n', batches.Current[0].Document);
         var path = Path.Combine(directory, written.FileName);
         var bytes = await File.ReadAllBytesAsync(path, Ct);
         await File.WriteAllBytesAsync(path, bytes[..(bytes.Length / 2)], Ct);

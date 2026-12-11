@@ -10,11 +10,20 @@ namespace Parking.Infrastructure.Postgres.Ingestion;
 /// state of its slot (F6). The rules are those of variant H's Lua script: a known <c>eventId</c> changes
 /// nothing; the state advances only with a newer <c>occurredAt</c> or, on a tie, a larger <c>eventId</c>
 /// (uuid order is the byte order of its text). Instants are kept to the millisecond, as in variant H.
-/// Anything the database does not confirm is <see cref="AppendOutcome.Unavailable"/>, never accepted.
+/// Anything the database does not confirm is <see cref="AppendOutcome.Unavailable"/>, never accepted
+/// (decision 48a). A wait for the synchronous replica that is cancelled, by the deadline or the caller,
+/// commits locally and reports success with a warning, so a warning means unconfirmed. A duplicate is
+/// answered only after a write of its own was confirmed, which puts the event it met on the replica too,
+/// as H answers it only after a majority read. The deadline is H's <c>wtimeout</c>.
 /// </summary>
 internal sealed partial class PostgresOccupancyEventStore(NpgsqlDataSource dataSource, ILogger<PostgresOccupancyEventStore> logger)
     : IOccupancyEventStore
 {
+    private const int CommitTimeoutSeconds = 5;
+
+    // A transactional message and nothing else: its commit waits for the replica like any other.
+    private const string ConfirmSql = "SELECT pg_logical_emit_message(true, 'parking.confirm', '')";
+
     private const string AppendSql =
         """
         WITH inserted AS (
@@ -38,7 +47,10 @@ internal sealed partial class PostgresOccupancyEventStore(NpgsqlDataSource dataS
 
         try
         {
-            await using var command = dataSource.CreateCommand(AppendSql);
+            await using var connection = await dataSource.OpenConnectionAsync(cancellationToken);
+            var warned = false;
+            connection.Notice += (_, received) => warned |= received.Notice.InvariantSeverity == "WARNING";
+            await using var command = new NpgsqlCommand(AppendSql, connection) { CommandTimeout = CommitTimeoutSeconds };
             command.Parameters.AddWithValue(occupancyEvent.EventId);
             command.Parameters.AddWithValue(occupancyEvent.SensorId);
             command.Parameters.AddWithValue(occupancyEvent.SlotId);
@@ -48,11 +60,22 @@ internal sealed partial class PostgresOccupancyEventStore(NpgsqlDataSource dataS
             command.Parameters.AddWithValue(NpgsqlDbType.TimestampTz, Milliseconds(occupancyEvent.OccurredAt));
             command.Parameters.AddWithValue(NpgsqlDbType.TimestampTz, Milliseconds(occupancyEvent.ReceivedAt));
             command.Parameters.AddWithValue(NpgsqlDbType.Text, (object?)occupancyEvent.SensorType ?? DBNull.Value);
-            command.Parameters.AddWithValue(NpgsqlDbType.Jsonb, (object?)occupancyEvent.MetadataJson ?? DBNull.Value);
+            command.Parameters.AddWithValue(NpgsqlDbType.Json, (object?)occupancyEvent.MetadataJson ?? DBNull.Value);
 
-            return (long)(await command.ExecuteScalarAsync(cancellationToken))! == 1
-                ? AppendOutcome.Accepted
-                : AppendOutcome.Duplicate;
+            var inserted = (long)(await command.ExecuteScalarAsync(cancellationToken))! == 1;
+            if (!inserted && !warned)
+            {
+                await using var confirm = new NpgsqlCommand(ConfirmSql, connection) { CommandTimeout = CommitTimeoutSeconds };
+                await confirm.ExecuteScalarAsync(cancellationToken);
+            }
+
+            if (warned)
+            {
+                LogNotReplicated(logger, occupancyEvent.EventId);
+                return AppendOutcome.Unavailable;
+            }
+
+            return inserted ? AppendOutcome.Accepted : AppendOutcome.Duplicate;
         }
         catch (Exception exception) when (exception is NpgsqlException or TimeoutException)
         {
@@ -60,6 +83,9 @@ internal sealed partial class PostgresOccupancyEventStore(NpgsqlDataSource dataS
             return AppendOutcome.Unavailable;
         }
     }
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Occupancy event {EventId} was not confirmed by the synchronous replica; answering 503")]
+    private static partial void LogNotReplicated(ILogger logger, Guid eventId);
 
     private static DateTime Milliseconds(DateTimeOffset instant) =>
         new(instant.UtcTicks - (instant.UtcTicks % TimeSpan.TicksPerMillisecond), DateTimeKind.Utc);

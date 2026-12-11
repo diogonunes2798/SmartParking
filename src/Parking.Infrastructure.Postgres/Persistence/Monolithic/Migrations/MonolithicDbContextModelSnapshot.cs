@@ -29,7 +29,7 @@ namespace Parking.Infrastructure.Postgres.Persistence.Monolithic.Migrations
                         .HasColumnName("event_id");
 
                     b.Property<string>("Metadata")
-                        .HasColumnType("jsonb")
+                        .HasColumnType("json")
                         .HasColumnName("metadata");
 
                     b.Property<DateTimeOffset>("OccurredAt")
@@ -106,7 +106,7 @@ namespace Parking.Infrastructure.Postgres.Persistence.Monolithic.Migrations
 
                     b.Property<string>("Errors")
                         .IsRequired()
-                        .HasColumnType("jsonb")
+                        .HasColumnType("json")
                         .HasColumnName("errors");
 
                     b.Property<DateTimeOffset>("ExpireAt")
