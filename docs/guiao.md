@@ -431,6 +431,14 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [ ] **10. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e etiqueta `eval-v1`.
   **Pronto:** etiqueta criada.
 
+  **Antes de criar a `eval-v1`** (F5-CLOSE; depois da etiqueta, qualquer destas alterações obriga a registar a razão e repetir execuções):
+  - [ ] repor os 24 GiB no anfitrião e repetir `scripts/check-capacity.ps1` (F5-HOST-RAM); retirar a nota dos 32 GiB da secção 5.9;
+  - [ ] juntar a rampa e o F1 por escoamento ao `scripts/run-scenario.ps1` (31a);
+  - [ ] definir o ponto de saturação (K1, HP7b);
+  - [ ] diagnosticar ou declarar o atraso da rampa a 340 eventos/s;
+  - [ ] repartição final do Q9 e paridade da ligação de leituras na V-PG e na V-MG;
+  - [ ] `run-j1-short.ps1` passa o `--clock-offset` ao `send` (necessário para o J1 sobre os 120 dias).
+
 **Saída:** testes comuns verdes nas três variantes; etiqueta `eval-v1`.
 
 ---
