@@ -52,10 +52,22 @@ internal static class WorkerComposition
                 services.AddOccupancyRepublishing(configuration, singletons);
                 services.AddDomainProjection(configuration, singletons);
                 services.AddAggregation(configuration, singletons);
+                services.AddMongoArchive();
+                // Only a variant with an inbox has one to prune.
+                services.AddSingleton<InboxRetention>();
                 services.AddAvailabilityRebuild(configuration, singletons);
                 break;
             case "VPG":
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                // Nothing to publish, project or rebuild (Q1): the aggregation, the lifecycle and the purge.
+                services.AddPostgresMonolithicIngestion();
+                services.AddAggregation(configuration, configuration.GetValue("Workers:Singletons", true));
+                services.AddPostgresMonolithicArchive();
+                if (configuration.GetValue("Workers:Singletons", true))
+                {
+                    services.AddPostgresRejectedEventPurge();
+                }
+
                 break;
             case "VMG":
                 services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
@@ -183,10 +195,8 @@ internal static class WorkerComposition
         services.AddSingleton(lifecycle);
         services.AddSingleton<AnalyticsMetrics>();
         services.AddSingleton<OccupancyAggregator>();
-        services.AddMongoArchive();
         ArgumentOutOfRangeException.ThrowIfLessThan(lifecycle.InboxMargin, TimeSpan.Zero, "Lifecycle:InboxMargin");
         services.AddSingleton<LifecycleRunner>();
-        services.AddSingleton<InboxRetention>();
         if (runWorker)
         {
             services.AddHostedService<AnalyticsWorker>();

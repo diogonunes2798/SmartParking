@@ -21,8 +21,8 @@ public sealed class MigratorTests(PostgresFixture postgres)
         using var output = new StringWriter();
         using var error = new StringWriter();
 
-        var first = await MigratorCommand.RunAsync(connection, output, error, Ct);
-        var second = await MigratorCommand.RunAsync(connection, output, error, Ct);
+        var first = await MigratorCommand.RunAsync(connection, null, output, error, Ct);
+        var second = await MigratorCommand.RunAsync(connection, null, output, error, Ct);
 
         Assert.Equal(0, first);
         Assert.Equal(0, second);
@@ -34,6 +34,25 @@ public sealed class MigratorTests(PostgresFixture postgres)
     }
 
     [Theory]
+    [InlineData("H", 0L)]
+    [InlineData(null, 0L)]
+    [InlineData("VPG", 3L)]
+    public async Task Run_Variant_CreatesTheTablesOfVpgForThatVariantAlone(string? variant, long tables)
+    {
+        var connection = await EmptyDatabaseAsync();
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+
+        var exit = await MigratorCommand.RunAsync(connection, variant, output, error, Ct);
+
+        Assert.Equal(0, exit);
+        await using var dataSource = NpgsqlDataSource.Create(connection);
+        await using var command = dataSource.CreateCommand(
+            "SELECT count(*) FROM information_schema.tables WHERE table_schema = 'ingest' AND table_name <> '__ef_migrations_history'");
+        Assert.Equal(tables, await command.ExecuteScalarAsync(Ct));
+    }
+
+    [Theory]
     [InlineData(null)]
     [InlineData("")]
     public async Task Run_WithoutConnectionString_FailsWithExitCode2(string? connection)
@@ -41,7 +60,7 @@ public sealed class MigratorTests(PostgresFixture postgres)
         using var output = new StringWriter();
         using var error = new StringWriter();
 
-        var exit = await MigratorCommand.RunAsync(connection, output, error, Ct);
+        var exit = await MigratorCommand.RunAsync(connection, null, output, error, Ct);
 
         Assert.Equal(2, exit);
         Assert.Contains("ConnectionStrings__Postgres", error.ToString(), StringComparison.Ordinal);
@@ -53,7 +72,7 @@ public sealed class MigratorTests(PostgresFixture postgres)
         using var output = new StringWriter();
         using var error = new StringWriter();
 
-        var exit = await MigratorCommand.RunAsync("Host=127.0.0.1;Port=1;Database=parking;Username=postgres;Password=x;Timeout=2", output, error, Ct);
+        var exit = await MigratorCommand.RunAsync("Host=127.0.0.1;Port=1;Database=parking;Username=postgres;Password=x;Timeout=2", null, output, error, Ct);
 
         Assert.Equal(1, exit);
         Assert.DoesNotContain("   at ", error.ToString(), StringComparison.Ordinal);

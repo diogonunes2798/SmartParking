@@ -1,13 +1,20 @@
 extern alias workers;
+using Microsoft.AspNetCore.Hosting;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using MongoDB.Driver;
 using Parking.Application.Analytics;
+using Parking.Application.Availability;
 using Parking.Application.DomainProjection;
+using Parking.Application.Ingestion;
+using Parking.Application.Lifecycle;
 using Parking.Application.Messaging;
+using Parking.Application.Persistence;
 using Parking.Application.Projection;
 using Parking.Application.Rebuild;
 using Parking.Application.Republishing;
+using Parking.Infrastructure.Redis;
 using Parking.IntegrationTests.Api;
 using Parking.IntegrationTests.Fixtures;
 using workers::Parking.Workers.Analytics;
@@ -62,8 +69,43 @@ public sealed class ProjectorCompositionTests(PostgresFixture postgres, MongoFix
         Assert.Empty(services.GetServices<IHostedService>().OfType<OutboxReconcilerWorker>());
         Assert.Null(services.GetService<OutboxReconciler>());
         Assert.Null(services.GetService<RevenueProjector>());
-        // Aggregation of V-PG and V-MG is wired in F6.
-        Assert.Null(services.GetService<OccupancyAggregator>());
+    }
+
+    [Fact]
+    public void AddWorkers_VariantVpg_RunsAggregationAndLifecycleOverPostgreSqlAlone()
+    {
+        using var services = WorkerServices("VPG");
+
+        Assert.Single(services.GetServices<IHostedService>().OfType<AnalyticsWorker>());
+        Assert.NotNull(services.GetRequiredService<LifecycleRunner>());
+        Assert.Contains(services.GetServices<IHostedService>(), service => service.GetType().Name == "RejectedEventPurge");
+        Assert.Equal("PostgresArchivableEvents", services.GetRequiredService<IArchivableEvents>().GetType().Name);
+        Assert.Null(services.GetService<InboxRetention>());
+        Assert.Null(services.GetService<IMongoDatabase>());
+        Assert.Null(services.GetService<IDomainStreamHistory>());
+    }
+
+    [Fact]
+    public async Task ApiHost_VariantVpg_IsReadyAndComposedOverPostgreSqlAlone()
+    {
+        var connection = await postgres.CreateMonolithicDatabaseAsync($"vpg_api_{Guid.NewGuid():n}", TestContext.Current.CancellationToken);
+        await using var host = api.WithWebHostBuilder(builder =>
+        {
+            builder.UseSetting("Persistence:Variant", "VPG");
+            builder.UseSetting("ConnectionStrings:Postgres", connection);
+        });
+        using var client = host.CreateClient();
+
+        var ready = await client.GetAsync("/health/ready", TestContext.Current.CancellationToken);
+
+        Assert.True(ready.IsSuccessStatusCode, $"{(int)ready.StatusCode}");
+        await using var scope = host.Services.CreateAsyncScope();
+        Assert.Equal("MonolithicOutbox", scope.ServiceProvider.GetRequiredService<IOutbox>().GetType().Name);
+        Assert.Equal("MonolithicUnitOfWork", scope.ServiceProvider.GetRequiredService<IUnitOfWork>().GetType().Name);
+        Assert.Equal("PostgresOccupancyEventStore", host.Services.GetRequiredService<IOccupancyEventStore>().GetType().Name);
+        Assert.Equal("PostgresAvailabilityReadModel", host.Services.GetRequiredService<IAvailabilityReadModel>().GetType().Name);
+        Assert.Null(host.Services.GetService<IMongoDatabase>());
+        Assert.Null(host.Services.GetService<RedisConnection>());
     }
 
     [Fact]

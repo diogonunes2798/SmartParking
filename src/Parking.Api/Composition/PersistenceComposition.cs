@@ -39,11 +39,16 @@ internal static class PersistenceComposition
 
                 // MongoDB first, then stream:occupancy (spec section 7.1).
                 services.AddOccupancyStreamPublishing();
-                // Ingestion needs the variant's event store; V-PG and V-MG wire it in F6.
+                // Ingestion needs the variant's event store; V-MG wires it with the rest of that variant.
                 services.AddIngestion();
                 break;
             case PersistenceVariant.VPG:
                 services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                // Events, slot states, availability and a command's effects in PostgreSQL; no bus (Q1).
+                services.AddPostgresMonolithicIngestion();
+                services.AddPostgresMonolithicAvailability();
+                services.AddPostgresMonolithicCommands();
+                services.AddIngestion();
                 break;
             case PersistenceVariant.VMG:
                 services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());

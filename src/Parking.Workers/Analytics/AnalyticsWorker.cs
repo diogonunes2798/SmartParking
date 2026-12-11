@@ -14,11 +14,12 @@ namespace Parking.Workers.Analytics;
 internal sealed partial class AnalyticsWorker(
     OccupancyAggregator aggregator,
     LifecycleRunner lifecycle,
-    InboxRetention inboxRetention,
     AggregationSettings aggregation,
     LifecycleSettings settings,
     TimeProvider clock,
-    ILogger<AnalyticsWorker> logger) : BackgroundService
+    ILogger<AnalyticsWorker> logger,
+    // Absent in the variants without an inbox.
+    InboxRetention? inboxRetention = null) : BackgroundService
 {
     private DateTimeOffset lastLifecycle = DateTimeOffset.MinValue;
 
@@ -50,8 +51,7 @@ internal sealed partial class AnalyticsWorker(
                         LogArchived(logger, run.Archived);
                     }
 
-                    var rows = await inboxRetention.RunAsync(stoppingToken);
-                    if (rows > 0)
+                    if (inboxRetention is not null && await inboxRetention.RunAsync(stoppingToken) is var rows and > 0)
                     {
                         LogInboxPruned(logger, rows);
                     }

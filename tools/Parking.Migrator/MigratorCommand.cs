@@ -11,7 +11,10 @@ internal static class MigratorCommand
 {
     public const string ConnectionVariable = "ConnectionStrings__Postgres";
 
-    public static async Task<int> RunAsync(string? ownerConnectionString, TextWriter output, TextWriter error, CancellationToken cancellationToken)
+    /// <summary>V-PG has tables of its own (F6, decision 46a); any other value applies the shared ones alone.</summary>
+    public const string VariantVariable = "Persistence__Variant";
+
+    public static async Task<int> RunAsync(string? ownerConnectionString, string? variant, TextWriter output, TextWriter error, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(error);
@@ -25,6 +28,10 @@ internal static class MigratorCommand
         try
         {
             await ParkingDatabase.MigrateAsync(ownerConnectionString, cancellationToken);
+            if (variant == "VPG")
+            {
+                await ParkingDatabase.MigrateMonolithicAsync(ownerConnectionString, cancellationToken);
+            }
         }
         catch (Exception exception) when (!cancellationToken.IsCancellationRequested)
         {
