@@ -26,6 +26,12 @@ public class ApiFactory(PostgresFixture postgres, MongoFixture mongo, RedisFixtu
     /// <summary>The expected outbox types of the variant: those given, or none.</summary>
     public string[] Published(params string[] types) => PublishesDomainEvents ? types : [];
 
+    /// <summary>
+    /// The payments a command must have left in the revenue summaries by the time it answers: all of them
+    /// where it applies them itself, none in H, where only a projector does and no test host runs one.
+    /// </summary>
+    public long RevenueWrittenByCommand(long payments) => PublishesDomainEvents ? 0 : payments;
+
     public TestTokens Tokens { get; } = new(Convert.ToHexString(RandomNumberGenerator.GetBytes(32)));
 
     /// <summary>The API's <see cref="TimeProvider"/>. JWT lifetimes still use the system clock (F1-REVIEW 5).</summary>

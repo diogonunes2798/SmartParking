@@ -31,7 +31,7 @@ public abstract class ParkEndpointsScenarios(ApiFactory factory)
         Assert.Equal(["created:Park:true"], await OperatorApi.AuditActionsAsync(postgres, id, ct));
         if (!factory.PublishesDomainEvents)
         {
-            Assert.Empty(await OperatorApi.OutboxForAsync(postgres, "parkId", id, ct));
+            Assert.Equal(0, await OperatorApi.OutboxRowsAsync(postgres, ct));
             return;
         }
 
@@ -149,7 +149,7 @@ public abstract class ParkEndpointsScenarios(ApiFactory factory)
         Assert.Equal(["created:Park:true", "updated:Park:true"], await OperatorApi.AuditActionsAsync(postgres, id, ct));
         if (!factory.PublishesDomainEvents)
         {
-            Assert.Empty(await OperatorApi.OutboxForAsync(postgres, "parkId", id, ct));
+            Assert.Equal(0, await OperatorApi.OutboxRowsAsync(postgres, ct));
             return;
         }
 

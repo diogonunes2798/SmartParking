@@ -37,6 +37,8 @@ public abstract class ConcurrentCloseScenarios(ApiFactory factory)
             Assert.Equal(1, await SessionApi.PaymentsAsync(postgres, id, ct));
             Assert.Equal(factory.Published("sessions.closed", "sessions.opened", "sessions.paid"), (await SessionApi.OutboxTypesAsync(postgres, id, ct)).Order());
             Assert.Equal(1, await AuditCountAsync(id, "closed", ct));
+            // One more per repetition on this slot, never two.
+            Assert.Equal(factory.RevenueWrittenByCommand(repetition + 1), await SessionApi.RevenuePaymentsAsync(postgres, world.SlotId, ct));
         }
 
         Report(codes);
@@ -57,6 +59,7 @@ public abstract class ConcurrentCloseScenarios(ApiFactory factory)
             await AssertOneWinnerAsync(statuses, repetition);
             Assert.Equal(factory.Published("sessions.closed", "sessions.opened"), (await SessionApi.OutboxTypesAsync(postgres, id, ct)).Order());
             Assert.Equal(1, await AuditCountAsync(id, "closed", ct));
+            Assert.Equal(factory.RevenueWrittenByCommand(0), await SessionApi.RevenuePaymentsAsync(postgres, world.SlotId, ct));
         }
 
         Report(codes);
@@ -81,6 +84,7 @@ public abstract class ConcurrentCloseScenarios(ApiFactory factory)
             await AssertOneWinnerAsync(statuses, repetition);
             Assert.Equal(1, await SessionApi.PaymentsAsync(postgres, id, ct));
             Assert.Equal(1, await AuditCountAsync(id, "paid", ct));
+            Assert.Equal(factory.RevenueWrittenByCommand(repetition + 1), await SessionApi.RevenuePaymentsAsync(postgres, world.SlotId, ct));
         }
 
         Report(codes);

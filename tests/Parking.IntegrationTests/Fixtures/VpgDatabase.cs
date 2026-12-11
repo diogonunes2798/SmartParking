@@ -30,6 +30,7 @@ public sealed class VpgDatabase : ITestDatabase, IAsyncDisposable
         var services = new ServiceCollection()
             .AddLogging()
             .AddPostgresInfrastructure(application, readinessTag: "ready", checkTimeout: TimeSpan.FromSeconds(3))
+            .AddPostgresMonolithicCommands()
             .BuildServiceProvider();
         return new VpgDatabase(owner, application, services);
     }

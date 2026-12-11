@@ -35,6 +35,7 @@ public abstract class CloseAtomicityScenarios(ApiFactory factory)
         Assert.Equal(0, await SessionApi.PaymentsAsync(postgres, id, ct));
         Assert.Equal(["opened:ParkingSession:true"], await OperatorApi.AuditActionsAsync(postgres, id, ct));
         Assert.Equal(factory.Published("sessions.opened"), await SessionApi.OutboxTypesAsync(postgres, id, ct));
+        Assert.Equal(factory.RevenueWrittenByCommand(0), await SessionApi.RevenuePaymentsAsync(postgres, world.SlotId, ct));
     }
 
     [Fact]
@@ -54,6 +55,7 @@ public abstract class CloseAtomicityScenarios(ApiFactory factory)
         Assert.Equal("Paid", (await OperatorApi.OkAsync(response, ct)).GetProperty("status").GetString());
         Assert.Equal(1, await SessionApi.PaymentsAsync(postgres, id, ct));
         Assert.Equal(factory.Published("sessions.opened", "sessions.closed", "sessions.paid"), await SessionApi.OutboxTypesAsync(postgres, id, ct));
+        Assert.Equal(factory.RevenueWrittenByCommand(1), await SessionApi.RevenuePaymentsAsync(postgres, world.SlotId, ct));
     }
 
     private async Task<string?> XminAsync(Guid id, CancellationToken ct)

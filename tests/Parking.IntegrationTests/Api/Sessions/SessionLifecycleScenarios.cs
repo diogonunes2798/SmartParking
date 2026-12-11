@@ -58,6 +58,7 @@ public abstract class SessionLifecycleScenarios(ApiFactory factory)
         Assert.Equal(
             factory.Published("sessions.opened", "sessions.extended", "sessions.closed", "sessions.paid"),
             await SessionApi.OutboxTypesAsync(postgres, id, ct));
+        Assert.Equal(factory.RevenueWrittenByCommand(1), await SessionApi.RevenuePaymentsAsync(postgres, world.SlotId, ct));
     }
 
     [Fact]
@@ -77,6 +78,7 @@ public abstract class SessionLifecycleScenarios(ApiFactory factory)
         Assert.Equal(1, await SessionApi.PaymentsAsync(postgres, id, ct));
         Assert.Equal(["opened:ParkingSession:true", "closed:ParkingSession:true"], await OperatorApi.AuditActionsAsync(postgres, id, ct));
         Assert.Equal(factory.Published("sessions.opened", "sessions.closed", "sessions.paid"), await SessionApi.OutboxTypesAsync(postgres, id, ct));
+        Assert.Equal(factory.RevenueWrittenByCommand(1), await SessionApi.RevenuePaymentsAsync(postgres, world.SlotId, ct));
     }
 
     [Fact]

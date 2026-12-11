@@ -33,7 +33,7 @@ public abstract class TariffEndpointsScenarios(ApiFactory factory)
         Assert.Equal(["created:Tariff:true"], await OperatorApi.AuditActionsAsync(postgres, id, ct));
         if (!factory.PublishesDomainEvents)
         {
-            Assert.Empty(await OperatorApi.OutboxForAsync(postgres, "tariffId", id, ct));
+            Assert.Equal(0, await OperatorApi.OutboxRowsAsync(postgres, ct));
             return;
         }
 

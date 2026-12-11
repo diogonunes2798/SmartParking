@@ -68,6 +68,12 @@ internal static class OperatorApi
         return messages;
     }
 
+    public static async Task<long> OutboxRowsAsync(ITestDatabase postgres, CancellationToken ct)
+    {
+        await using var command = postgres.DataSource.CreateCommand("SELECT count(*) FROM messaging.outbox");
+        return (long)(await command.ExecuteScalarAsync(ct))!;
+    }
+
     public static async Task<List<string>> AuditActionsAsync(ITestDatabase postgres, Guid entityId, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand(

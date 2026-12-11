@@ -30,7 +30,7 @@ public abstract class SlotEndpointsScenarios(ApiFactory factory)
         Assert.Equal(["created:ParkingSlot:true"], await OperatorApi.AuditActionsAsync(postgres, id, ct));
         if (!factory.PublishesDomainEvents)
         {
-            Assert.Empty(await OperatorApi.OutboxForAsync(postgres, "slotId", id, ct));
+            Assert.Equal(0, await OperatorApi.OutboxRowsAsync(postgres, ct));
             return;
         }
 
@@ -106,7 +106,7 @@ public abstract class SlotEndpointsScenarios(ApiFactory factory)
         Assert.Equal(2, slot.GetProperty("version").GetInt64());
         if (!factory.PublishesDomainEvents)
         {
-            Assert.Empty(await OperatorApi.OutboxForAsync(postgres, "slotId", id, ct));
+            Assert.Equal(0, await OperatorApi.OutboxRowsAsync(postgres, ct));
             return;
         }
 

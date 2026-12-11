@@ -55,6 +55,15 @@ internal static class SessionApi
         return JsonDocument.Parse(payload).RootElement.Clone();
     }
 
+    /// <summary>The payments counted in the revenue of one slot (the month level, which every payment reaches).</summary>
+    public static async Task<long> RevenuePaymentsAsync(ITestDatabase postgres, Guid slotId, CancellationToken ct)
+    {
+        await using var command = postgres.DataSource.CreateCommand(
+            "SELECT coalesce(sum(payments), 0)::bigint FROM analytics.revenue_month WHERE slot_id = $1");
+        command.Parameters.AddWithValue(slotId);
+        return (long)(await command.ExecuteScalarAsync(ct))!;
+    }
+
     public static async Task<long> PaymentsAsync(ITestDatabase postgres, Guid sessionId, CancellationToken ct)
     {
         await using var command = postgres.DataSource.CreateCommand("SELECT count(*) FROM core.payments WHERE session_id = $1");

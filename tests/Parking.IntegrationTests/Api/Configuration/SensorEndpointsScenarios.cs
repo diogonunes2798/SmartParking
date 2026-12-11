@@ -25,7 +25,7 @@ public abstract class SensorEndpointsScenarios(ApiFactory factory)
         Assert.Equal(["created:Sensor:true"], await OperatorApi.AuditActionsAsync(postgres, id, ct));
         if (!factory.PublishesDomainEvents)
         {
-            Assert.Empty(await OperatorApi.OutboxForAsync(postgres, "sensorId", id, ct));
+            Assert.Equal(0, await OperatorApi.OutboxRowsAsync(postgres, ct));
             return;
         }
 
