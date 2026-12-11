@@ -23,6 +23,7 @@ public abstract class MetadataShapeScenarios(ApiFactory factory)
     [InlineData("""{"big":5000000000,"ratio":0.5,"nested":{"a":[1,"x",null,true]}}""")]
     [InlineData("""{"exp":1e3,"min":-9223372036854775808}""")]
     [InlineData("""{"a.b":1}""")]
+    [InlineData("""{"label":"a\u0000b"}""")]
     [InlineData("""{"":1}""")]
     [InlineData("""{"price":"$5","same":{"k":1},"other":{"k":2}}""")]
     public async Task Submit_OrdinaryMetadata_IsStoredAndReadBack(string metadata)

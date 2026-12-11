@@ -413,7 +413,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 - [x] **3. V-PG:** implementações dos repositórios, índices e `compose.vpg.yml`.  
   **Skills:** `ef-core`, `docker`  
   **Pronto:** a variante arranca saudável.
-- [ ] **4. Parametrizar os testes funcionais** pelas variantes.  
+- [x] **4. Parametrizar os testes funcionais** pelas variantes.  
   **Skills:** `testing`  
   **Pronto:** testes verdes em H e V-PG.
 - [ ] **5. V-MG:** pedir «Agora a V-MG, nas mesmas condições». Implementações, transações, 2dsphere e `compose.vmg.yml`.  
