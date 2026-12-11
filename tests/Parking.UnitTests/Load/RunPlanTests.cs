@@ -43,6 +43,16 @@ public sealed class RunPlanTests
     }
 
     [Fact]
+    public void Build_Run_DeliveriesPerEventCountsWhatGoesOnTopOfTheAcceptedEvents()
+    {
+        var plan = Plan();
+
+        var events = plan.Count(DeliveryKind.Valid) + plan.Count(DeliveryKind.Late);
+        Assert.Equal((double)plan.Deliveries.Count / events, plan.DeliveriesPerEvent);
+        Assert.Equal(1.015, plan.DeliveriesPerEvent, 3);
+    }
+
+    [Fact]
     public void Build_Run_EachKindOwesItsStatus()
     {
         var plan = Plan();

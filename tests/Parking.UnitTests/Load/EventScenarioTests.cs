@@ -27,6 +27,16 @@ public sealed class EventScenarioTests
     }
 
     [Fact]
+    public void Inject_WithDuplicatesAndInvalidOnTop_SendsThemInTheSameTimeAsTheEvents()
+    {
+        // 17 events a second and 1.5 % on top: 17 deliveries every 17 / 17.255 s (F5-RATE).
+        var (count, interval) = EventScenario.Inject(17m, deliveriesPerEvent: 1.015);
+
+        Assert.Equal(17, count);
+        Assert.Equal(17 / (17 * 1.015), interval.TotalSeconds, 6);
+    }
+
+    [Fact]
     public void Inject_RateOfZero_Refuses() =>
         Assert.Throws<ArgumentOutOfRangeException>(() => EventScenario.Inject(0m));
 

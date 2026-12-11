@@ -20,7 +20,7 @@ internal sealed class EventScenario(
 
     public ScenarioProps Create()
     {
-        var (rate, interval) = Inject(definition.EventsPerSecond);
+        var (rate, interval) = Inject(definition.EventsPerSecond, plan.DeliveriesPerEvent);
         var scenario = Scenario.Create(definition.Id, SendAsync);
         // The warm-up is a phase of its own in NBomber, before the measured duration, and its results are left out of the statistics.
         return (definition.WarmUp > TimeSpan.Zero ? scenario.WithWarmUpDuration(definition.WarmUp) : scenario.WithoutWarmUp())
@@ -29,9 +29,16 @@ internal sealed class EventScenario(
 
     /// <summary>
     /// The whole-number rate over a whole number of seconds (at most 10) that makes the given rate: 8.5/s is 17 every 2 s. A rate
-    /// with none is one request every 1 / rate seconds.
+    /// with none is one request every 1 / rate seconds. With <paramref name="deliveriesPerEvent"/> above 1, the interval shrinks
+    /// by as much, so that the extra deliveries go on top of the rate.
     /// </summary>
-    internal static (int Rate, TimeSpan Interval) Inject(decimal eventsPerSecond)
+    internal static (int Rate, TimeSpan Interval) Inject(decimal eventsPerSecond, double deliveriesPerEvent = 1)
+    {
+        var (count, interval) = Whole(eventsPerSecond);
+        return (count, interval / deliveriesPerEvent);
+    }
+
+    private static (int Rate, TimeSpan Interval) Whole(decimal eventsPerSecond)
     {
         for (var seconds = 1; seconds <= 10; seconds++)
         {

@@ -23,6 +23,22 @@ public sealed class LoadArgumentsTests
         Assert.Null(options.Duration);
     }
 
+    [Theory]
+    [InlineData(null, "formative")]
+    [InlineData("summative", "summative")]
+    public void TryParse_Kind_IsFormativeUnlessTold(string? told, string expected)
+    {
+        string[] args = told is null ? [.. Required] : [.. Required, "--kind", told];
+
+        var ok = LoadArguments.TryParse(args, out var options, out _);
+
+        Assert.True(ok);
+        Assert.Equal(expected, options!.Kind);
+    }
+
+    [Fact]
+    public void TryParse_UnknownKind_Refuses() => Assert.False(LoadArguments.TryParse([.. Required, "--kind", "official"], out _, out _));
+
     [Fact]
     public void TryParse_OptionalArguments_ReadsThem()
     {

@@ -52,6 +52,12 @@ internal sealed record RunPlan(DateTimeOffset Start, IReadOnlyList<PlannedDelive
 
     public int Count(DeliveryKind kind) => Deliveries.Count(delivery => delivery.Kind == kind);
 
+    /// <summary>
+    /// What is sent for each event the API accepts: the duplicates and the invalid messages go on top of the target rate (F5-RATE),
+    /// so each event is also sent at the time it carries.
+    /// </summary>
+    public double DeliveriesPerEvent => (double)Deliveries.Count / (Count(DeliveryKind.Valid) + Count(DeliveryKind.Late));
+
     private static HttpStatusCode Expected(DeliveryKind kind) => kind switch
     {
         DeliveryKind.Valid or DeliveryKind.Late => HttpStatusCode.Accepted,

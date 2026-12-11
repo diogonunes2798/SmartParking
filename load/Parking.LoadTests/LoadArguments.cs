@@ -7,7 +7,7 @@ internal static class LoadArguments
 {
     private static readonly string[] Names =
     [
-        "scenario", "base-url", "ca", "clock-offset", "seed", "commit", "out", "start", "duration-seconds", "warm-up-seconds", "late-per-mille", "pool", "rate",
+        "scenario", "base-url", "ca", "clock-offset", "seed", "commit", "out", "start", "duration-seconds", "warm-up-seconds", "late-per-mille", "pool", "rate", "kind",
     ];
 
     /// <summary>The share of events sent out of order, per thousand (spec section 8): 0.5 %.</summary>
@@ -113,10 +113,17 @@ internal static class LoadArguments
             return false;
         }
 
+        var kind = values.GetValueOrDefault("kind", "formative");
+        if (kind is not ("formative" or "summative"))
+        {
+            error = "--kind must be formative or summative.";
+            return false;
+        }
+
         options = new LoadOptions(
             values["scenario"], baseUrl, values.TryGetValue("ca", out var ca) ? new FileInfo(ca) : null,
             offset, seed, values["commit"], uncommitted, output, start, duration, warmUp, late,
-            values.TryGetValue("pool", out var pool) ? new FileInfo(pool) : null, rate);
+            values.TryGetValue("pool", out var pool) ? new FileInfo(pool) : null, rate, kind);
         error = string.Empty;
         return true;
     }

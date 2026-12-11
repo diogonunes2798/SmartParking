@@ -88,17 +88,23 @@ var stats = NBomberRunner.RegisterScenarios([scenario, .. mix]).WithReportFolder
 
 await tally.WaitForAnswersAsync(TimeSpan.FromSeconds(15));
 
+// What the measured phase sent, in events of the target rate: the validity of a run is judged on it (F5-MED).
+var sensors = stats.ScenarioStats.Single(scenarioStats => scenarioStats.ScenarioName == definition.Id);
+var measuredEventsPerSecond = (sensors.Ok.Request.Count + sensors.Fail.Request.Count) / definition.Duration.TotalSeconds / plan.DeliveriesPerEvent;
+
 var report = new
 {
     scenario = definition.Id,
-    kind = "formative",
+    kind = options.Kind,
     commit = options.Commit,
     uncommittedChanges = options.Uncommitted,
     seed = options.Seed,
     simulatedStart = start.ToString("O"),
     simulatedRunStart = runStarted.ToString("O"),
     clockOffset = options.ClockOffset.ToString("c"),
-    deliveriesPerSecond = definition.EventsPerSecond,
+    eventsPerSecond = definition.EventsPerSecond,
+    deliveriesPerSecond = (double)definition.EventsPerSecond * plan.DeliveriesPerEvent,
+    measuredEventsPerSecond,
     lastEventSentAtUtc = tally.LastEventSentAt?.ToString("O"),
     warmUpSeconds = definition.WarmUp.TotalSeconds,
     durationSeconds = definition.Duration.TotalSeconds,

@@ -2,18 +2,18 @@ namespace Parking.LoadTests;
 
 /// <summary>
 /// A scenario of the specification (section 12). <paramref name="EventsPerSecond"/> is the rate of
-/// deliveries; the 2 % of duplicates, late events and invalid messages are among them.
+/// events the API accepts, late ones included; duplicates and invalid messages are sent on top (F5-RATE).
 /// </summary>
 internal sealed record ScenarioDefinition(
     string Id, decimal EventsPerSecond, TimeSpan Duration, TimeSpan WarmUp, int AvailabilityPerHundred = 0, int SessionOpensPerHundred = 0)
 {
-    /// <summary>Availability reads per second of the mixed load (F5-LOAD-MIX): a share of the sensor deliveries' rate.</summary>
+    /// <summary>Availability reads per second of the mixed load (F5-LOAD-MIX): a share of the events' rate.</summary>
     public decimal AvailabilityRate => EventsPerSecond * AvailabilityPerHundred / 100;
 
     /// <summary>Session opens per second of the mixed load.</summary>
     public decimal SessionOpenRate => EventsPerSecond * SessionOpensPerHundred / 100;
 
-    /// <summary>For every hundred sensor deliveries of E2 and E3: ten availability reads and one session open (F5-LOAD-MIX).</summary>
+    /// <summary>For every hundred events of E2 and E3: ten availability reads and one session open (F5-LOAD-MIX).</summary>
     private const int MixAvailability = 10;
     private const int MixSessionOpens = 1;
 
