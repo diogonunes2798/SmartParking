@@ -4,6 +4,7 @@ using Microsoft.Extensions.DependencyInjection.Extensions;
 using Npgsql;
 using Parking.Application.Analytics;
 using Parking.Application.Auditing;
+using Parking.Application.Availability;
 using Parking.Application.Ingestion;
 using Parking.Application.Lifecycle;
 using Parking.Application.Messaging;
@@ -16,6 +17,7 @@ using Parking.Application.Slots;
 using Parking.Application.Tariffs;
 using Parking.Application.Users;
 using Parking.Infrastructure.Postgres.Analytics;
+using Parking.Infrastructure.Postgres.Availability;
 using Parking.Infrastructure.Postgres.Ingestion;
 using Parking.Infrastructure.Postgres.Messaging;
 using Parking.Infrastructure.Postgres.Persistence;
@@ -76,6 +78,14 @@ public static class PostgresServiceCollectionExtensions
     {
         services.AddSingleton<IOccupancyEventStore, PostgresOccupancyEventStore>();
         services.AddSingleton<IRejectedEventStore, PostgresRejectedEventStore>();
+        return services;
+    }
+
+    /// <summary>V-PG: availability and nearby parks counted in PostgreSQL, where variant H reads Redis.</summary>
+    public static IServiceCollection AddPostgresMonolithicAvailability(this IServiceCollection services)
+    {
+        services.AddSingleton<IAvailabilityReadModel, PostgresAvailabilityReadModel>();
+        services.AddSingleton<INearbyParks, PostgresNearbyParks>();
         return services;
     }
 }
