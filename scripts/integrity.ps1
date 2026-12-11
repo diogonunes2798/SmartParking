@@ -55,6 +55,20 @@ function New-Check([string] $Name, $Expected, $Actual) {
     return [ordered]@{ check = $Name; expected = $Expected; actual = $Actual; passed = ($Expected -eq $Actual) }
 }
 
+# The availability state in Redis against the latest stored event of every slot, and its counters.
+function Test-AvailabilityState {
+    $stored = @(Invoke-IntegrityMongo 'state' | Where-Object { $_ -match '^[0-9a-f-]{36} ' })
+    Invoke-Compose @('cp', (Join-Path $PSScriptRoot 'integrity\redis-state.lua'), 'redis-primary:/tmp/redis-state.lua') | Out-Null
+    $redis = @(Invoke-IntegrityRedis @('--eval', '/tmp/redis-state.lua') | Where-Object { $_ })
+    $state = @($redis | Where-Object { $_ -match '^[0-9a-f-]{36} ' })
+    if ($stored.Count -eq 0 -or $state.Count -eq 0) { throw 'The state check read nothing.' }
+    # A slot that differs gives one line on each side: count slots, not lines.
+    $different = @(Compare-Object -ReferenceObject $stored -DifferenceObject $state | ForEach-Object { $_.InputObject.Substring(0, 36) } | Select-Object -Unique).Count
+    New-Check 'slotsCompared' $stored.Count $state.Count
+    New-Check 'slotsWhoseStateDiffers' 0 $different
+    New-Check 'availabilityCountersThatDiffer' 0 @($redis | Where-Object { $_ -like 'mismatch *' }).Count
+}
+
 # $Report is the result file of the load, $Before the counts taken before it.
 function Test-Integrity($Report, $Before) {
     # The queues drain by themselves; what is still there after a minute is a failure.
@@ -74,14 +88,7 @@ function Test-Integrity($Report, $Before) {
     $checks.Add((New-Check 'unpublishedOutbox' 0 $after.outboxPending))
     $checks.Add((New-Check 'unreadMessages' 0 $after.unreadMessages))
 
-    $stored = @(Invoke-IntegrityMongo 'state' | Where-Object { $_ -match '^[0-9a-f-]{36} ' })
-    Invoke-Compose @('cp', (Join-Path $PSScriptRoot 'integrity\redis-state.lua'), 'redis-primary:/tmp/redis-state.lua') | Out-Null
-    $redis = @(Invoke-IntegrityRedis @('--eval', '/tmp/redis-state.lua') | Where-Object { $_ })
-    $state = @($redis | Where-Object { $_ -match '^[0-9a-f-]{36} ' })
-    if ($stored.Count -eq 0 -or $state.Count -eq 0) { throw 'The state check read nothing.' }
-    $different = @(Compare-Object -ReferenceObject $stored -DifferenceObject $state).Count
-    $checks.Add((New-Check 'slotsWhoseStateDiffers' 0 $different))
-    $checks.Add((New-Check 'availabilityCountersThatDiffer' 0 @($redis | Where-Object { $_ -like 'mismatch *' }).Count))
+    foreach ($check in Test-AvailabilityState) { $checks.Add($check) }
 
     $broken = New-Object System.Collections.Generic.List[string]
     foreach ($service in @(Get-Engines) + @(Get-Applications)) {
