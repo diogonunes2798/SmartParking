@@ -387,7 +387,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** sem trocas de memória nem CPU do gerador saturada.
 - [x] **12. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
-- [ ] **13. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e `/dotnet-agent-kit:wrap-up`.
+- [x] **13. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e `/dotnet-agent-kit:wrap-up`.
   **Pronto:** «Fase concluída» cumprida.
 
 **Saída:** uma execução completa de E2 produzida só pelo *script*; E1, E3 e F1 executáveis.
