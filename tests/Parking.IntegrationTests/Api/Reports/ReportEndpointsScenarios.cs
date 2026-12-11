@@ -31,12 +31,7 @@ public abstract class ReportEndpointsScenarios(ApiFactory factory)
         await OccupancyAsync("hour", start, Guid.CreateVersion7(), park, zone, "Van", 1800, 1800, 1);
         await OccupancyAsync("hour", start.AddHours(1), Guid.CreateVersion7(), park, zone, "Car", 0, 3600, 0);
         await OccupancyAsync("hour", start.AddHours(2), Guid.CreateVersion7(), park, zone, "Car", 3600, 3600, 0);
-        await ExecuteAsync(
-            """
-            INSERT INTO analytics.aggregation_state (id, aggregated_from, aggregated_until, received_watermark) VALUES (1, $1, $2, $2)
-            ON CONFLICT (id) DO UPDATE SET aggregated_from = $1, aggregated_until = $2, received_watermark = $2
-            """,
-            start.UtcDateTime, start.AddHours(3).UtcDateTime);
+        await postgres.SeedAggregationStateAsync(start, start.AddHours(3), Ct);
 
         // [10:00, 12:00): the 12:00 row is excluded.
         var body = await GetOkAsync("occupancy?from=2031-01-06T10:00:00Z&to=2031-01-06T12:00:00Z&granularity=hour&groupBy=zone");
@@ -221,24 +216,9 @@ public abstract class ReportEndpointsScenarios(ApiFactory factory)
 
     private Task OccupancyAsync(
         string level, DateTimeOffset period, Guid slot, Guid park, Guid zone, string vehicleType, decimal occupied, decimal available, int transitions) =>
-        ExecuteAsync(
-            $"INSERT INTO analytics.occupancy_{level} (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions) VALUES ($1, $2, $3, $4, $5, $6, $7, $8)",
-            period.UtcDateTime, slot, park, zone, vehicleType, occupied, available, transitions);
+        postgres.SeedOccupancyAsync(level, period, slot, park, zone, vehicleType, occupied, available, transitions, Ct);
 
     private Task RevenueAsync(
         string level, DateTimeOffset period, Guid slot, Guid park, Guid zone, string vehicleType, decimal amount, long payments) =>
-        ExecuteAsync(
-            $"INSERT INTO analytics.revenue_{level} (period_start, slot_id, park_id, zone_id, vehicle_type, amount, payments) VALUES ($1, $2, $3, $4, $5, $6, $7)",
-            period.UtcDateTime, slot, park, zone, vehicleType, amount, payments);
-
-    private async Task ExecuteAsync(string sql, params object[] parameters)
-    {
-        await using var command = postgres.DataSource.CreateCommand(sql);
-        foreach (var parameter in parameters)
-        {
-            command.Parameters.AddWithValue(parameter);
-        }
-
-        await command.ExecuteNonQueryAsync(Ct);
-    }
+        postgres.SeedRevenueAsync(level, period, slot, park, zone, vehicleType, amount, payments, Ct);
 }

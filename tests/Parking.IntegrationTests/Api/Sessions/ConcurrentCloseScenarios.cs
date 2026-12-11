@@ -143,13 +143,7 @@ public abstract class ConcurrentCloseScenarios(ApiFactory factory)
         return Task.CompletedTask;
     }
 
-    private async Task<long> AuditCountAsync(Guid id, string action, CancellationToken ct)
-    {
-        await using var command = postgres.DataSource.CreateCommand("SELECT count(*) FROM audit.entries WHERE entity_id = $1 AND action = $2");
-        command.Parameters.AddWithValue(id);
-        command.Parameters.AddWithValue(action);
-        return (long)(await command.ExecuteScalarAsync(ct))!;
-    }
+    private Task<long> AuditCountAsync(Guid id, string action, CancellationToken ct) => postgres.AuditCountAsync(id, action, ct);
 
     private static void Report(Dictionary<string, int> codes) =>
         TestContext.Current.TestOutputHelper?.WriteLine(

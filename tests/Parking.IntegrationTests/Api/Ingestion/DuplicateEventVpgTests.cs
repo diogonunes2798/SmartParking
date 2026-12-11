@@ -1,5 +1,7 @@
 using System.Net;
 
+using Parking.IntegrationTests.Fixtures;
+
 namespace Parking.IntegrationTests.Api.Ingestion;
 
 /// <summary><see cref="DuplicateEventScenarios"/> in variant V-PG.</summary>
@@ -29,7 +31,7 @@ public sealed class DuplicateEventVpgTests(VpgApiFactory factory) : DuplicateEve
 
     private async Task ExecuteAsync(string sql, CancellationToken ct)
     {
-        await using var command = Api.Database.DataSource.CreateCommand(sql);
+        await using var command = ((IRelationalTestDatabase)Api.Database).DataSource.CreateCommand(sql);
         await command.ExecuteNonQueryAsync(ct);
     }
 }

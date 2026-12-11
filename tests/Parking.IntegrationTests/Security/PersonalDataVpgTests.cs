@@ -4,7 +4,6 @@ using System.Text;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Extensions.Logging;
-using Npgsql;
 using Parking.IntegrationTests.Api;
 using Parking.IntegrationTests.Api.Configuration;
 using Parking.IntegrationTests.Api.Ingestion;
@@ -32,7 +31,7 @@ public sealed class PersonalDataVpgTests(PostgresFixture postgres, MongoFixture 
 
         public override IReadOnlyList<string> ExpectedUserMessageReceipts => [];
 
-        protected override NpgsqlDataSource DataSource => factory.Database.DataSource;
+        protected override IPersonalDataProbe Probe => new PostgresPersonalDataProbe(((IRelationalTestDatabase)factory.Database).DataSource);
 
         public override Task SettleAsync() => Task.CompletedTask;
 

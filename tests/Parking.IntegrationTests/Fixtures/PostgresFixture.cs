@@ -12,7 +12,7 @@ namespace Parking.IntegrationTests.Fixtures;
 /// The migrations run once, as the owner role (decision F2-MIG); <c>parking_app</c> is
 /// created as in <c>deploy/postgres/initdb/20-roles.sh</c>, and the code under test connects as it.
 /// </summary>
-public sealed class PostgresFixture : IAsyncLifetime, ITestDatabase
+public sealed class PostgresFixture : IAsyncLifetime, IRelationalTestDatabase
 {
     public const string AppRole = "parking_app";
 

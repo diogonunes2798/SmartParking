@@ -44,7 +44,7 @@ public abstract class PersonalDataScenarios
 
         // The dump does read the stores and the logs: it finds the ciphertexts where they belong, and only there.
         Assert.NotEmpty(scene.LogEntries);
-        Assert.All(secrets, secret => Assert.Contains(secret, before.Postgres, StringComparison.Ordinal));
+        Assert.All(secrets, secret => Assert.Contains(secret, before.Primary, StringComparison.Ordinal));
         Assert.All(secrets, secret => Assert.DoesNotContain(secret, before.Elsewhere, StringComparison.Ordinal));
         if (scene.OtherStoresNameTheUser)
         {
@@ -70,7 +70,7 @@ public abstract class PersonalDataScenarios
         Assert.Equal(records, await scene.FinancialRecordsAsync());
         // Both consumers record the new message types, or the reconciler would republish them for ever (Q10).
         Assert.Equal(scene.ExpectedUserMessageReceipts, await scene.UserMessageReceiptsAsync());
-        Assert.Contains("\"action\":\"erased\"", after.Postgres, StringComparison.Ordinal);
+        Assert.Contains("\"action\":\"erased\"", after.Primary, StringComparison.Ordinal);
     }
 
     [Fact]

@@ -2,7 +2,6 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using Microsoft.Extensions.DependencyInjection;
-using Npgsql;
 using Parking.Application.Lifecycle;
 using Parking.Domain.Common;
 using Parking.Domain.Parks;
@@ -80,7 +79,7 @@ public abstract class LifecycleWorld : IAsyncDisposable
     public Task<List<(DateTimeOffset Period, decimal Occupied, decimal Available, int Transitions)>> RowsAsync(string level, Guid slotId) =>
         Aggregation.RowsAsync(level, slotId);
 
-    public Task ExecuteAsync(string sql, params object[] parameters) => Aggregation.ExecuteAsync(sql, parameters);
+    public Task SetAggregatedUntilAsync(DateTimeOffset instant) => Aggregation.Probe.SetAggregatedUntilAsync(instant);
 
     /// <summary>What the projectors do before an event may be archived; V-PG has none to wait for.</summary>
     public abstract Task ProjectAllAsync();
@@ -99,19 +98,7 @@ public abstract class LifecycleWorld : IAsyncDisposable
     /// <summary>The invariant of the archive: nothing is expiring without being in a verified file.</summary>
     public abstract Task AssertExpiringOnlyIfArchivedAsync();
 
-    public async Task<List<(Guid Id, string State, string File, int Count, string Sha256)>> BatchesAsync()
-    {
-        await using var command = Services.GetRequiredService<NpgsqlDataSource>()
-            .CreateCommand("SELECT id, state, file_name, document_count, sha256 FROM analytics.archive_batches ORDER BY id");
-        await using var reader = await command.ExecuteReaderAsync(Ct);
-        var batches = new List<(Guid, string, string, int, string)>();
-        while (await reader.ReadAsync(Ct))
-        {
-            batches.Add((reader.GetGuid(0), reader.GetString(1), reader.GetString(2), reader.GetInt32(3), reader.GetString(4)));
-        }
-
-        return batches;
-    }
+    public Task<List<(Guid Id, string State, string File, int Count, string Sha256)>> BatchesAsync() => Aggregation.Probe.BatchesAsync();
 
     /// <summary>The lines of one archive file, and the hash of its uncompressed content.</summary>
     public string[] ReadLines(string file, out string sha256)
@@ -143,15 +130,7 @@ public abstract class LifecycleWorld : IAsyncDisposable
         return lines;
     }
 
-    public async Task<DateTimeOffset?> ArchivedBeforeAsync()
-    {
-        await using var command = Services.GetRequiredService<NpgsqlDataSource>()
-            .CreateCommand("SELECT archived_before FROM analytics.aggregation_state");
-        await using var reader = await command.ExecuteReaderAsync(Ct);
-        return await reader.ReadAsync(Ct) && !reader.IsDBNull(0)
-            ? reader.GetFieldValue<DateTimeOffset>(0)
-            : null;
-    }
+    public Task<DateTimeOffset?> ArchivedBeforeAsync() => Aggregation.Probe.ArchivedBeforeAsync();
 
     public async ValueTask DisposeAsync()
     {

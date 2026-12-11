@@ -1,7 +1,7 @@
 namespace Parking.IntegrationTests.Security;
 
 /// <summary>Everything stored and logged, as text.</summary>
-public sealed record Dump(string Postgres, string Elsewhere)
+public sealed record Dump(string Primary, string Elsewhere)
 {
-    public string All => Postgres + "\n" + Elsewhere;
+    public string All => Primary + "\n" + Elsewhere;
 }

@@ -137,11 +137,5 @@ public abstract class ChangesWithOpenSessionsScenarios(ApiFactory factory)
         Assert.Equal("Car", paid.GetProperty("vehicleType").GetString());
     }
 
-    private async Task<string?> RevenueOfAsync(Guid slotId, CancellationToken ct)
-    {
-        await using var command = postgres.DataSource.CreateCommand(
-            "SELECT park_id || '|' || zone_id || '|' || vehicle_type || '|' || amount FROM analytics.revenue_month WHERE slot_id = $1");
-        command.Parameters.AddWithValue(slotId);
-        return await command.ExecuteScalarAsync(ct) as string;
-    }
+    private Task<string?> RevenueOfAsync(Guid slotId, CancellationToken ct) => postgres.RevenueOfAsync(slotId, ct);
 }

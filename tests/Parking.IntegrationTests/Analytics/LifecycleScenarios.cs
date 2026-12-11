@@ -241,7 +241,7 @@ public abstract class LifecycleScenarios
         // The aggregation is behind: it has only computed up to 2026-12-20 18:00.
         await world.AggregateAsync();
         var computed = new DateTimeOffset(2026, 12, 20, 18, 0, 0, TimeSpan.Zero);
-        await world.ExecuteAsync("UPDATE analytics.aggregation_state SET aggregated_until = $1", computed);
+        await world.SetAggregatedUntilAsync(computed);
 
         await world.Lifecycle.RunAsync(Ct);
 

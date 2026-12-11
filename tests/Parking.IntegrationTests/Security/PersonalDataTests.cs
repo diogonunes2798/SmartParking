@@ -121,7 +121,7 @@ public sealed class PersonalDataTests(PostgresFixture postgres, MongoFixture mon
 
         public override IReadOnlyList<string> ExpectedUserMessageReceipts => ["users.personal-data-erased:2", "users.registered:2", "vehicles.added:2"];
 
-        protected override NpgsqlDataSource DataSource => world.DataSource;
+        protected override IPersonalDataProbe Probe => new PostgresPersonalDataProbe(world.DataSource);
 
         public override async Task SettleAsync()
         {

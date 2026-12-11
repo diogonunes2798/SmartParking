@@ -51,44 +51,13 @@ internal static class OperatorApi
     /// requests, so ties on the instant sort by the entity version (version 7 ids are not
     /// monotonic within a millisecond).
     /// </summary>
-    public static async Task<List<(string Type, JsonElement Payload)>> OutboxForAsync(
-        ITestDatabase postgres, string idProperty, Guid entityId, CancellationToken ct)
-    {
-        await using var command = postgres.DataSource.CreateCommand(
-            $"SELECT type, payload::text FROM messaging.outbox WHERE payload->>'{idProperty}' = $1 ORDER BY occurred_at, (payload->>'version')::bigint");
-        command.Parameters.AddWithValue(entityId.ToString());
-        await using var reader = await command.ExecuteReaderAsync(ct);
+    public static Task<List<(string Type, JsonElement Payload)>> OutboxForAsync(
+        ITestDatabase postgres, string idProperty, Guid entityId, CancellationToken ct) => postgres.OutboxForAsync(idProperty, entityId, ct);
 
-        var messages = new List<(string, JsonElement)>();
-        while (await reader.ReadAsync(ct))
-        {
-            messages.Add((reader.GetString(0), JsonDocument.Parse(reader.GetString(1)).RootElement.Clone()));
-        }
+    public static Task<long> OutboxRowsAsync(ITestDatabase postgres, CancellationToken ct) => postgres.OutboxRowsAsync(ct);
 
-        return messages;
-    }
-
-    public static async Task<long> OutboxRowsAsync(ITestDatabase postgres, CancellationToken ct)
-    {
-        await using var command = postgres.DataSource.CreateCommand("SELECT count(*) FROM messaging.outbox");
-        return (long)(await command.ExecuteScalarAsync(ct))!;
-    }
-
-    public static async Task<List<string>> AuditActionsAsync(ITestDatabase postgres, Guid entityId, CancellationToken ct)
-    {
-        await using var command = postgres.DataSource.CreateCommand(
-            "SELECT action || ':' || entity_type || ':' || (actor_id IS NOT NULL) FROM audit.entries WHERE entity_id = $1 ORDER BY occurred_at, (data->>'version')::bigint NULLS FIRST, id");
-        command.Parameters.AddWithValue(entityId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-
-        var actions = new List<string>();
-        while (await reader.ReadAsync(ct))
-        {
-            actions.Add(reader.GetString(0));
-        }
-
-        return actions;
-    }
+    public static Task<List<string>> AuditActionsAsync(ITestDatabase postgres, Guid entityId, CancellationToken ct) =>
+        postgres.AuditActionsAsync(entityId, ct);
 
     private static string Segment(HttpResponseMessage response) =>
         response.RequestMessage!.RequestUri!.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries)[2];

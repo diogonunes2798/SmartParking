@@ -5,7 +5,7 @@ using Parking.IntegrationTests.Fixtures;
 namespace Parking.IntegrationTests.Api.Ingestion;
 
 /// <summary>Variant V-PG: the tables of schema ingest, where the state of a slot is written with its event.</summary>
-internal sealed class PostgresIngestionLog(ITestDatabase database) : IIngestionLog
+internal sealed class PostgresIngestionLog(IRelationalTestDatabase database) : IIngestionLog
 {
     public async Task<LoggedEvent?> FindAsync(Guid eventId, CancellationToken ct)
     {

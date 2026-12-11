@@ -37,7 +37,7 @@ internal sealed class AggregationWorld : IAsyncDisposable
 
     public OccupancyAggregator Aggregator => workers.GetRequiredService<OccupancyAggregator>();
 
-    private NpgsqlDataSource DataSource => workers.GetRequiredService<NpgsqlDataSource>();
+    public IAnalyticsProbe Probe => new PostgresAnalyticsProbe(workers.GetRequiredService<NpgsqlDataSource>());
 
     public static async Task<AggregationWorld> CreateAsync(
         PostgresFixture postgres,
@@ -108,81 +108,16 @@ internal sealed class AggregationWorld : IAsyncDisposable
             TestContext.Current.CancellationToken);
 
     /// <summary>(period, occupied seconds, available seconds, transitions) of one slot at one level, in period order.</summary>
-    public async Task<List<(DateTimeOffset Period, decimal Occupied, decimal Available, int Transitions)>> RowsAsync(string level, Guid slotId)
-    {
-        var ct = TestContext.Current.CancellationToken;
-        await using var command = DataSource.CreateCommand(
-            $"SELECT period_start, occupied_seconds, available_seconds, transitions FROM analytics.occupancy_{level} WHERE slot_id = $1 ORDER BY period_start");
-        command.Parameters.AddWithValue(slotId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        var rows = new List<(DateTimeOffset, decimal, decimal, int)>();
-        while (await reader.ReadAsync(ct))
-        {
-            rows.Add((reader.GetFieldValue<DateTimeOffset>(0).ToUniversalTime(), reader.GetDecimal(1), reader.GetDecimal(2), reader.GetInt32(3)));
-        }
-
-        return rows;
-    }
+    public Task<List<(DateTimeOffset Period, decimal Occupied, decimal Available, int Transitions)>> RowsAsync(string level, Guid slotId) =>
+        Probe.RowsAsync(level, slotId);
 
     /// <summary>The stored rates of one slot at one level, in period order, to six decimals.</summary>
-    public async Task<List<decimal>> RatesAsync(string level, Guid slotId)
-    {
-        var ct = TestContext.Current.CancellationToken;
-        await using var command = DataSource.CreateCommand(
-            $"SELECT round(rate, 6) FROM analytics.occupancy_{level} WHERE slot_id = $1 ORDER BY period_start");
-        command.Parameters.AddWithValue(slotId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        var rates = new List<decimal>();
-        while (await reader.ReadAsync(ct))
-        {
-            rates.Add(reader.GetDecimal(0));
-        }
-
-        return rates;
-    }
+    public Task<List<decimal>> RatesAsync(string level, Guid slotId) => Probe.RatesAsync(level, slotId);
 
     /// <summary>Every row of every level, as text, to compare two runs.</summary>
-    public async Task<List<string>> DumpAsync()
-    {
-        var ct = TestContext.Current.CancellationToken;
-        var dump = new List<string>();
-        foreach (var level in new[] { "hour", "day", "week", "month" })
-        {
-            await using var command = DataSource.CreateCommand(
-                $"SELECT t::text FROM analytics.occupancy_{level} AS t ORDER BY period_start, slot_id");
-            await using var reader = await command.ExecuteReaderAsync(ct);
-            while (await reader.ReadAsync(ct))
-            {
-                dump.Add($"{level} {reader.GetString(0)}");
-            }
-        }
+    public Task<List<string>> DumpAsync() => Probe.DumpAsync();
 
-        return dump;
-    }
-
-    public async Task<(Guid ParkId, Guid ZoneId, string VehicleType)> DimensionsAsync(string level, Guid slotId)
-    {
-        var ct = TestContext.Current.CancellationToken;
-        await using var command = DataSource.CreateCommand(
-            $"SELECT DISTINCT park_id, zone_id, vehicle_type FROM analytics.occupancy_{level} WHERE slot_id = $1");
-        command.Parameters.AddWithValue(slotId);
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        Assert.True(await reader.ReadAsync(ct));
-        var dimensions = (reader.GetGuid(0), reader.GetGuid(1), reader.GetString(2));
-        Assert.False(await reader.ReadAsync(ct), "more than one set of dimensions");
-        return dimensions;
-    }
-
-    public async Task ExecuteAsync(string sql, params object[] parameters)
-    {
-        await using var command = DataSource.CreateCommand(sql);
-        foreach (var parameter in parameters)
-        {
-            command.Parameters.AddWithValue(parameter);
-        }
-
-        await command.ExecuteNonQueryAsync(TestContext.Current.CancellationToken);
-    }
+    public Task<(Guid ParkId, Guid ZoneId, string VehicleType)> DimensionsAsync(string level, Guid slotId) => Probe.DimensionsAsync(level, slotId);
 
     public ValueTask DisposeAsync() => workers.DisposeAsync();
 }

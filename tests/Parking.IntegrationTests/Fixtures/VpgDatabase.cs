@@ -8,7 +8,7 @@ namespace Parking.IntegrationTests.Fixtures;
 /// A database of V-PG in the assembly's container, with the tables of that variant and the same fault
 /// injection as the shared one.
 /// </summary>
-public sealed class VpgDatabase : ITestDatabase, IAsyncDisposable
+public sealed class VpgDatabase : IRelationalTestDatabase, IAsyncDisposable
 {
     private readonly ServiceProvider services;
 

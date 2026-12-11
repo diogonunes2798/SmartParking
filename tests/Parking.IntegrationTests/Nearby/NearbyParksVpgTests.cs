@@ -48,7 +48,7 @@ public sealed class NearbyParksVpgTests(PostgresFixture postgres, MongoFixture m
 
         protected override async Task OccupyOneSlotAsync(Guid parkId)
         {
-            await using var command = factory.Database.DataSource.CreateCommand("SELECT id FROM core.slots WHERE park_id = $1 LIMIT 1");
+            await using var command = ((IRelationalTestDatabase)factory.Database).DataSource.CreateCommand("SELECT id FROM core.slots WHERE park_id = $1 LIMIT 1");
             command.Parameters.AddWithValue(parkId);
             var slotId = (Guid)(await command.ExecuteScalarAsync(Ct))!;
             using var operatorClient = OperatorApi.Client(factory);

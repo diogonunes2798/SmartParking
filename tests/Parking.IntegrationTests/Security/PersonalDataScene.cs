@@ -9,7 +9,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
-using Npgsql;
 using Parking.Application.Common;
 using Parking.Application.Persistence;
 using Parking.Application.Users;
@@ -46,7 +45,8 @@ public abstract class PersonalDataScene : IAsyncDisposable
     /// <summary>Which consumers recorded each message about the user (Q10); none where there is no bus.</summary>
     public abstract IReadOnlyList<string> ExpectedUserMessageReceipts { get; }
 
-    protected abstract NpgsqlDataSource DataSource { get; }
+    /// <summary>The primary store of the variant.</summary>
+    protected abstract IPersonalDataProbe Probe { get; }
 
     public abstract Task SettleAsync();
 
@@ -90,13 +90,6 @@ public abstract class PersonalDataScene : IAsyncDisposable
     }
 
     /// <summary>How many of the user's vehicles still hold a plate or its index.</summary>
-    public async Task<long> PlatesOfAsync(Guid userId)
-    {
-        await using var command = DataSource.CreateCommand(
-            "SELECT count(*) FROM core.vehicles WHERE user_id = $1 AND (encrypted_plate IS NOT NULL OR plate_index IS NOT NULL)");
-        command.Parameters.AddWithValue(userId);
-        return (long)(await command.ExecuteScalarAsync(Ct))!;
-    }
 
     public async Task<Guid> OpenSessionAsync(ErasableDriver driver)
     {
@@ -140,50 +133,22 @@ public abstract class PersonalDataScene : IAsyncDisposable
         return await scope.ServiceProvider.GetRequiredService<IUserDirectory>().FindVehicleIdsByPlateIndexAsync(index, Ct);
     }
 
-    public async Task<(string? Name, string? Email)> UserRowAsync(Guid id) =>
-        await RowAsync("SELECT encrypted_name, encrypted_email FROM core.users WHERE id = $1", id);
-
-    public async Task<(string? Plate, string? Index)> VehicleRowAsync(Guid id) =>
-        await RowAsync("SELECT encrypted_plate, plate_index FROM core.vehicles WHERE id = $1", id);
-
     /// <summary>Each user or vehicle message of the outbox with the number of consumers that recorded it.</summary>
-    public async Task<IReadOnlyList<string>> UserMessageReceiptsAsync()
-    {
-        await using var command = DataSource.CreateCommand(
-            "SELECT o.type || ':' || count(i.consumer) FROM messaging.outbox o LEFT JOIN messaging.inbox i ON i.message_id = o.id WHERE o.type LIKE 'users.%' OR o.type LIKE 'vehicles.%' GROUP BY o.id, o.type ORDER BY o.type");
-        await using var reader = await command.ExecuteReaderAsync(Ct);
-        var receipts = new List<string>();
-        while (await reader.ReadAsync(Ct))
-        {
-            receipts.Add(reader.GetString(0));
-        }
-
-        return receipts;
-    }
-
-    public async Task<string> FinancialRecordsAsync() =>
-        await TableAsync("core.sessions") + await TableAsync("core.payments");
 
     /// <summary>Everything the application stores or logs, as text.</summary>
+    public Task<long> PlatesOfAsync(Guid userId) => Probe.PlatesOfAsync(userId);
+
+    public Task<(string? Name, string? Email)> UserRowAsync(Guid id) => Probe.UserRowAsync(id);
+
+    public Task<(string? Plate, string? Index)> VehicleRowAsync(Guid id) => Probe.VehicleRowAsync(id);
+
+    public Task<IReadOnlyList<string>> UserMessageReceiptsAsync() => Probe.UserMessageReceiptsAsync();
+
+    public Task<string> FinancialRecordsAsync() => Probe.FinancialRecordsAsync();
+
     public async Task<Dump> DumpAsync()
     {
-        var tables = new List<string>();
-        await using (var command = DataSource.CreateCommand(
-            "SELECT table_schema || '.' || table_name FROM information_schema.tables WHERE table_schema IN ('core', 'audit', 'messaging', 'analytics', 'ingest') AND table_type = 'BASE TABLE' ORDER BY 1"))
-        await using (var reader = await command.ExecuteReaderAsync(Ct))
-        {
-            while (await reader.ReadAsync(Ct))
-            {
-                tables.Add(reader.GetString(0));
-            }
-        }
-
-        var relational = new StringBuilder();
-        foreach (var table in tables)
-        {
-            relational.AppendLine(await TableAsync(table));
-        }
-
+        var primary = await Probe.DumpAsync();
         var elsewhere = new StringBuilder();
         await DumpOtherStoresAsync(elsewhere);
         foreach (var entry in logs.Entries)
@@ -191,22 +156,6 @@ public abstract class PersonalDataScene : IAsyncDisposable
             elsewhere.AppendLine(entry);
         }
 
-        return new Dump(relational.ToString(), elsewhere.ToString());
-    }
-
-    private async Task<string> TableAsync(string table)
-    {
-        // Names come from the catalogue or from this file, never from input.
-        await using var command = DataSource.CreateCommand($"SELECT coalesce(string_agg(row_to_json(t)::text, E'\\n' ORDER BY row_to_json(t)::text), '') FROM {table} t");
-        return (string)(await command.ExecuteScalarAsync(Ct))!;
-    }
-
-    private async Task<(string?, string?)> RowAsync(string sql, Guid id)
-    {
-        await using var command = DataSource.CreateCommand(sql);
-        command.Parameters.AddWithValue(id);
-        await using var reader = await command.ExecuteReaderAsync(Ct);
-        Assert.True(await reader.ReadAsync(Ct));
-        return (reader.IsDBNull(0) ? null : reader.GetString(0), reader.IsDBNull(1) ? null : reader.GetString(1));
+        return new Dump(primary, elsewhere.ToString());
     }
 }

@@ -1,5 +1,7 @@
 using System.Net;
 
+using Parking.IntegrationTests.Fixtures;
+
 namespace Parking.IntegrationTests.Api.Ingestion;
 
 /// <summary><see cref="RejectedEventScenarios"/> in variant V-PG.</summary>
@@ -27,7 +29,7 @@ public sealed class RejectedEventVpgTests(VpgApiFactory factory) : RejectedEvent
 
     private async Task ExecuteAsync(string sql, CancellationToken ct)
     {
-        await using var command = Api.Database.DataSource.CreateCommand(sql);
+        await using var command = ((IRelationalTestDatabase)Api.Database).DataSource.CreateCommand(sql);
         await command.ExecuteNonQueryAsync(ct);
     }
 }

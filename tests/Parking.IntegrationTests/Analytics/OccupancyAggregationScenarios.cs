@@ -155,7 +155,7 @@ public abstract class OccupancyAggregationScenarios(PostgresFixture postgres, Mo
         await world.Aggregator.RunAsync(Ct);
 
         var (other, _) = await world.SeedAsync();
-        await world.ExecuteAsync("UPDATE core.slots SET park_id = $1, vehicle_type = 'Van' WHERE id = $2", other.Id, slot);
+        await world.Probe.MoveSlotAsync(slot, other.Id, "Van");
         world.Clock.Advance(TimeSpan.FromMinutes(1));
         await world.AppendAsync(other.Id, other.ZoneId, slot, Free, At(4, 1, 0, 45));
         await world.Aggregator.RunAsync(Ct);
@@ -175,7 +175,7 @@ public abstract class OccupancyAggregationScenarios(PostgresFixture postgres, Mo
         await world.Aggregator.RunAsync(Ct);
         var archived = await world.RowsAsync("day", slot);
         // As the lifecycle will after archiving everything before 04-01 (F4-D1).
-        await world.ExecuteAsync("UPDATE analytics.aggregation_state SET archived_before = $1", At(4, 1, 0, 0));
+        await world.Probe.SetArchivedBeforeAsync(At(4, 1, 0, 0));
         world.Clock.Advance(TimeSpan.FromMinutes(10));
         await world.AppendAsync(park.Id, park.ZoneId, slot, Free, At(3, 31, 23, 40));
 

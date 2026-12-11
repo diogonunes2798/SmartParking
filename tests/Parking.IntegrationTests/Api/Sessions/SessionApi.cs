@@ -30,44 +30,16 @@ internal static class SessionApi
     /// have no order among them (version 7 ids are not monotonic within a millisecond), so ties
     /// sort by type.
     /// </summary>
-    public static async Task<List<string>> OutboxTypesAsync(ITestDatabase postgres, Guid sessionId, CancellationToken ct)
-    {
-        await using var command = postgres.DataSource.CreateCommand(
-            "SELECT type FROM messaging.outbox WHERE payload->>'sessionId' = $1 ORDER BY occurred_at, type");
-        command.Parameters.AddWithValue(sessionId.ToString());
-        await using var reader = await command.ExecuteReaderAsync(ct);
-        var types = new List<string>();
-        while (await reader.ReadAsync(ct))
-        {
-            types.Add(reader.GetString(0));
-        }
+    public static Task<List<string>> OutboxTypesAsync(ITestDatabase postgres, Guid sessionId, CancellationToken ct) =>
+        postgres.OutboxTypesAsync(sessionId, ct);
 
-        return types;
-    }
-
-    public static async Task<JsonElement> OutboxPayloadAsync(ITestDatabase postgres, Guid sessionId, string type, CancellationToken ct)
-    {
-        await using var command = postgres.DataSource.CreateCommand(
-            "SELECT payload::text FROM messaging.outbox WHERE payload->>'sessionId' = $1 AND type = $2");
-        command.Parameters.AddWithValue(sessionId.ToString());
-        command.Parameters.AddWithValue(type);
-        var payload = Assert.IsType<string>(await command.ExecuteScalarAsync(ct));
-        return JsonDocument.Parse(payload).RootElement.Clone();
-    }
+    public static Task<JsonElement> OutboxPayloadAsync(ITestDatabase postgres, Guid sessionId, string type, CancellationToken ct) =>
+        postgres.OutboxPayloadAsync(sessionId, type, ct);
 
     /// <summary>The payments counted in the revenue of one slot (the month level, which every payment reaches).</summary>
-    public static async Task<long> RevenuePaymentsAsync(ITestDatabase postgres, Guid slotId, CancellationToken ct)
-    {
-        await using var command = postgres.DataSource.CreateCommand(
-            "SELECT coalesce(sum(payments), 0)::bigint FROM analytics.revenue_month WHERE slot_id = $1");
-        command.Parameters.AddWithValue(slotId);
-        return (long)(await command.ExecuteScalarAsync(ct))!;
-    }
+    public static Task<long> RevenuePaymentsAsync(ITestDatabase postgres, Guid slotId, CancellationToken ct) =>
+        postgres.RevenuePaymentsAsync(slotId, ct);
 
-    public static async Task<long> PaymentsAsync(ITestDatabase postgres, Guid sessionId, CancellationToken ct)
-    {
-        await using var command = postgres.DataSource.CreateCommand("SELECT count(*) FROM core.payments WHERE session_id = $1");
-        command.Parameters.AddWithValue(sessionId);
-        return (long)(await command.ExecuteScalarAsync(ct))!;
-    }
+    public static Task<long> PaymentsAsync(ITestDatabase postgres, Guid sessionId, CancellationToken ct) =>
+        postgres.PaymentsAsync(sessionId, ct);
 }
