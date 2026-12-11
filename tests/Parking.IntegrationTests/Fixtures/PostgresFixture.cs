@@ -88,11 +88,16 @@ public sealed class PostgresFixture : IAsyncLifetime
     /// <summary>A separate database with the tables of V-PG on top of the shared ones, as the migrator of that variant leaves it.</summary>
     public async Task<string> CreateMonolithicDatabaseAsync(string name, CancellationToken ct)
     {
-        var connection = await CreateMigratedDatabaseAsync(name, ct);
-        // Without a pool: the migration's connection would otherwise stay idle for the rest of the run.
-        await ParkingDatabase.MigrateMonolithicAsync(
-            new NpgsqlConnectionStringBuilder(OwnerConnectionStringFor(name)) { Pooling = false }.ConnectionString, ct);
-        return connection;
+        await using (var command = DataSource.CreateCommand($"CREATE DATABASE {name}"))
+        {
+            await command.ExecuteNonQueryAsync(ct);
+        }
+
+        // Without pools: a migration's connection would otherwise stay idle for the rest of the run.
+        var owner = new NpgsqlConnectionStringBuilder(OwnerConnectionStringFor(name)) { Pooling = false }.ConnectionString;
+        await ParkingDatabase.MigrateAsync(owner, ct);
+        await ParkingDatabase.MigrateMonolithicAsync(owner, ct);
+        return new NpgsqlConnectionStringBuilder(AppConnectionString) { Database = name }.ConnectionString;
     }
 
     public string OwnerConnectionStringFor(string database) =>

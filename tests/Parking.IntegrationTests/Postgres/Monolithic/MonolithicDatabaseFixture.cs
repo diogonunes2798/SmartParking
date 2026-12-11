@@ -14,6 +14,9 @@ public sealed class MonolithicDatabaseFixture(PostgresFixture postgres) : IAsync
 {
     public ServiceProvider Services { get; private set; } = null!;
 
+    /// <summary>Connection string of the application role to this database.</summary>
+    public string ConnectionString { get; private set; } = null!;
+
     /// <summary>The owner role, for assertions and for emptying the tables.</summary>
     public NpgsqlDataSource Owner { get; private set; } = null!;
 
@@ -21,6 +24,7 @@ public sealed class MonolithicDatabaseFixture(PostgresFixture postgres) : IAsync
     {
         var database = $"vpg_{Guid.NewGuid():n}";
         var connection = await postgres.CreateMonolithicDatabaseAsync(database, CancellationToken.None);
+        ConnectionString = connection;
         Owner = NpgsqlDataSource.Create(postgres.OwnerConnectionStringFor(database));
         Services = new ServiceCollection()
             .AddLogging()

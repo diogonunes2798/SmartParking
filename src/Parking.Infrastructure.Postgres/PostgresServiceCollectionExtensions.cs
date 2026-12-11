@@ -19,6 +19,7 @@ using Parking.Application.Users;
 using Parking.Infrastructure.Postgres.Analytics;
 using Parking.Infrastructure.Postgres.Availability;
 using Parking.Infrastructure.Postgres.Ingestion;
+using Parking.Infrastructure.Postgres.Lifecycle;
 using Parking.Infrastructure.Postgres.Messaging;
 using Parking.Infrastructure.Postgres.Persistence;
 using Parking.Infrastructure.Postgres.Persistence.Monolithic;
@@ -93,6 +94,21 @@ public static class PostgresServiceCollectionExtensions
         services.AddScoped<MonolithicOutbox>();
         services.Replace(ServiceDescriptor.Scoped<IOutbox>(provider => provider.GetRequiredService<MonolithicOutbox>()));
         services.Replace(ServiceDescriptor.Scoped<IUnitOfWork, MonolithicUnitOfWork>());
+        return services;
+    }
+
+    /// <summary>V-PG, Workers host: the lifecycle's events and its cold storage (decision 45a). Needs <see cref="LifecycleSettings"/>.</summary>
+    public static IServiceCollection AddPostgresMonolithicArchive(this IServiceCollection services)
+    {
+        services.AddSingleton<IArchivableEvents, PostgresArchivableEvents>();
+        services.AddSingleton<IEventArchive, PostgresEventArchive>();
+        return services;
+    }
+
+    /// <summary>V-PG, Workers host: deletes expired rejected events, as the TTL of variant H does.</summary>
+    public static IServiceCollection AddPostgresRejectedEventPurge(this IServiceCollection services)
+    {
+        services.AddHostedService<RejectedEventPurge>();
         return services;
     }
 
