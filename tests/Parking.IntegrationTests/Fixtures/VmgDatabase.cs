@@ -13,22 +13,33 @@ public sealed class VmgDatabase : ITestDatabase, IAsyncDisposable
     private readonly ServiceProvider services;
     private readonly HashSet<Guid> failing = [];
 
-    public VmgDatabase(MongoFixture mongo)
+    /// <param name="mongo">The replica set.</param>
+    /// <param name="writeConcern">Another <c>w</c> than majority, to make a commit that cannot be confirmed.</param>
+    public VmgDatabase(MongoFixture mongo, string? writeConcern = null)
     {
         ArgumentNullException.ThrowIfNull(mongo);
         Name = $"vmg_{Guid.NewGuid():n}";
         Database = mongo.Client.GetDatabase(Name);
         services = new ServiceCollection()
             .AddLogging()
-            .AddSingleton(new MongoSettings { Database = Name })
+            .AddSingleton(new MongoSettings
+            {
+                Database = Name,
+                WriteConcern = writeConcern is null ? new MongoWriteConcernSettings() : new MongoWriteConcernSettings { W = writeConcern },
+            })
             .AddMongoInfrastructure(mongo.ConnectionString, readinessTag: "ready", checkTimeout: TimeSpan.FromSeconds(3))
             .AddMongoMonolithicCommands()
+            .AddMongoMonolithicIngestion()
+            .AddMongoMonolithicAvailability()
+            .AddMongoMonolithicAnalytics()
             .BuildServiceProvider();
     }
 
     public string Name { get; }
 
     public IMongoDatabase Database { get; }
+
+    public IServiceProvider Services => services;
 
     public AsyncServiceScope CreateScope() => services.CreateAsyncScope();
 

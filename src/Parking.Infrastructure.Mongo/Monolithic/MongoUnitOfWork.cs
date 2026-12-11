@@ -47,7 +47,7 @@ internal sealed class MongoUnitOfWork(
 
         await schema.EnsureAsync(cancellationToken);
         var elapsed = Stopwatch.StartNew();
-        while (true)
+        for (var attempt = 1; ; attempt++)
         {
             using var session = await database.Client.StartSessionAsync(cancellationToken: cancellationToken);
             try
@@ -65,7 +65,7 @@ internal sealed class MongoUnitOfWork(
             {
                 // A write conflict with another command, which PostgreSQL would have waited for: try again,
                 // and the revisions and indexes then say who won.
-                await Task.Delay(Random.Shared.Next(2, 10), cancellationToken);
+                await Task.Delay(Backoff.For(attempt), cancellationToken);
             }
             catch (MongoException exception) when (ConstraintOf(exception) is { } constraint)
             {
@@ -144,7 +144,7 @@ internal sealed class MongoUnitOfWork(
 
     private static async Task CommitWithRetryAsync(IClientSessionHandle session, Stopwatch elapsed, CancellationToken cancellationToken)
     {
-        while (true)
+        for (var attempt = 1; ; attempt++)
         {
             try
             {

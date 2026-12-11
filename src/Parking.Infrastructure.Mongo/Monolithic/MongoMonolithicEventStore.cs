@@ -28,7 +28,7 @@ internal sealed partial class MongoMonolithicEventStore(
         var elapsed = Stopwatch.StartNew();
         try
         {
-            while (true)
+            for (var attempt = 1; ; attempt++)
             {
                 try
                 {
@@ -38,7 +38,7 @@ internal sealed partial class MongoMonolithicEventStore(
                 catch (MongoException exception) when (exception.HasErrorLabel("TransientTransactionError") && elapsed.Elapsed < Deadline)
                 {
                     // Another write of the same slot, which H's script and V-PG's row lock would have queued.
-                    await Task.Delay(Random.Shared.Next(2, 10), cancellationToken);
+                    await Task.Delay(Backoff.For(attempt), cancellationToken);
                 }
             }
         }
