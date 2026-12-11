@@ -18,7 +18,8 @@ $aspnet  = 'mcr.microsoft.com/dotnet/aspnet@sha256:aac50ceef10391e78a899e3d2ccd0
 $runtime = 'mcr.microsoft.com/dotnet/runtime@sha256:0a0e20d12b84b081fb737fddb92d8d205edce9ac2dc62796d2aab30f03804498'
 
 $commit = (git rev-parse --short HEAD).Trim()
-if (git status --porcelain) { $commit = "$commit-dirty" }
+# Results of runs not yet committed are not changes to the code.
+if (git status --porcelain -- . ':(exclude)results') { $commit = "$commit-dirty" }
 
 $images = @(
   @{ Project = 'src/Parking.Api';         Repository = 'parking-api';      Base = $aspnet },
