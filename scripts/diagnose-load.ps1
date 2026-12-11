@@ -96,7 +96,9 @@ while true; do
   sleep 1
 done
 '@
-$cpuProgram = 'for i in $(seq 900); do echo $(date +%s%3N) $(cat /sys/fs/cgroup/cpu.stat) retrans_segs $(grep ''^Tcp: [0-9]'' /proc/net/snmp | cut -d'' '' -f13); sleep 1; done > /tmp/probe-cpu.txt'
+# One reading a second for the whole run, with a margin for the start and the end of the load.
+$cpuSamples = $WarmUpSeconds + $DurationSeconds + 600
+$cpuProgram = 'for i in $(seq SAMPLES); do echo $(date +%s%3N) $(cat /sys/fs/cgroup/cpu.stat) retrans_segs $(grep ''^Tcp: [0-9]'' /proc/net/snmp | cut -d'' '' -f13); sleep 1; done > /tmp/probe-cpu.txt' -replace 'SAMPLES', $cpuSamples
 $measured = 'redis-primary', 'api'
 $known = @(Get-ChildItem $results -Filter "$Scenario-*.json" | ForEach-Object { $_.Name })
 
