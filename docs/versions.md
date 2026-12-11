@@ -88,6 +88,7 @@ Resolvidos com `dotnet package search <id> --exact-match --format json` (só ver
 | FluentValidation | 12.2.0 | Application, Api | Apache-2.0; alvo `net8.0` |
 | FluentValidation.DependencyInjectionExtensions | 12.2.0 | Api | |
 | Microsoft.AspNetCore.Authentication.JwtBearer | 10.0.15 | Api | |
+| Microsoft.Bcl.Cryptography | 10.0.16 | Api | fixada para corrigir a dependência transitiva 10.0.2 do JwtBearer (GHSA-jhxf-6qff-p2jg; F5-VERIFY) |
 | Microsoft.AspNetCore.OpenApi | 10.0.15 | Api | |
 | Scalar.AspNetCore | 3.4.0 | Api | MIT; alvo `net10.0` |
 | Microsoft.Extensions.Hosting | 10.0.15 | Workers, Simulator | |
