@@ -33,7 +33,7 @@ Uma só máquina: Windows 11 Pro, Ryzen 5 3600X, 24 GB, Docker Desktop com a má
 | **Variante (total)** | | **6,0** | **cerca de 12 GB** | |
 | API (fora do orçamento da variante) | 1 | 2,0 | 2 GB | `parking-api` (.NET 10.0.15) |
 
-A repartição é a inicial (Q9a) e fixa-se no ensaio formativo da F5. As versões exatas e os *digests* das imagens estão em `docs/versions.md`.
+A repartição é a inicial (Q9a); a repartição final fixa-se na F6. As versões exatas e os *digests* das imagens estão em `docs/versions.md`.
 
 Nas memórias, MB e GB são os limites do compose, em unidades binárias (MiB e GiB). O disco que contém o Docker está cifrado com BitLocker desde 02/12/2026; as execuções formativas do H1 e do I1 anteriores a essa data correram sem cifragem e não se comparam diretamente com as seguintes.
 
@@ -47,7 +47,6 @@ A partir do repositório: `scripts/build-images.ps1` constrói as imagens, `scri
 
 ### Ainda não incluído
 
-- O gerador de carga em contentor próprio (2 vCPU e 2 GB) é da F5; até lá, o simulador corre no anfitrião.
 - As variantes V-PG e V-MG são da F6.
 
 ## 6.3 Execução dos casos de uso (por escrever na F8)
