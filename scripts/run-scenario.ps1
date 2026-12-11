@@ -17,6 +17,8 @@
     the deployment. A run that is not valid is kept and repeated with -Attempt 2, in <repetition>-r2.
     A folder without manifest.json is a run that did not finish.
 
+    E1 is the reference record (F5-E1-INFO): criteriaMet is null and its values carry no verdict.
+
     Exit code: 0 if the run is valid and meets its criteria, 2 if it is not valid, 1 otherwise.
 .EXAMPLE
     # Short rehearsal of E2.
@@ -166,6 +168,13 @@ $criteria.Add((New-Judgement 'secondsToEmptyQueue' '< 60' $queue.pending.seconds
 
 $valid = @($validity | Where-Object { -not $_.passed }).Count -eq 0
 $criteriaMet = @($criteria | Where-Object { -not $_.passed }).Count -eq 0
+# E1 is the reference record (F5-E1-INFO): its values are kept, neither passed nor failed.
+if ($Scenario -eq 'E1') {
+    $recorded = @($criteria | ForEach-Object { [ordered]@{ name = $_.name; value = $_.value } })
+    $criteria = New-Object System.Collections.Generic.List[object]
+    foreach ($item in $recorded) { $criteria.Add($item) }
+    $criteriaMet = $null
+}
 $intact = @($integrity | Where-Object { -not $_.passed }).Count -eq 0
 
 $hashes = [ordered]@{}
@@ -214,9 +223,12 @@ try {
 }
 finally { $stream.Dispose() }
 
-foreach ($item in @($validity) + $criteria.ToArray()) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.name) = $($item.value) ($($item.limit))" }
+foreach ($item in @($validity) + $criteria.ToArray()) {
+    if ($item.Contains('passed')) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.name) = $($item.value) ($($item.limit))" }
+    else { Write-Host "info $($item.name) = $($item.value)" }
+}
 foreach ($item in $integrity) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.check): expected $($item.expected), got $($item.actual)" }
 Write-Host "valid=$valid criteriaMet=$criteriaMet integrityPassed=$intact. Written $leaf\manifest.json"
 if (-not $valid) { exit 2 }
-if (-not ($criteriaMet -and $intact)) { exit 1 }
+if ((-not $intact) -or ($criteriaMet -eq $false)) { exit 1 }
 exit 0
