@@ -10,7 +10,8 @@ namespace Parking.IntegrationTests.SchemaEvolution;
 /// only, on the in-process test server for 10 s; the compared measurements are those of scripts/run-i3.ps1 against the
 /// compose. Neither variant needs a migration, an index or a restart for it: the type is text and the metadata is
 /// schemaless (JSON in V-PG, a document in V-MG), so the events of both types are accepted from the first to the last.
-/// Runs alone: the probe's one second limit must not depend on what else the machine is doing.
+/// A 202 of the new type already means its slot state was written, in the same transaction as the event, so there is
+/// nothing to project and wait for as in H. Runs alone: the probe's one second limit must not depend on what else the machine is doing.
 /// </summary>
 [Collection(AloneDefinition.Name)]
 [Trait("Category", "Integration")]
@@ -36,6 +37,9 @@ public abstract class NewSensorTypeMonolithicScenarios(ApiFactory factory)
         Assert.Equal(100, result.Probe.Ticks);
         Assert.Equal(3, result.NewSensors);
         Assert.True(result.Load.NewTypeAccepted > 10, $"{result.Load.NewTypeAccepted} events of the new type");
+        // The change ends at the first accepted event of the new type, a moment after it starts.
+        Assert.NotNull(result.FirstNewTypeAcceptedAfterSeconds);
+        Assert.InRange(result.FirstNewTypeAcceptedAfterSeconds.Value, 0, 2);
         // The latency of the old type is measured on both sides of the change.
         Assert.True(result.Latency.BeforeCount > 0 && result.Latency.AfterCount > 0, $"{result.Latency}");
     }

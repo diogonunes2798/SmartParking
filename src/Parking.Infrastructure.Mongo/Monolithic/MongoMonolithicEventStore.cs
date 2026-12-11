@@ -21,11 +21,22 @@ internal sealed partial class MongoMonolithicEventStore(
     private readonly IMongoCollection<BsonDocument> events = database.GetCollection<BsonDocument>(MongoCollections.OccupancyEvents);
     private readonly IMongoCollection<BsonDocument> states = database.GetCollection<BsonDocument>(MonolithicCollections.SlotState);
 
+    // Striped by slot: a few hundred gates, never cleaned up, shared by every store of the process.
+    private static readonly SemaphoreSlim[] Gates = [.. Enumerable.Range(0, 256).Select(_ => new SemaphoreSlim(1, 1))];
+
     public async Task<AppendOutcome> AppendAsync(OccupancyEvent occupancyEvent, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(occupancyEvent);
 
         var elapsed = Stopwatch.StartNew();
+        // The events of one slot take turns in this process, so that they do not all fail at once on its state document
+        // and starve each other; between processes the write conflict and the retry below still decide.
+        var gate = Gates[(uint)occupancyEvent.SlotId.GetHashCode() % Gates.Length];
+        if (!await gate.WaitAsync(Deadline, cancellationToken))
+        {
+            return AppendOutcome.Unavailable;
+        }
+
         try
         {
             for (var attempt = 1; ; attempt++)
@@ -52,6 +63,10 @@ internal sealed partial class MongoMonolithicEventStore(
         {
             LogAppendFailed(logger, occupancyEvent.EventId, exception);
             return AppendOutcome.Unavailable;
+        }
+        finally
+        {
+            gate.Release();
         }
     }
 

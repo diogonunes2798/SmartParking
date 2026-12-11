@@ -8,6 +8,7 @@ internal sealed record SendResult(
     double DurationSeconds,
     double ChangeStartedAtSeconds,
     double ChangeDurationSeconds,
+    double? FirstNewTypeAcceptedAfterSeconds,
     int NewSensors,
     double UnavailableSeconds,
     ProbeSummary Probe,

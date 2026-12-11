@@ -29,6 +29,7 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
     private int accepted;
     private int failed;
     private int newAccepted;
+    private long firstNewAcceptedTicks = -1;
     private readonly ConcurrentBag<(TimeSpan Start, double Milliseconds)> oldLatencies = [];
 
     public async Task<SendResult> RunAsync(SendOptions options, CancellationToken cancellationToken)
@@ -97,6 +98,7 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
                     if (sensor.Type == NewType)
                     {
                         Interlocked.Increment(ref newAccepted);
+                        NoteFirstNewAccepted(started);
                     }
                 }
             },
@@ -122,7 +124,13 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
                 await Task.WhenAll(checks.Select(async check =>
                 {
                     Interlocked.Increment(ref requests);
-                    if (await SendAsync(check.Request, check.Expected, options.Timeout, cancellationToken) is { } failure)
+                    var probeFailure = await SendAsync(check.Request, check.Expected, options.Timeout, cancellationToken);
+                    if (probeFailure is null && check.Name == "event " + NewType)
+                    {
+                        NoteFirstNewAccepted(started);
+                    }
+
+                    if (probeFailure is { } failure)
                     {
                         Interlocked.Increment(ref failedRequests);
                         failedTicks[tick] = true;
@@ -149,6 +157,7 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
             options.Duration.TotalSeconds,
             changed.At.TotalSeconds,
             changed.Took.TotalSeconds,
+            firstNewAcceptedTicks < 0 ? null : (new TimeSpan(Interlocked.Read(ref firstNewAcceptedTicks)) - changed.At).TotalSeconds,
             changed.Added.Count,
             failedTicks.Count * options.ProbeInterval.TotalSeconds,
             new ProbeSummary(
@@ -159,6 +168,10 @@ internal sealed class SensorLoad(HttpClient api, IssuerTokens tokens, TimeProvid
             [.. failures.Take(20)],
             [.. changed.Added.Select(sensor => sensor.SlotId)]);
     }
+
+    /// <summary>The first 202 for a new-type event, whichever of the load and the probe sent it: the end of the change (I3).</summary>
+    private void NoteFirstNewAccepted(long started) =>
+        Interlocked.CompareExchange(ref firstNewAcceptedTicks, clock.GetElapsedTime(started).Ticks, -1);
 
     /// <summary>Starts <paramref name="work"/> every period on an absolute schedule; returns when each started.</summary>
     private async Task<List<TimeSpan>> ScheduleAsync(
