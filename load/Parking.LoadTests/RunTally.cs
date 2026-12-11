@@ -43,12 +43,13 @@ internal sealed class RunTally(IReadOnlySet<Guid>? duplicated = null, TimeProvid
     public DateTimeOffset? LastEventSentAt => Interlocked.Read(ref lastEventSent) is var ticks and > 0 ? new DateTimeOffset(ticks, TimeSpan.Zero) : null;
 
     /// <summary>Waits for the requests still in flight when the scenario ended, as long as the client may take.</summary>
-    public async Task WaitForAnswersAsync(TimeSpan limit)
+    public async Task WaitForAnswersAsync(TimeSpan limit, CancellationToken cancellationToken = default)
     {
-        var until = DateTimeOffset.UtcNow + limit;
-        while (Volatile.Read(ref finished) < Volatile.Read(ref started) && DateTimeOffset.UtcNow < until)
+        var time = clock ?? TimeProvider.System;
+        var until = time.GetUtcNow() + limit;
+        while (Volatile.Read(ref finished) < Volatile.Read(ref started) && time.GetUtcNow() < until)
         {
-            await Task.Delay(100);
+            await Task.Delay(TimeSpan.FromMilliseconds(100), time, cancellationToken);
         }
     }
 

@@ -60,6 +60,21 @@ public sealed class RunTallyTests
     }
 
     [Fact]
+    public async Task WaitForAnswersAsync_NoAnswerWithinTheLimit_ReturnsOnTheInjectedClock()
+    {
+        var clock = new FakeTimeProvider();
+        var tally = new RunTally(clock: clock);
+        tally.Started();
+
+        var waiting = tally.WaitForAnswersAsync(TimeSpan.FromSeconds(15), TestContext.Current.CancellationToken);
+        Assert.False(waiting.IsCompleted);
+        clock.Advance(TimeSpan.FromSeconds(15));
+
+        await waiting.WaitAsync(TimeSpan.FromSeconds(5), TestContext.Current.CancellationToken);
+        Assert.Equal(1, tally.Unanswered);
+    }
+
+    [Fact]
     public void Unanswered_RequestStartedAndNotRecorded_IsCounted()
     {
         var tally = new RunTally();
