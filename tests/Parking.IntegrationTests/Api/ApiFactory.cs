@@ -1,3 +1,4 @@
+using Parking.IntegrationTests.Api.Ingestion;
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -22,6 +23,9 @@ public class ApiFactory(PostgresFixture postgres, MongoFixture mongo, RedisFixtu
 
     /// <summary>Whether a command's events go through the outbox (H) or are applied at once, with none written (Q1).</summary>
     public virtual bool PublishesDomainEvents => true;
+
+    /// <summary>What the variant keeps of the events posted to this factory.</summary>
+    public virtual IIngestionLog IngestionLog => new MongoIngestionLog(mongo, redis);
 
     /// <summary>The expected outbox types of the variant: those given, or none.</summary>
     public string[] Published(params string[] types) => PublishesDomainEvents ? types : [];

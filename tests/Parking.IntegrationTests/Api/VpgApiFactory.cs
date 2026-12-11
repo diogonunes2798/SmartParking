@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Hosting;
+using Parking.IntegrationTests.Api.Ingestion;
 using Parking.IntegrationTests.Fixtures;
 
 namespace Parking.IntegrationTests.Api;
@@ -13,6 +14,8 @@ public sealed class VpgApiFactory(PostgresFixture postgres, MongoFixture mongo, 
     public override ITestDatabase Database => database;
 
     public override bool PublishesDomainEvents => false;
+
+    public override IIngestionLog IngestionLog => new PostgresIngestionLog(database);
 
     public async ValueTask InitializeAsync() => database = await VpgDatabase.CreateAsync(server, CancellationToken.None);
 
