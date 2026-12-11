@@ -23,9 +23,10 @@ public sealed class MonolithicDatabaseFixture(PostgresFixture postgres) : IAsync
     public async ValueTask InitializeAsync()
     {
         var database = $"vpg_{Guid.NewGuid():n}";
-        var connection = await postgres.CreateMonolithicDatabaseAsync(database, CancellationToken.None);
+        // Small pools: there is one database per test class, and idle connections add up on the shared server.
+        var connection = new NpgsqlConnectionStringBuilder(await postgres.CreateMonolithicDatabaseAsync(database, CancellationToken.None)) { MaxPoolSize = 10 }.ConnectionString;
         ConnectionString = connection;
-        Owner = NpgsqlDataSource.Create(postgres.OwnerConnectionStringFor(database));
+        Owner = NpgsqlDataSource.Create(new NpgsqlConnectionStringBuilder(postgres.OwnerConnectionStringFor(database)) { MaxPoolSize = 5 }.ConnectionString);
         Services = new ServiceCollection()
             .AddLogging()
             .AddPostgresInfrastructure(connection, readinessTag: "ready", checkTimeout: TimeSpan.FromSeconds(3))

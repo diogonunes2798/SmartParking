@@ -138,6 +138,29 @@ public sealed class PostgresOccupancyEventStoreTests(MonolithicDatabaseFixture d
         Assert.Equal(deliveries.Select(e => e.EventId).Distinct().Count(), await CountAsync("SELECT count(*) FROM ingest.occupancy_events"));
     }
 
+    /// <summary>The rules hold when the writes of one slot overlap: H's are atomic in Lua, V-PG's rest on the row lock of the upsert.</summary>
+    [Fact]
+    [Trait("Scenario", "A3")]
+    public async Task AppendAsync_ConcurrentEventsOfOneSlot_EndsAtTheLatestAndCountsEachOnce()
+    {
+        var slot = Guid.CreateVersion7();
+        var random = new Random(20261211);
+        var events = Enumerable.Range(0, 48)
+            .Select(i => Event(Guid.CreateVersion7(), i % 2 == 0 ? "occupied" : "free", At.AddSeconds(i), slot))
+            .ToList();
+        // A tie on the latest instant, and every fourth event sent twice.
+        events.Add(Event(Guid.CreateVersion7(), "occupied", At.AddSeconds(47), slot));
+        var deliveries = events.Concat(events.Where((_, i) => i % 4 == 0)).OrderBy(_ => random.Next()).ToList();
+
+        var outcomes = await Task.WhenAll(deliveries.Select(delivered => Store.AppendAsync(delivered, Ct)));
+
+        var expected = events.OrderBy(e => e.OccurredAt).ThenBy(e => e.EventId.ToString(), StringComparer.Ordinal).Last();
+        Assert.Equal((expected.Type, expected.OccurredAt, expected.EventId), await StateAsync(slot));
+        Assert.Equal(events.Count, outcomes.Count(outcome => outcome == AppendOutcome.Accepted));
+        Assert.Equal(deliveries.Count - events.Count, outcomes.Count(outcome => outcome == AppendOutcome.Duplicate));
+        Assert.Equal(events.Count, await CountAsync("SELECT count(*) FROM ingest.occupancy_events"));
+    }
+
     [Fact]
     public async Task AppendAsync_MoreThanMillisecondPrecision_IsStoredToTheMillisecond()
     {
