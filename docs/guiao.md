@@ -383,7 +383,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** métricas visíveis durante um ensaio.
 - [x] **10. `scripts/run-scenario.ps1`:** repor, carregar, aquecer 5 min, medir, recolher, verificar integridade e gravar em `results/raw/<cenário>/<variante>/<repetição>/` com versões, semente e *hash* do commit.
   **Pronto:** uma execução completa de E2 produzida só pelo *script*.
-- [ ] **11. Confirmar a capacidade da máquina:** variante, API, gerador e observabilidade dentro dos 18 GB.
+- [x] **11. Confirmar a capacidade da máquina:** variante, API, gerador e observabilidade dentro dos 18 GB.
   **Pronto:** sem trocas de memória nem CPU do gerador saturada.
 - [ ] **12. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e consulta ao advisor.
   **Pronto:** sem falhas por resolver.
