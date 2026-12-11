@@ -6,7 +6,6 @@ using Parking.Application.Ingestion;
 using Parking.Application.Parks;
 using Parking.Application.Slots;
 using Parking.Domain.Common;
-using Parking.Infrastructure.Mongo;
 using Parking.Simulator.Generation;
 using Parking.Simulator.Profiles;
 
@@ -18,7 +17,7 @@ namespace Parking.Seeder;
 /// (F5-H-CLK): earlier, the last hours would never be aggregated; later, empty hours would be.
 /// </summary>
 internal sealed class HistoryLoader(
-    IServiceProvider services, IServiceScopeFactory scopes, IOccupancyEventImport events, TimeProvider clock)
+    ISeedStore store, IServiceScopeFactory scopes, IOccupancyEventImport events, TimeProvider clock)
 {
     private static readonly TimeSpan MaxPastWindowEnd = TimeSpan.FromDays(1);
 
@@ -48,7 +47,7 @@ internal sealed class HistoryLoader(
             return Refuse(SeederErrors.CatalogueMismatch, "The catalogue does not have the shape given.");
         }
 
-        await services.InitializeMongoIndexesAsync(cancellationToken);
+        await store.PrepareAsync(cancellationToken);
 
         var catalogue = options.Catalogue;
         var profile = DemandProfiles.Generate(new ProfileOptions(

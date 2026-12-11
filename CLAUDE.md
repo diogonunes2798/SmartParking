@@ -84,6 +84,7 @@ powershell -File scripts/smoke-vpg.ps1                               # prova de 
 docker compose -f deploy/compose.vmg.yml up -d --wait                    # variante V-MG (parar antes as outras: mesmas portas)
 powershell -File scripts/smoke-vmg.ps1                               # prova de ponta a ponta da V-MG, com os secundários parados (48a)
 docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder catalogue                                   # catálogo de referência numa base vazia; parar antes a API e os workers
+# O semeador serve as três variantes (F6, passo 8): o mesmo comando com -f deploy/compose.vpg.yml ou compose.vmg.yml
 docker compose -f deploy/compose.h.yml --profile seed run --rm --no-deps seeder history --window-end <aaaa-mm-dd> --days <dias>  # histórico; CLOCK_OFFSET tem de pôr o «agora» no fim da janela
 powershell -File scripts/reset.ps1    # repor a variante H (down -v, up --wait, mongo1 primário); falha se faltarem as imagens
 powershell -File scripts/reset.ps1 -RegenerateCertificates         # idem, com certificados novos; necessário depois de alterar certificados ou utilizadores

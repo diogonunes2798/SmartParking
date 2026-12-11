@@ -21,25 +21,37 @@ internal sealed class SeederWorld : IAsyncDisposable
     public static readonly DateTimeOffset WindowEnd = new(2027, 4, 1, 0, 0, 0, TimeSpan.Zero);
 
     private readonly ServiceProvider services;
-    private readonly NpgsqlDataSource dataSource;
+    private readonly NpgsqlDataSource? dataSource;
     private readonly IMongoDatabase database;
 
-    private SeederWorld(ServiceProvider services, NpgsqlDataSource dataSource, IMongoDatabase database) =>
-        (this.services, this.dataSource, this.database) = (services, dataSource, database);
+    private SeederWorld(string variant, ServiceProvider services, NpgsqlDataSource? dataSource, IMongoDatabase database) =>
+        (Variant, this.services, this.dataSource, this.database) = (variant, services, dataSource, database);
+
+    /// <summary>H, VPG or VMG: the tables and collections a world has are the variant's.</summary>
+    public string Variant { get; }
 
     public IServiceProvider Services => services;
+
+    public IMongoDatabase Mongo => database;
 
     public IMongoCollection<BsonDocument> Events => database.GetCollection<BsonDocument>("occupancy_events");
 
     /// <param name="now">Where the simulated clock starts; one minute past the window's end by default.</param>
-    public static async Task<SeederWorld> CreateAsync(PostgresFixture postgres, MongoFixture mongo, DateTimeOffset? now = null)
+    /// <param name="variant">H, VPG (no MongoDB database is used) or VMG (no PostgreSQL database is created).</param>
+    public static async Task<SeederWorld> CreateAsync(
+        PostgresFixture postgres, MongoFixture mongo, DateTimeOffset? now = null, string variant = "H")
     {
         var name = $"seeder_{Guid.CreateVersion7():N}";
         // A small pool: every test database keeps its own, and the server has 100 connections for the assembly.
-        var connectionString = await postgres.CreateMigratedDatabaseAsync(name, TestContext.Current.CancellationToken) + ";Maximum Pool Size=3";
+        var connectionString = variant switch
+        {
+            "H" => await postgres.CreateMigratedDatabaseAsync(name, TestContext.Current.CancellationToken) + ";Maximum Pool Size=3",
+            "VPG" => await postgres.CreateMonolithicDatabaseAsync(name, TestContext.Current.CancellationToken) + ";Maximum Pool Size=3",
+            _ => null,
+        };
         var values = new Dictionary<string, string?>(PersonalDataTestKeys.Settings())
         {
-            ["Persistence:Variant"] = "H",
+            ["Persistence:Variant"] = variant,
             ["ConnectionStrings:Postgres"] = connectionString,
             ["ConnectionStrings:Mongo"] = mongo.ConnectionString,
             ["Mongo:Database"] = name,
@@ -48,18 +60,21 @@ internal sealed class SeederWorld : IAsyncDisposable
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
         var services = new ServiceCollection().AddSeeder(configuration).BuildServiceProvider(
             new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
-        return new SeederWorld(services, NpgsqlDataSource.Create(connectionString), mongo.Client.GetDatabase(name));
+        return new SeederWorld(
+            variant, services, connectionString is null ? null : NpgsqlDataSource.Create(connectionString), mongo.Client.GetDatabase(name));
     }
+
+    private NpgsqlDataSource Source => dataSource ?? throw new InvalidOperationException($"Variant {Variant} has no PostgreSQL database.");
 
     public async Task<T> ScalarAsync<T>(string sql)
     {
-        await using var command = dataSource.CreateCommand(sql);
+        await using var command = Source.CreateCommand(sql);
         return (T)(await command.ExecuteScalarAsync(TestContext.Current.CancellationToken))!;
     }
 
     public async Task<List<object[]>> RowsAsync(string sql)
     {
-        await using var command = dataSource.CreateCommand(sql);
+        await using var command = Source.CreateCommand(sql);
         await using var reader = await command.ExecuteReaderAsync(TestContext.Current.CancellationToken);
         var rows = new List<object[]>();
         while (await reader.ReadAsync(TestContext.Current.CancellationToken))
@@ -74,7 +89,11 @@ internal sealed class SeederWorld : IAsyncDisposable
 
     public async ValueTask DisposeAsync()
     {
-        await dataSource.DisposeAsync();
+        if (dataSource is not null)
+        {
+            await dataSource.DisposeAsync();
+        }
+
         await services.DisposeAsync();
     }
 }

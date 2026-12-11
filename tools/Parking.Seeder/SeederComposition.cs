@@ -15,7 +15,7 @@ using Parking.Infrastructure.Postgres;
 
 namespace Parking.Seeder;
 
-/// <summary>The tool's only variant switch (architecture.md); V-PG and V-MG come in F6.</summary>
+/// <summary>The tool's only variant switch (architecture.md), mirroring the API's own composition (F6, step 8).</summary>
 internal static class SeederComposition
 {
     private const string ReadinessTag = "ready";
@@ -28,15 +28,35 @@ internal static class SeederComposition
         services.AddLogging();
 
         var variant = configuration["Persistence:Variant"];
-        if (variant != "H")
+        switch (variant)
         {
-            throw new InvalidOperationException($"Persistence:Variant must be H for now; got '{variant}'.");
+            case "H":
+                services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                services.AddSingleton(MongoSettingsOf(configuration));
+                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout, configuration["Mongo:TlsCaFile"]);
+                services.AddMongoEventImport();
+                services.AddSingleton<ISeedStore, MongoSeedStore>();
+                break;
+            case "VPG":
+                // Events and slot states in PostgreSQL, commands without an outbox (Q1); no MongoDB.
+                services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
+                services.AddPostgresMonolithicIngestion();
+                services.AddPostgresMonolithicCommands();
+                services.AddSingleton<ISeedStore, NoSeedStore>();
+                break;
+            case "VMG":
+                // The same in MongoDB alone; no PostgreSQL.
+                services.AddSingleton(MongoSettingsOf(configuration));
+                services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout, configuration["Mongo:TlsCaFile"]);
+                services.AddMongoMonolithicIngestion();
+                services.AddMongoMonolithicCommands();
+                services.AddMongoMonolithicAnalytics();
+                services.AddSingleton<ISeedStore, MongoSeedStore>();
+                break;
+            default:
+                throw new InvalidOperationException($"Persistence:Variant must be H, VPG or VMG; got '{variant}'.");
         }
 
-        services.AddPostgresInfrastructure(Required(configuration, "Postgres"), ReadinessTag, CheckTimeout);
-        services.AddSingleton(configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings());
-        services.AddMongoInfrastructure(Required(configuration, "Mongo"), ReadinessTag, CheckTimeout, configuration["Mongo:TlsCaFile"]);
-        services.AddMongoEventImport();
         services.AddPersonalDataProtection(configuration);
 
         services.AddScoped<AuditedCommit>();
@@ -53,6 +73,9 @@ internal static class SeederComposition
         services.AddSingleton<HistoryLoader>();
         return services;
     }
+
+    private static MongoSettings MongoSettingsOf(IConfiguration configuration) =>
+        configuration.GetSection(MongoSettings.SectionName).Get<MongoSettings>() ?? new MongoSettings();
 
     private static string Required(IConfiguration configuration, string name)
     {
