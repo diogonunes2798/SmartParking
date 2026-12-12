@@ -1,0 +1,84 @@
+{
+    "dataset":  "day1",
+    "variant":  "VPG",
+    "commit":  "e9337c8ae6c0066ba74a1b629281eeefc3f2ece9",
+    "uncommittedChanges":  true,
+    "takenAtUtc":  "2026-12-12T10:01:12.5326845+00:00",
+    "project":  "parking-vpg",
+    "windowEnd":  "2026-12-06T00:00:00Z",
+    "capturedSimulatedAt":  "2026-12-06T00:02:53.820Z",
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "buildClockOffset":  "-6.09:57:41",
+    "lifecycleEnabled":  "true",
+    "events":  1468803,
+    "aggregatedUntil":  "2026-12-06T00:00:00Z",
+    "outboxRowsAtStart":  null,
+    "secondsWaitedForOutbox":  null,
+    "secondsToDigest":  11.1,
+    "secondsToCopy":  20.3,
+    "mongoMemoryPeakBytes":  null,
+    "postgresMemoryPeakBytes":  {
+                                    "postgres-primary":  2644013056,
+                                    "postgres-replica":  3042832384
+                                },
+    "dataProtectionCertSha256":  "af8fa85cc980b15cd7c2964719c2a9ada6acd65cbff8450bd8c5382b2f60b443",
+    "applicationImages":  {
+                              "api":  "sha256:544baf242f717fa2423a3aa67f98ca3b7c8fe8ba08cb0beb5de4ec3f2b684f34",
+                              "workers-1":  "sha256:c6cee81223f4d4d2c3c47f9fc0b2bc9c3462879eb68cb884fdf711fce250e10d"
+                          },
+    "volumes":  {
+                    "data-protection-keys":  {
+                                                 "sha256":  "0e9ee77dc110dd07619a96ff4842e4024520e215f27515d0c38e04ac5db3e2ed",
+                                                 "bytes":  20480
+                                             },
+                    "events-archive":  {
+                                           "sha256":  "86afad34c365395968cc5774e5b4bbd1508e00861e6962779ba3604eca178e14",
+                                           "bytes":  10240
+                                       },
+                    "pg-primary-data":  {
+                                            "sha256":  "b5f64c378467f99186937fe7e3da80f5ffb48163189bf937b1867661c623daf5",
+                                            "bytes":  1762979840
+                                        },
+                    "pg-replica-data":  {
+                                            "sha256":  "54bdf7006fbb5b8b45198ab409519219644deab43f6e79b019545507b323d4d1",
+                                            "bytes":  1758791680
+                                        }
+                },
+    "content":  {
+                    "postgres":  [
+                                     "analytics.aggregation_state 1 e0bacfd6cdd934a775ff4647e197411e68339cdb476471e51a3acafaf268c6a5",
+                                     "analytics.archive_batches 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.occupancy_day 5000 087a05e89a12a71fa6b3058da979f33a633490786dfbda22b7cf98c569c48142",
+                                     "analytics.occupancy_hour 120000 5730d84d1d712903ac8153e42b7dc62a24411e893727b1d51ac9e17ce6a82c06",
+                                     "analytics.occupancy_month 5000 4b8278f3136232aab89c358dd28728a96d880875f13e342f236409036710e2fc",
+                                     "analytics.occupancy_week 5000 b0682937a44713b9f422a902bfb0508b726f891765b45e00ba78087cf0387b96",
+                                     "analytics.revenue_day 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.revenue_hour 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.revenue_month 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "analytics.revenue_week 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "audit.entries 27060 bfb744f86e7bcb1c990d13ce308ffea4437b40908c4a791c8722160d75e276fd",
+                                     "core.parks 50 55aaa9f135c608af381223f44da5d0070a0cf6a47e1a36d9f06f21199738b9c1",
+                                     "core.payment_methods 5000 5386f766b02e83a747d466477f383284caa0e894f59ae5d5f106b7c7f81b1bef",
+                                     "core.payments 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "core.sensors 5000 aad7a32a3d546b2f1382403d57d63fbf8833d655edbc2356baa71138817dc668",
+                                     "core.sessions 2000 2e103dce79143cdb3e19eef71e8920ae4c113acc8777220d81486652246c28b7",
+                                     "core.slots 5000 31187e51d027d09fe83aa3c2a5031c96eb11e5ce0174891efdbdf0b9242a835e",
+                                     "core.tariffs 10 3997848a683253d4ad4f912eee8463cc329259b620d996b6f95b218cd56d1280",
+                                     "core.users 5000 507a74fb297b2f82c5e4aa587433f8e6dca2a701bc9174e9af2aa2e693f662c0",
+                                     "core.vehicles 5000 814933a7cf9e5037ef46421a998fde17ad724f5b52a31783cc2b79e11a7c4ae4",
+                                     "ingest.__ef_migrations_history 2 f738b34d989e5da9e620f81ffa3ede3f2bff5261a7be1e5f9f88cf82884a154b",
+                                     "ingest.occupancy_events 1468803 b6ae44f0c103d1d90458f7589c3778f4a2ed611bba155d96b9528432e0d08660",
+                                     "ingest.rejected_events 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "ingest.slot_state 5000 704bc9070560127fd97aab1e796130a15fed6108a13c22e5cb607cb0ffe3eb43",
+                                     "messaging.inbox 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "messaging.outbox 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                     "public.__ef_migrations_history 10 772b5bfdabc068726fbe655fac0822638d1665b8efe09927d80942dc35797e64"
+                                 ],
+                    "events-archive":  [
+                                           "3 8b29e5fb28fd59589e9e2b7238e43db4948ed6243396c31a5dbf3dfd35aec1c8"
+                                       ],
+                    "data-protection-keys":  [
+                                                 "4 e67c04607038157f51fb583b8df3e6eff38fd83a88a2b2bd36554209c1888fef"
+                                             ]
+                }
+}

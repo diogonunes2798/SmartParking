@@ -1,9 +1,9 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    One complete run of E1, E2 or E3 on variant H (guide F5, step 10; F5-STEP10 and F5-MED).
+    One complete run of E1, E2 or E3 on a variant, H by default (guide F5, step 10; F5-STEP10 and F5-MED; F6, step 8: V-PG and V-MG).
 .DESCRIPTION
-    ALL DATA OF VARIANT H IS DELETED. In order:
+    ALL DATA OF THE VARIANT IS DELETED. In order:
     1. refuses with uncommitted code, with images built from other code, or if the run's folder exists;
     2. brings the observability up, stops the application and restores the dataset day1;
     3. runs the scenario with its 5 min warm-up (scripts/run-load.ps1), which also records the queue, the
@@ -19,6 +19,10 @@
 
     E1 is the reference record (F5-E1-INFO): criteriaMet is null and its values carry no verdict.
 
+    V-PG and V-MG have no stream, outbox or projector (decision Q1): the criteria about the queue and about
+    the share of events visible within 1 s are recorded as not applicable, with the reason (decisions 61a and
+    62a); the integrity check compares the state with the events in the one store (scripts/integrity.ps1).
+
     Exit code: 0 if the run is valid and meets its criteria, 2 if it is not valid, 1 otherwise.
 .EXAMPLE
     # Short rehearsal of E2.
@@ -29,7 +33,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3')] [string] $Scenario,
-    [ValidateSet('H')] [string] $Variant = 'H',
+    [ValidateSet('H', 'VPG', 'VMG')] [string] $Variant = 'H',
     [ValidateRange(1, 99)] [int] $Repetition = 1,
     [switch] $Summative,
     [ValidateRange(1, 9)] [int] $Attempt = 1,
@@ -43,11 +47,12 @@ $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-$compose = Join-Path $root 'deploy\compose.h.yml'
+$compose = Join-Path $root "deploy\compose.$($Variant.ToLowerInvariant()).yml"
 $observability = Join-Path $root 'deploy\compose.observability.yml'
 Remove-Item Env:CLOCK_OFFSET -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot 'integrity.ps1')
 . (Join-Path $PSScriptRoot 'metrics.ps1')
+Set-Variant $Variant   # after integrity.ps1, which loads the module again
 
 $dataset = 'day1'
 $kind = if ($Summative) { 'summative' } else { 'formative' }
@@ -101,7 +106,7 @@ if ($LASTEXITCODE -ne 0) { throw 'Creating the telemetry network failed.' }
 Invoke-Docker @('compose', '-f', $observability, 'up', '--detach', '--wait') | Out-Null
 if (-not (Test-Prometheus)) { throw 'Prometheus is not ready.' }
 Invoke-Compose (@('stop') + @(Get-Applications)) | Out-Null
-& powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset $dataset -OutputDirectory $folder
+& powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset $dataset -Variant $Variant -OutputDirectory $folder
 if ($LASTEXITCODE -ne 0) { throw 'Restoring the dataset failed.' }
 
 $images = [ordered]@{}
@@ -116,7 +121,7 @@ $images['loadgen'] = [ordered]@{ image = 'parking-loadgen:local'; id = [string](
 
 # 3. The load.
 $counts = Get-IntegrityCounts
-$arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-load.ps1'), '-Scenario', $Scenario, '-Seed', $seed, '-Kind', $kind, '-OutputDirectory', $folder)
+$arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-load.ps1'), '-Scenario', $Scenario, '-Variant', $Variant, '-Seed', $seed, '-Kind', $kind, '-OutputDirectory', $folder)
 foreach ($name in $overrides) { $arguments += "-$name", $PSBoundParameters[$name] }
 & powershell @arguments
 $loadExit = $LASTEXITCODE
@@ -159,18 +164,38 @@ foreach ($part in @{ Suffix = '-availability'; Name = 'availabilityP95Ms'; Limit
     # E1 has no mix.
     if ($row.Count -eq 1) { $criteria.Add((New-Judgement $part.Name "< $($part.Limit)" $row[0].p95Ms ($row[0].p95Ms -lt $part.Limit))) }
 }
-$lowest = if ($visible.Count -gt 0) { ($visible | Measure-Object -Property value -Minimum).Minimum } else { $null }
-$criteria.Add((New-Judgement 'lowestShareVisibleWithin1s' '>= 0.95' $lowest (($null -ne $lowest) -and $lowest -ge 0.95)))
+# A criterion that the variant has no means to measure is kept in the record, with the reason, and neither passes nor fails.
+function New-NotApplicableJudgement([string] $Name, [string] $Limit, [string] $Reason) {
+    return [ordered]@{ name = $Name; limit = $Limit; value = $null; passed = $true; applicable = $false; reason = $Reason }
+}
+$monolithic = $Variant -ne 'H'
+$noQueue = 'V-PG and V-MG have no stream, outbox or projector (decision Q1): the state is committed with the event, before the 202 (decision 62a).'
+if ($monolithic) {
+    $criteria.Add((New-NotApplicableJudgement 'lowestShareVisibleWithin1s' '>= 0.95' 'The state is committed with the event, before the 202, so there is no window to measure (decision 61a); the integrity check compares the state with the events.'))
+}
+else {
+    $lowest = if ($visible.Count -gt 0) { ($visible | Measure-Object -Property value -Minimum).Minimum } else { $null }
+    $criteria.Add((New-Judgement 'lowestShareVisibleWithin1s' '>= 0.95' $lowest (($null -ne $lowest) -and $lowest -ge 0.95)))
+}
 $lost = $report.unanswered + $report.notAsExpected
 $criteria.Add((New-Judgement 'unansweredOrNotAsExpected' '0' $lost ($lost -eq 0)))
-$criteria.Add((New-Judgement 'unappliedAtLoadEnd' "<= $lagLimit" $queue.pending.atLoadEnd (($null -ne $queue.pending.atLoadEnd) -and $queue.pending.atLoadEnd -le $lagLimit)))
-$criteria.Add((New-Judgement 'secondsToEmptyQueue' '< 60' $queue.pending.secondsToEmpty (($null -ne $queue.pending.secondsToEmpty) -and $queue.pending.secondsToEmpty -lt 60)))
+if ($monolithic) {
+    $criteria.Add((New-NotApplicableJudgement 'unappliedAtLoadEnd' "<= $lagLimit" $noQueue))
+    $criteria.Add((New-NotApplicableJudgement 'secondsToEmptyQueue' '< 60' $noQueue))
+}
+else {
+    $criteria.Add((New-Judgement 'unappliedAtLoadEnd' "<= $lagLimit" $queue.pending.atLoadEnd (($null -ne $queue.pending.atLoadEnd) -and $queue.pending.atLoadEnd -le $lagLimit)))
+    $criteria.Add((New-Judgement 'secondsToEmptyQueue' '< 60' $queue.pending.secondsToEmpty (($null -ne $queue.pending.secondsToEmpty) -and $queue.pending.secondsToEmpty -lt 60)))
+}
 
 $valid = @($validity | Where-Object { -not $_.passed }).Count -eq 0
 $criteriaMet = @($criteria | Where-Object { -not $_.passed }).Count -eq 0
 # E1 is the reference record (F5-E1-INFO): its values are kept, neither passed nor failed.
 if ($Scenario -eq 'E1') {
-    $recorded = @($criteria | ForEach-Object { [ordered]@{ name = $_.name; value = $_.value } })
+    $recorded = @($criteria | ForEach-Object {
+        if ($_.Contains('applicable')) { [ordered]@{ name = $_.name; value = $null; applicable = $false; reason = $_.reason } }
+        else { [ordered]@{ name = $_.name; value = $_.value } }
+    })
     $criteria = New-Object System.Collections.Generic.List[object]
     foreach ($item in $recorded) { $criteria.Add($item) }
     $criteriaMet = $null
@@ -224,10 +249,13 @@ try {
 finally { $stream.Dispose() }
 
 foreach ($item in @($validity) + $criteria.ToArray()) {
-    if ($item.Contains('passed')) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.name) = $($item.value) ($($item.limit))" }
+    if ($item.Contains('applicable')) { Write-Host "n/a  $($item.name): $($item.reason)" }
+    elseif ($item.Contains('passed')) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.name) = $($item.value) ($($item.limit))" }
     else { Write-Host "info $($item.name) = $($item.value)" }
 }
-foreach ($item in $integrity) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.check): expected $($item.expected), got $($item.actual)" }
+foreach ($item in $integrity) {
+    if ($item.Contains('applicable')) { Write-Host "n/a  $($item.check): $($item.reason)"; continue }
+    Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.check): expected $($item.expected), got $($item.actual)" }
 Write-Host "valid=$valid criteriaMet=$criteriaMet integrityPassed=$intact. Written $leaf\manifest.json"
 if (-not $valid) { exit 2 }
 if ((-not $intact) -or ($criteriaMet -eq $false)) { exit 1 }
