@@ -1,9 +1,9 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Restores variant H from the snapshot of a dataset and proves it is the same content (guide F5, step 7).
+    Restores a variant from the snapshot of a dataset and proves it is the same content (guide F5, step 7; F6, step 8).
 .DESCRIPTION
-    ALL DATA OF VARIANT H IS DELETED. The script:
+    ALL DATA OF THE VARIANT IS DELETED (-Variant, default H). The script:
     1. refuses if the restore instant is before the capture, if the secrets or the data protection
        certificate differ from the snapshot's, or if a copy's sha256 does not match, all before
        anything is deleted;
@@ -23,6 +23,7 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)] [ValidatePattern('^[a-z0-9][a-z0-9-]{0,30}$')] [string] $Dataset,
+    [ValidateSet('H', 'VPG', 'VMG')] [string] $Variant = 'H',
     [switch] $VerifyOnly,
     [string] $OutputDirectory
 )
@@ -30,6 +31,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'snapshot\Snapshot.psm1') -Force
+Set-Variant $Variant
 
 $root = Get-RepositoryRoot
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'results\raw\snapshots' }
@@ -39,6 +41,7 @@ $culture = [System.Globalization.CultureInfo]::InvariantCulture
 $utc = [System.Globalization.DateTimeStyles]'AssumeUniversal, AdjustToUniversal'
 $config = Get-ComposeConfig
 $manifest = Read-SnapshotManifest $config $Dataset
+if ($manifest.variant -ne $Variant) { throw "The snapshot of '$Dataset' is of variant $($manifest.variant), not $Variant." }
 
 function Assert-Same {
     $differences = @(Compare-ContentDigest $manifest.content (Get-ContentDigest $config))
@@ -69,7 +72,7 @@ $declared = @($volumes | ForEach-Object { $_.Key } | Sort-Object)
 $copied = @($manifest.volumes.PSObject.Properties.Name | Sort-Object)
 if (($declared -join ',') -ne ($copied -join ',')) { throw "The snapshot's volumes are not the compose file's." }
 
-$image = Get-Image $config 'redis-primary'
+$image = Get-HelperImage $config
 $total = [System.Diagnostics.Stopwatch]::StartNew()
 $watch = [System.Diagnostics.Stopwatch]::StartNew()
 Write-Host 'Checking the copies.'
@@ -116,6 +119,7 @@ $logged = @(Invoke-Compose @('logs', '--no-log-prefix', 'api') | Where-Object { 
 
 $result = [ordered]@{
     dataset                   = $Dataset
+    variant                   = $Variant
     commit                    = (& git -C $root rev-parse HEAD)
     uncommittedChanges        = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
     restoredAtUtc             = [DateTimeOffset]::UtcNow.ToString('o')
@@ -132,6 +136,6 @@ $result = [ordered]@{
     secondsTotal              = [Math]::Round($total.Elapsed.TotalSeconds, 1)
 }
 New-Item -ItemType Directory -Force $OutputDirectory | Out-Null
-$file = Join-Path (Resolve-Path $OutputDirectory).Path "$Dataset-restore-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')).json"
+$file = Join-Path (Resolve-Path $OutputDirectory).Path "$Dataset$(Get-RecordInfix)-restore-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')).json"
 Write-NewFile $file (($result | ConvertTo-Json) + "`n")
 Write-Host "Restored '$Dataset'. Written $file"

@@ -22,7 +22,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateSet('H')]
+    [ValidateSet('H', 'VPG', 'VMG')]
     [string] $Variant = 'H',
     [switch] $RegenerateCertificates,
     # Dataset builds (F5, step 7): the engines and the migration only, so that the seeder runs with the application stopped.
@@ -131,7 +131,9 @@ Set-EnvValue -Name 'CLOCK_OFFSET' -Value $ClockOffset
 
 # The application services use images built locally (F3 step 12c); without them compose tries to pull
 # them from Docker Hub and fails with a confusing error.
-foreach ($image in 'parking-api:local', 'parking-workers:local', 'parking-migrator:local') {
+# V-MG has no migration: its indexes are created by the application and the seeder.
+$images = if ($Variant -eq 'VMG') { 'parking-api:local', 'parking-workers:local' } else { 'parking-api:local', 'parking-workers:local', 'parking-migrator:local' }
+foreach ($image in $images) {
     & docker image inspect $image *> $null
     if ($LASTEXITCODE -ne 0) {
         throw "Image $image not found. Build the images first: powershell -File scripts/build-images.ps1"
@@ -142,11 +144,17 @@ foreach ($image in 'parking-api:local', 'parking-workers:local', 'parking-migrat
 if ($LASTEXITCODE -ne 0) { throw 'Creating the telemetry network failed.' }
 Invoke-Compose @('down', '--volumes', '--remove-orphans')
 if ($EnginesOnly) {
-    Invoke-Compose (@('up', '--detach', '--wait') + @('postgres-primary', 'postgres-replica', 'mongo1', 'mongo2', 'mongo3', 'redis-primary', 'redis-replica'))
-    Invoke-Compose @('run', '--rm', '--no-deps', 'migrator')
+    $engines = switch ($Variant) {
+        'H' { 'postgres-primary', 'postgres-replica', 'mongo1', 'mongo2', 'mongo3', 'redis-primary', 'redis-replica' }
+        'VPG' { 'postgres-primary', 'postgres-replica' }
+        'VMG' { 'mongo1', 'mongo2', 'mongo3' }
+    }
+    Invoke-Compose (@('up', '--detach', '--wait') + $engines)
+    # run, not up --wait: a one-shot service can be reported done before it has finished.
+    if ($Variant -ne 'VMG') { Invoke-Compose @('run', '--rm', '--no-deps', 'migrator') }
 }
 else { Invoke-Compose @('up', '--detach', '--wait') }
-if ($Variant -eq 'H') { Wait-MongoPrimary }
+if ($Variant -in 'H', 'VMG') { Wait-MongoPrimary }
 
 Invoke-Compose @('ps', '--format', 'table {{.Name}}\t{{.Status}}')
 Write-Host ("Variant {0} reset in {1:N0} s." -f $Variant, ((Get-Date) - $started).TotalSeconds)

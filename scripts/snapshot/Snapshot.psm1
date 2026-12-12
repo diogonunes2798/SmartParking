@@ -1,19 +1,50 @@
 #Requires -Version 5.1
-# What scripts/snapshot.ps1 and scripts/restore.ps1 share (guide F5, step 7; F5-H, F5-H-CLK). Variant H.
+# What scripts/snapshot.ps1 and scripts/restore.ps1 share (guide F5, step 7; F5-H, F5-H-CLK; F6, step 8: the three variants).
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $script:Root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..\..'))
+$script:Variant = 'H'
 $script:ComposeFile = Join-Path $script:Root 'deploy\compose.h.yml'
 $script:EnvFile = Join-Path $script:Root 'deploy\.env'
 $script:Utf8 = New-Object System.Text.UTF8Encoding $false
 
-$script:Engines = 'postgres-primary', 'postgres-replica', 'mongo1', 'mongo2', 'mongo3', 'redis-primary', 'redis-replica'
-$script:Applications = 'api', 'workers-1', 'workers-2', 'workers-3', 'workers-4'
+# What differs between the variants: the compose file, the containers that hold data (engines) and the
+# ones that run the code (applications), and a service whose image the helper containers use (it needs
+# bash, tar, sha256sum and find; H keeps the Redis image it always used).
+$script:Variants = @{
+    H   = @{
+        Engines      = 'postgres-primary', 'postgres-replica', 'mongo1', 'mongo2', 'mongo3', 'redis-primary', 'redis-replica'
+        Applications = 'api', 'workers-1', 'workers-2', 'workers-3', 'workers-4'
+        HelperFrom   = 'redis-primary'
+    }
+    VPG = @{
+        Engines      = 'postgres-primary', 'postgres-replica'
+        Applications = 'api', 'workers-1'
+        HelperFrom   = 'postgres-primary'
+    }
+    VMG = @{
+        Engines      = 'mongo1', 'mongo2', 'mongo3'
+        Applications = 'api', 'workers-1'
+        HelperFrom   = 'mongo1'
+    }
+}
+$script:Engines = $script:Variants.H.Engines
+$script:Applications = $script:Variants.H.Applications
 
+# Every script calls this once, right after importing the module; the default is H.
+function Set-Variant([ValidateSet('H', 'VPG', 'VMG')] [string] $Name) {
+    $script:Variant = $Name
+    $script:ComposeFile = Join-Path $script:Root "deploy\compose.$($Name.ToLowerInvariant()).yml"
+    $script:Engines = $script:Variants[$Name].Engines
+    $script:Applications = $script:Variants[$Name].Applications
+}
+
+function Get-Variant { $script:Variant }
 function Get-Engines { $script:Engines }
 function Get-Applications { $script:Applications }
+function Get-HelperImage([object] $Config) { return $Config.services.($script:Variants[$script:Variant].HelperFrom).image }
 function Get-RepositoryRoot { $script:Root }
 
 function Invoke-Docker([string[]] $Arguments, [switch] $AllowFailure) {
@@ -124,19 +155,28 @@ function Get-ContentDigest([object] $Config) {
     $scripts = "$(Join-Path $script:Root 'scripts'):/scripts:ro"
     $volumes = @{}
     Get-Volumes $Config | ForEach-Object { $volumes[$_.Key] = $_.Name }
+    $helper = Get-HelperImage $Config
+    $hasPostgres = $script:Variant -in 'H', 'VPG'
+    $hasMongo = $script:Variant -in 'H', 'VMG'
     $env:PGPASSWORD = Get-EnvValue 'POSTGRES_PASSWORD'
     $env:MONGO_ROOT_PASSWORD = Get-EnvValue 'MONGO_ROOT_PASSWORD'
-    $env:REDISCLI_AUTH = Get-EnvValue 'REDIS_PASSWORD'
+    if ($script:Variant -eq 'H') { $env:REDISCLI_AUTH = Get-EnvValue 'REDIS_PASSWORD' }
     try {
         $digest = [ordered]@{}
-        $digest.postgres = @(Invoke-Helper -Image (Get-Image $Config 'postgres-primary') -Network $network `
-            -Mounts $scripts, "${certificate}:/tls/ca.crt:ro" -PassEnvironment 'PGPASSWORD' -Command 'bash /scripts/snapshot/hash-postgres.sh')
-        $digest.mongo = @(Invoke-Helper -Image (Get-Image $Config 'mongo1') -Network $network `
-            -Mounts $scripts, "${certificate}:/etc/mongo/tls/ca.crt:ro" -PassEnvironment 'MONGO_ROOT_PASSWORD' -Command 'bash /scripts/snapshot/hash-mongo.sh')
-        $digest.redis = @(Invoke-Helper -Image (Get-Image $Config 'redis-primary') -Network $network `
-            -Mounts $scripts, "${certificate}:/tls/ca.crt:ro" -PassEnvironment 'REDISCLI_AUTH' -Command 'bash /scripts/snapshot/hash-redis.sh')
+        if ($hasPostgres) {
+            $digest.postgres = @(Invoke-Helper -Image (Get-Image $Config 'postgres-primary') -Network $network `
+                -Mounts $scripts, "${certificate}:/tls/ca.crt:ro" -PassEnvironment 'PGPASSWORD' -Command 'bash /scripts/snapshot/hash-postgres.sh')
+        }
+        if ($hasMongo) {
+            $digest.mongo = @(Invoke-Helper -Image (Get-Image $Config 'mongo1') -Network $network `
+                -Mounts $scripts, "${certificate}:/etc/mongo/tls/ca.crt:ro" -PassEnvironment 'MONGO_ROOT_PASSWORD' -Command 'bash /scripts/snapshot/hash-mongo.sh')
+        }
+        if ($script:Variant -eq 'H') {
+            $digest.redis = @(Invoke-Helper -Image (Get-Image $Config 'redis-primary') -Network $network `
+                -Mounts $scripts, "${certificate}:/tls/ca.crt:ro" -PassEnvironment 'REDISCLI_AUTH' -Command 'bash /scripts/snapshot/hash-redis.sh')
+        }
         foreach ($key in 'events-archive', 'data-protection-keys') {
-            $digest[$key] = @(Invoke-Helper -Image (Get-Image $Config 'redis-primary') `
+            $digest[$key] = @(Invoke-Helper -Image $helper `
                 -Mounts $scripts, "$($volumes[$key]):/volume:ro" -Command 'bash /scripts/snapshot/hash-files.sh')
         }
         return $digest
@@ -154,7 +194,17 @@ function Compare-ContentDigest([object] $Expected, [object] $Actual) {
     }
 }
 
-function Get-SnapshotVolumeName([string] $Dataset, [string] $Key) { return "parking-snapshot-$Dataset--$Key" }
+# H keeps the names its snapshots were taken with (F5); the other variants carry theirs, so that a dataset of
+# the same name never meets another variant's (decision 60a). The dot cannot appear in a dataset name.
+function Get-SnapshotName([string] $Dataset) {
+    if ($script:Variant -eq 'H') { return $Dataset }
+    return "$Dataset.$($script:Variant.ToLowerInvariant())"
+}
+
+function Get-SnapshotVolumeName([string] $Dataset, [string] $Key) { return "parking-snapshot-$(Get-SnapshotName $Dataset)--$Key" }
+
+# The part of a record's file name that tells the variant: empty for H, whose files are named as before.
+function Get-RecordInfix { if ($script:Variant -eq 'H') { return '' } else { return "-$($script:Variant.ToLowerInvariant())" } }
 
 function Write-NewFile([string] $Path, [string] $Text) {
     if (Test-Path $Path) { throw "$Path already exists: results are never overwritten." }
@@ -164,7 +214,7 @@ function Write-NewFile([string] $Path, [string] $Text) {
 function Read-SnapshotManifest([object] $Config, [string] $Dataset) {
     $volume = Get-SnapshotVolumeName $Dataset 'manifest'
     if (-not (Invoke-Docker @('volume', 'ls', '--quiet', '--filter', "name=^$volume$"))) { throw "There is no snapshot of '$Dataset'." }
-    $text = Invoke-Helper -Image (Get-Image $Config 'redis-primary') -Mounts "${volume}:/manifest:ro" -Command 'cat /manifest/manifest.json'
+    $text = Invoke-Helper -Image (Get-HelperImage $Config) -Mounts "${volume}:/manifest:ro" -Command 'cat /manifest/manifest.json'
     return ($text -join "`n") | ConvertFrom-Json
 }
 

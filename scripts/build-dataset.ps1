@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Builds one evaluation dataset of variant H from nothing, snapshots it and restores it once
+    Builds one evaluation dataset of a variant (H by default; F6, step 8: V-PG, V-MG) from nothing, snapshots it and restores it once
     (guide F5, step 7d; F5-H-CLK, F5-H-SEED, F5-H-SNAP).
 .DESCRIPTION
     Datasets (same catalogue in all: 10 zones, 50 parks, 5000 slots, 5000 drivers, 2000 open sessions):
@@ -25,6 +25,7 @@ param(
     [Parameter(Mandatory)] [ValidateSet('catalogue', 'day1', 'days120')] [string] $Dataset,
     [Parameter(Mandatory)] [ValidatePattern('^\d{4}-\d{2}-\d{2}$')] [string] $WindowEnd,
     [Parameter(Mandatory)] [ValidatePattern('^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')] [string] $RestoreAt,
+    [ValidateSet('H', 'VPG', 'VMG')] [string] $Variant = 'H',
     [ValidateRange(60, 14400)] [int] $TimeoutSeconds = 7200,
     [string] $OutputDirectory
 )
@@ -32,6 +33,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'snapshot\Snapshot.psm1') -Force
+Set-Variant $Variant
 
 $root = Get-RepositoryRoot
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'results\raw\datasets' }
@@ -58,7 +60,7 @@ foreach ($image in 'parking-api:local', 'parking-workers:local', 'parking-migrat
     & docker image inspect $image *> $null
     if ($LASTEXITCODE -ne 0) { throw "Image $image not found. Build the images first: powershell -File scripts/build-images.ps1" }
 }
-$existing = @(Invoke-Docker @('volume', 'ls', '--quiet', '--filter', "label=parking.snapshot=$Dataset"))
+$existing = @(Invoke-Docker @('volume', 'ls', '--quiet', '--filter', "label=parking.snapshot=$(Get-SnapshotName $Dataset)"))
 if ($existing.Count -gt 0) {
     throw "A snapshot of '$Dataset' already exists. To replace it, remove its volumes first: docker volume rm $($existing -join ' ')"
 }
@@ -91,7 +93,7 @@ try {
     $offset = [TimeSpan]::FromSeconds($seconds).ToString('c')
     $started = [DateTimeOffset]::UtcNow
     Write-Host "Clock offset $offset (the simulated clock starts at $($windowEndAt.ToString($instant)))."
-    & powershell -NoProfile -File $resetScript -EnginesOnly "-ClockOffset:$offset"
+    & powershell -NoProfile -File $resetScript -Variant $Variant -EnginesOnly "-ClockOffset:$offset"
     if ($LASTEXITCODE -ne 0) { throw 'reset.ps1 failed.' }
     Set-EnvValue 'LIFECYCLE_ENABLED' $plan.Lifecycle
     $phases.secondsToStartEngines = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
@@ -111,29 +113,33 @@ try {
     $phases.secondsToStartApplication = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
 
     # The whole drain, which the snapshot only waits for at the end (accepted option a: the cause is investigated in step 8).
-    $watch.Restart()
-    $outboxAtStart = [long](Invoke-Sql 'select count(*) from messaging.outbox')
-    while ([long](Invoke-Sql 'select count(*) from messaging.outbox') -ne 0) {
-        if ($watch.Elapsed.TotalSeconds -gt $TimeoutSeconds) { throw "The outbox did not empty within $TimeoutSeconds s." }
-        Start-Sleep -Seconds 5
+    # V-PG and V-MG have no outbox (decision Q1): the history is complete when the seeder ends.
+    if ($Variant -eq 'H') {
+        $watch.Restart()
+        $outboxAtStart = [long](Invoke-Sql 'select count(*) from messaging.outbox')
+        while ([long](Invoke-Sql 'select count(*) from messaging.outbox') -ne 0) {
+            if ($watch.Elapsed.TotalSeconds -gt $TimeoutSeconds) { throw "The outbox did not empty within $TimeoutSeconds s." }
+            Start-Sleep -Seconds 5
+        }
+        $phases.outboxRowsAfterStart = $outboxAtStart
+        $phases.secondsToDrainOutbox = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
     }
-    $phases.outboxRowsAfterStart = $outboxAtStart
-    $phases.secondsToDrainOutbox = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
 
     $simulatedNow = [DateTimeOffset]::UtcNow + [TimeSpan]::ParseExact($offset, 'c', $culture)
     Write-Host "Taking the snapshot (simulated clock $($simulatedNow.ToString($instant)), restore at $RestoreAt)."
     $watch.Restart()
-    & powershell -NoProfile -File $snapshotScript -Dataset $Dataset -WindowEnd $WindowEnd -RestoreAt $RestoreAt -TimeoutSeconds $TimeoutSeconds
+    & powershell -NoProfile -File $snapshotScript -Dataset $Dataset -Variant $Variant -WindowEnd $WindowEnd -RestoreAt $RestoreAt -TimeoutSeconds $TimeoutSeconds
     if ($LASTEXITCODE -ne 0) { throw 'snapshot.ps1 failed; nothing was recorded for the dataset.' }
     $phases.secondsToSnapshot = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
 
     $watch.Restart()
-    & powershell -NoProfile -File $restoreScript -Dataset $Dataset
+    & powershell -NoProfile -File $restoreScript -Dataset $Dataset -Variant $Variant
     if ($LASTEXITCODE -ne 0) { throw 'restore.ps1 failed.' }
     $phases.secondsToRestore = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
 
     $record = [ordered]@{
         dataset                   = $Dataset
+        variant                   = $Variant
         commit                    = (& git -C $root rev-parse HEAD)
         uncommittedChanges        = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
         startedAtUtc              = $started.ToString('o')
@@ -148,7 +154,7 @@ try {
         secondsTotal              = [Math]::Round($whole.Elapsed.TotalSeconds, 1)
         seeder                    = $seeded
     }
-    $file = Join-Path $OutputDirectory "$Dataset-build-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')).json"
+    $file = Join-Path $OutputDirectory "$Dataset$(Get-RecordInfix)-build-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')).json"
     Write-NewFile $file (($record | ConvertTo-Json -Depth 6) + "`n")
     Write-Host "Dataset '$Dataset' built, snapshotted and restored. Written $file"
 }

@@ -1,7 +1,7 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    Takes a snapshot of every volume of variant H, under the name of a dataset (guide F5, step 7).
+    Takes a snapshot of every volume of a variant, under the name of a dataset (guide F5, step 7).
 .DESCRIPTION
     The stack must be up, holding a dataset just built. The script:
     1. waits until the outbox is empty, and requires the availability state ready and the aggregation
@@ -31,6 +31,7 @@ param(
     [Parameter(Mandatory)] [ValidatePattern('^[a-z0-9][a-z0-9-]{0,30}$')] [string] $Dataset,
     [Parameter(Mandatory)] [ValidatePattern('^\d{4}-\d{2}-\d{2}$')] [string] $WindowEnd,
     [Parameter(Mandatory)] [ValidatePattern('^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$')] [string] $RestoreAt,
+    [ValidateSet('H', 'VPG', 'VMG')] [string] $Variant = 'H',
     [ValidateRange(10, 14400)] [int] $TimeoutSeconds = 1800,
     [string] $OutputDirectory
 )
@@ -38,6 +39,7 @@ param(
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
 Import-Module (Join-Path $PSScriptRoot 'snapshot\Snapshot.psm1') -Force
+Set-Variant $Variant
 
 $root = Get-RepositoryRoot
 if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'results\raw\snapshots' }
@@ -55,7 +57,7 @@ $instant = "yyyy-MM-dd'T'HH:mm:ss'Z'"
 $config = Get-ComposeConfig
 $project = $config.name
 $volumes = @(Get-Volumes $config)
-$existing = @(Invoke-Docker @('volume', 'ls', '--quiet', '--filter', "label=parking.snapshot=$Dataset"))
+$existing = @(Invoke-Docker @('volume', 'ls', '--quiet', '--filter', "label=parking.snapshot=$(Get-SnapshotName $Dataset)"))
 if ($existing.Count -gt 0) {
     throw "A snapshot of '$Dataset' already exists. To replace it, remove its volumes first: docker volume rm $($existing -join ' ')"
 }
@@ -69,31 +71,48 @@ function Invoke-Sql([string] $Sql) {
     return ($output -join "`n").Trim()
 }
 
+function Invoke-MongoShell([string] $Statements) {
+    $command = 'mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt --host localhost -u root -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin --eval ''' + $Statements + ''''
+    return [string]((Invoke-Compose @('exec', '-T', 'mongo1', 'sh', '-c', $command)) | Select-Object -Last 1)
+}
+
 function Get-EventCount {
-    $env:REDISCLI_AUTH = $null
-    $command = 'mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt --host localhost -u root -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin --eval ''print(db.getSiblingDB(\"parking\").occupancy_events.estimatedDocumentCount())'''
-    return [long](((Invoke-Compose @('exec', '-T', 'mongo1', 'sh', '-c', $command)) | Select-Object -Last 1).Trim())
+    if ($Variant -eq 'VPG') { return [long](Invoke-Sql 'select count(*) from ingest.occupancy_events') }
+    return [long](Invoke-MongoShell 'print(db.getSiblingDB(\"parking\").occupancy_events.estimatedDocumentCount())').Trim()
+}
+
+# The instant up to which the hourly summaries are computed, as 'yyyy-MM-dd HH:mm:ss' in UTC; empty if none.
+function Get-AggregatedUntil {
+    if ($Variant -ne 'VMG') {
+        return Invoke-Sql 'select to_char(aggregated_until at time zone ''UTC'', ''YYYY-MM-DD HH24:MI:SS'') from analytics.aggregation_state'
+    }
+    return (Invoke-MongoShell 'var s = db.getSiblingDB(\"parking\").aggregation_state.findOne(); print(s ? s.aggregatedUntil.toISOString().substring(0, 19).replace(\"T\", \" \") : \"\")').Trim()
 }
 
 # Everything below that can be wrong is checked before anything is stopped.
-$outboxAtStart = [long](Invoke-Sql 'select count(*) from messaging.outbox')
+# V-PG and V-MG have no outbox and no Redis (decision Q1): the state is written with the event.
+$outboxAtStart = $null
+$outboxSeconds = $null
 $watch = [System.Diagnostics.Stopwatch]::StartNew()
-while ([long](Invoke-Sql 'select count(*) from messaging.outbox') -ne 0) {
-    if ($watch.Elapsed.TotalSeconds -gt $TimeoutSeconds) { throw "The outbox did not empty within $TimeoutSeconds s." }
-    Assert-Running $services
-    Start-Sleep -Seconds 5
-}
-$outboxSeconds = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
+if ($Variant -eq 'H') {
+    $outboxAtStart = [long](Invoke-Sql 'select count(*) from messaging.outbox')
+    while ([long](Invoke-Sql 'select count(*) from messaging.outbox') -ne 0) {
+        if ($watch.Elapsed.TotalSeconds -gt $TimeoutSeconds) { throw "The outbox did not empty within $TimeoutSeconds s." }
+        Assert-Running $services
+        Start-Sleep -Seconds 5
+    }
+    $outboxSeconds = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
 
-$ready = (Invoke-Compose @('exec', '-T', 'redis-primary', 'redis-cli', '--tls', '--cacert', '/etc/redis/tls/ca.crt', 'EXISTS', 'state:ready')) -join ''
-if ($ready.Trim() -ne '1') { throw 'state:ready is not set: the availability state is not built.' }
+    $ready = (Invoke-Compose @('exec', '-T', 'redis-primary', 'redis-cli', '--tls', '--cacert', '/etc/redis/tls/ca.crt', 'EXISTS', 'state:ready')) -join ''
+    if ($ready.Trim() -ne '1') { throw 'state:ready is not set: the availability state is not built.' }
+}
 
 $events = Get-EventCount
 $aggregatedUntil = $null
 if ($events -gt 0) {
     $watch.Restart()
     while ($true) {
-        $until = Invoke-Sql 'select to_char(aggregated_until at time zone ''UTC'', ''YYYY-MM-DD HH24:MI:SS'') from analytics.aggregation_state'
+        $until = Get-AggregatedUntil
         if ($until) {
             $aggregatedUntil = [DateTimeOffset]::ParseExact($until, 'yyyy-MM-dd HH:mm:ss', $culture, $utc)
             if ($aggregatedUntil -ge $windowEndAt) { break }
@@ -130,10 +149,14 @@ foreach ($service in Get-Applications) {
 }
 Assert-Running @(Get-Engines)
 
-$mongoPeak = [ordered]@{}
-foreach ($node in 'mongo1', 'mongo2', 'mongo3') {
-    $mongoPeak[$node] = [long]((Invoke-Compose @('exec', '-T', $node, 'cat', '/sys/fs/cgroup/memory.peak')) -join '').Trim()
+# Peak memory of each engine node since it started (cgroup v2); the keys keep the names H's manifests have.
+function Get-PeakMemory([string[]] $Nodes) {
+    $peak = [ordered]@{}
+    foreach ($node in $Nodes) { $peak[$node] = [long]((Invoke-Compose @('exec', '-T', $node, 'cat', '/sys/fs/cgroup/memory.peak')) -join '').Trim() }
+    return $peak
 }
+$mongoPeak = if ($Variant -eq 'VPG') { $null } else { Get-PeakMemory @('mongo1', 'mongo2', 'mongo3') }
+$postgresPeak = if ($Variant -eq 'H') { $null } elseif ($Variant -eq 'VPG') { Get-PeakMemory @('postgres-primary', 'postgres-replica') } else { $null }
 
 Write-Host 'Computing the content digests.'
 $watch.Restart()
@@ -149,7 +172,7 @@ foreach ($service in Get-Engines) {
     if ($state.ExitCode -ne 0 -or $state.OOMKilled) { throw "$service did not stop cleanly (exit code $($state.ExitCode))." }
 }
 
-$image = Get-Image $config 'redis-primary'
+$image = Get-HelperImage $config
 $created = @()
 $completed = $false
 try {
@@ -159,7 +182,7 @@ try {
         if (-not (Invoke-Docker @('volume', 'ls', '--quiet', '--filter', "name=^$($volume.Name)$"))) { throw "Volume $($volume.Name) not found." }
         $copy = Get-SnapshotVolumeName $Dataset $volume.Key
         Write-Host "Copying $($volume.Key)."
-        Invoke-Docker @('volume', 'create', '--label', "parking.snapshot=$Dataset", $copy) | Out-Null
+        Invoke-Docker @('volume', 'create', '--label', "parking.snapshot=$(Get-SnapshotName $Dataset)", $copy) | Out-Null
         $created += $copy
         $result = Invoke-Helper -Image $image -Mounts "$($volume.Name):/from:ro", "${copy}:/to" `
             -Command 'set -euo pipefail; cd /from; tar --numeric-owner -cpf /to/data.tar .; sha256sum /to/data.tar | cut -d'' '' -f1; stat -c %s /to/data.tar'
@@ -169,7 +192,7 @@ try {
 
     $manifest = [ordered]@{
         dataset                    = $Dataset
-        variant                    = 'H'
+        variant                    = $Variant
         commit                     = (& git -C $root rev-parse HEAD)
         uncommittedChanges         = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
         takenAtUtc                 = [DateTimeOffset]::UtcNow.ToString('o')
@@ -186,13 +209,14 @@ try {
         secondsToDigest            = $digestSeconds
         secondsToCopy              = $copySeconds
         mongoMemoryPeakBytes       = $mongoPeak
+        postgresMemoryPeakBytes    = $postgresPeak
         dataProtectionCertSha256   = Get-CertificateFingerprint
         applicationImages          = $images
         volumes                    = $copies
         content                    = $content
     }
 
-    $file = Join-Path $OutputDirectory "$Dataset-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')).json"
+    $file = Join-Path $OutputDirectory "$Dataset$(Get-RecordInfix)-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssfffZ')).json"
     Write-NewFile $file (($manifest | ConvertTo-Json -Depth 6) + "`n")
 
     # Inside the volumes only: the digest of the secrets does not go to results/.
@@ -202,7 +226,7 @@ try {
     try {
         [System.IO.File]::WriteAllText((Join-Path $temporary 'manifest.json'), ($manifest | ConvertTo-Json -Depth 6), (New-Object System.Text.UTF8Encoding $false))
         $volume = Get-SnapshotVolumeName $Dataset 'manifest'
-        Invoke-Docker @('volume', 'create', '--label', "parking.snapshot=$Dataset", $volume) | Out-Null
+        Invoke-Docker @('volume', 'create', '--label', "parking.snapshot=$(Get-SnapshotName $Dataset)", $volume) | Out-Null
         $created += $volume
         Invoke-Helper -Image $image -Mounts "${temporary}:/from:ro", "${volume}:/to" -Command 'cp /from/manifest.json /to/manifest.json' | Out-Null
     }

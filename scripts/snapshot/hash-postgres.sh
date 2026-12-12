@@ -17,7 +17,7 @@ tables=$("${client[@]}" -F '|' -c "
                    WHERE i.indrelid = c.oid AND i.indisprimary), '')
   FROM pg_class c
   JOIN pg_namespace n ON n.oid = c.relnamespace
-  WHERE c.relkind = 'r' AND n.nspname IN ('core', 'audit', 'messaging', 'analytics', 'public')
+  WHERE c.relkind = 'r' AND n.nspname IN ('core', 'audit', 'messaging', 'analytics', 'ingest', 'public')
     AND NOT EXISTS (SELECT 1 FROM pg_depend d WHERE d.objid = c.oid AND d.deptype = 'e')
   ORDER BY 1")
 [[ -n "$tables" ]] || { echo "no tables found" >&2; exit 1; }
