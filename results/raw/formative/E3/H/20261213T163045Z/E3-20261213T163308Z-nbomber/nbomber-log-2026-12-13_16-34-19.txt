@@ -1,0 +1,19 @@
+2026-12-13 16:34:19.192 +00:00 [WRN] [ThreadId:9] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-13 16:34:19.230 +00:00 [INF] [ThreadId:9] NBomber 6.7.1 started a new session: 2026-12-13_16-34-19_bb60c7b7
+2026-12-13 16:34:19.232 +00:00 [INF] [ThreadId:9] NBomber started as single node
+2026-12-13 16:34:19.234 +00:00 [INF] [ThreadId:9] License validation....
+2026-12-13 16:34:19.235 +00:00 [WRN] [ThreadId:9] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-13 16:34:19.247 +00:00 [INF] [ThreadId:9] Reports folder: /results/E3-20261213T163308Z-nbomber
+2026-12-13 16:34:19.247 +00:00 [INF] [ThreadId:9] Plugins: no plugins were loaded
+2026-12-13 16:34:19.248 +00:00 [INF] [ThreadId:9] Reporting sinks: no reporting sinks were loaded
+2026-12-13 16:34:19.248 +00:00 [INF] [ThreadId:9] Starting init...
+2026-12-13 16:34:19.255 +00:00 [INF] [ThreadId:9] Target scenarios: E3, E3-availability, E3-sessions
+2026-12-13 16:34:19.257 +00:00 [INF] [ThreadId:9] Init finished
+2026-12-13 16:34:19.271 +00:00 [INF] [ThreadId:9] Starting warm up...
+2026-12-13 16:34:19.272 +00:00 [INF] [ThreadId:9] Warm up for scenarios: E3, E3-availability, E3-sessions
+2026-12-13 16:34:19.274 +00:00 [INF] [ThreadId:9] Warm up duration: 00:01:00
+2026-12-13 16:35:20.310 +00:00 [INF] [ThreadId:16] Starting bombing...
+2026-12-13 16:40:23.748 +00:00 [INF] [ThreadId:10] Stopping scenarios...
+2026-12-13 16:40:23.751 +00:00 [INF] [ThreadId:10] Calculating final statistics...
+2026-12-13 16:40:24.222 +00:00 [INF] [ThreadId:5] Reports saved in folder: /results/E3-20261213T163308Z-nbomber
+2026-12-13 16:40:24.223 +00:00 [WRN] [ThreadId:5] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
