@@ -1,0 +1,247 @@
+{
+    "run":  "E3-20261213T093620Z.json",
+    "variant":  "VPG",
+    "postgresPrimary":  [
+                            {
+                                "queryid":  "2047820257145137781",
+                                "calls":  61909,
+                                "total_ms":  8217.8,
+                                "mean_ms":  0.133,
+                                "rows":  61909,
+                                "query":  "WITH inserted AS (\n    INSERT INTO ingest.occupancy_events\n        (event_id, sensor_id, slot_id, park_id, zone_id, type, occurred_at, received_at, sensor_type, metadata)\n    VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)\n    ON CONFLICT (event_id) DO NOTHING\n    RETURNING slot_id, type, occurred_at, event_id),\napplied AS (\n    INSERT INTO ingest.slot_state AS s (slot_id, state, occurred_at, event_id)\n    SELECT slot_id, type, occurred_at, event_id FROM inserted\n    ON CONFLICT (slot_id) DO UP"
+                            },
+                            {
+                                "queryid":  "-8041839268378898738",
+                                "calls":  10,
+                                "total_ms":  1752.0,
+                                "mean_ms":  175.202,
+                                "rows":  0,
+                                "query":  "SELECT e.event_id, e.sensor_id, e.slot_id, e.park_id, e.zone_id, e.type, e.occurred_at, e.received_at, e.sensor_type, e.metadata::text\nFROM unnest($1::uuid[]) AS s(id)\nCROSS JOIN LATERAL (\n    SELECT max(occurred_at) AS at FROM ingest.occupancy_events WHERE slot_id = s.id AND occurred_at \u003c $2) anchor\nJOIN ingest.occupancy_events e ON e.slot_id = s.id AND e.occurred_at \u003c anchor.at\nWHERE e.received_at \u003c $3\nORDER BY e.slot_id, e.occurred_at, e.event_id"
+                            },
+                            {
+                                "queryid":  "-5139222690040673654",
+                                "calls":  5000,
+                                "total_ms":  1411.9,
+                                "mean_ms":  0.282,
+                                "rows":  5000,
+                                "query":  "SELECT s.id, s.firmware, s.model, s.slot_id, s.status, s.version, s.xmin\nFROM core.sensors AS s\nWHERE s.slot_id = $1\nORDER BY s.id"
+                            },
+                            {
+                                "queryid":  "-3073377795411403232",
+                                "calls":  6120,
+                                "total_ms":  1357.1,
+                                "mean_ms":  0.222,
+                                "rows":  6120,
+                                "query":  "SELECT s.vehicle_type, count(*) FROM core.slots s\nLEFT JOIN ingest.slot_state st ON st.slot_id = s.id\nWHERE s.park_id = $1 AND s.is_active AND st.state IS DISTINCT FROM $2\nGROUP BY s.vehicle_type"
+                            },
+                            {
+                                "queryid":  "3544278337386968096",
+                                "calls":  76546,
+                                "total_ms":  962.8,
+                                "mean_ms":  0.013,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            },
+                            {
+                                "queryid":  "-3108311542828299417",
+                                "calls":  1,
+                                "total_ms":  767.6,
+                                "mean_ms":  767.565,
+                                "rows":  5000,
+                                "query":  "SELECT e.slot_id, e.event_id, e.type = $3, e.occurred_at\nFROM unnest($1::uuid[]) AS s(id)\nCROSS JOIN LATERAL (\n    SELECT max(occurred_at) AS at FROM ingest.occupancy_events WHERE slot_id = s.id AND occurred_at \u003c $2) latest\nJOIN ingest.occupancy_events e ON e.slot_id = s.id AND e.occurred_at = latest.at"
+                            },
+                            {
+                                "queryid":  "-2976572256335739319",
+                                "calls":  1,
+                                "total_ms":  285.6,
+                                "mean_ms":  285.646,
+                                "rows":  30000,
+                                "query":  "INSERT INTO analytics.occupancy_hour\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT n.period_start, n.slot_id, n.park_id, n.zone_id, n.vehicle_type, n.occupied_ms / $10, n.available_ms / $11, n.transitions\nFROM unnest($1::timestamptz[], $2::uuid[], $3::uuid[], $4::uuid[], $5::text[], $6::bigint[], $7::bigint[], $8::int[], $9::boolean[])\n    AS n(period_start, slot_id, park_id, zone_id, vehicle_type, occupied_ms, available_ms, "
+                            },
+                            {
+                                "queryid":  "-181927935153313898",
+                                "calls":  612,
+                                "total_ms":  249.3,
+                                "mean_ms":  0.407,
+                                "rows":  612,
+                                "query":  "INSERT INTO core.sessions (id, amount, ended_at, park_id, planned_end_at, slot_id, started_at, status, tariff_id, user_id, vehicle_id, vehicle_type, zone_id)\nVALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13)\nRETURNING xmin"
+                            },
+                            {
+                                "queryid":  "5508768761838436492",
+                                "calls":  1,
+                                "total_ms":  229.8,
+                                "mean_ms":  229.843,
+                                "rows":  10000,
+                                "query":  "INSERT INTO analytics.occupancy_day\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT date_trunc($4, period_start, $5), slot_id, park_id, zone_id, vehicle_type,\n       sum(occupied_seconds), sum(available_seconds), sum(transitions)\nFROM analytics.occupancy_hour\nWHERE slot_id = ANY($1)\n  AND period_start \u003e= date_trunc($6, $2::timestamptz, $7)\n  AND period_start \u003c (date_trunc($8, $3::timestamptz AT TIME ZONE $9) + interval $10) AT "
+                            },
+                            {
+                                "queryid":  "4066469529883528862",
+                                "calls":  7,
+                                "total_ms":  139.3,
+                                "mean_ms":  19.903,
+                                "rows":  32393,
+                                "query":  "SELECT slot_id, min(occurred_at), count(*) FILTER (WHERE received_at \u003e $2 AND occurred_at \u003c $3)\nFROM ingest.occupancy_events\nWHERE received_at \u003e= $1\nGROUP BY slot_id"
+                            },
+                            {
+                                "queryid":  "3357092462328726004",
+                                "calls":  1,
+                                "total_ms":  117.4,
+                                "mean_ms":  117.412,
+                                "rows":  2410,
+                                "query":  "UPDATE analytics.occupancy_hour AS t\nSET occupied_seconds = n.occupied_ms / $10, available_seconds = n.available_ms / $11, transitions = n.transitions\nFROM unnest($1::timestamptz[], $2::uuid[], $3::uuid[], $4::uuid[], $5::text[], $6::bigint[], $7::bigint[], $8::int[], $9::boolean[])\n    AS n(period_start, slot_id, park_id, zone_id, vehicle_type, occupied_ms, available_ms, transitions, can_create)\nWHERE t.period_start = n.period_start AND t.slot_id = n.slot_id"
+                            },
+                            {
+                                "queryid":  "8556695935329207323",
+                                "calls":  14,
+                                "total_ms":  98.7,
+                                "mean_ms":  7.052,
+                                "rows":  70000,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, se.id\nFROM core.slots s\nJOIN core.parks p ON p.id = s.park_id\nLEFT JOIN core.sensors se ON se.slot_id = s.id AND se.status = $1"
+                            },
+                            {
+                                "queryid":  "5999269464008392275",
+                                "calls":  1,
+                                "total_ms":  71.7,
+                                "mean_ms":  71.749,
+                                "rows":  61203,
+                                "query":  "SELECT e.slot_id, e.event_id, e.type = $4, e.occurred_at FROM ingest.occupancy_events e\nWHERE e.slot_id = ANY($1) AND e.occurred_at \u003e= $2 AND e.occurred_at \u003c $3"
+                            },
+                            {
+                                "queryid":  "723948177864304497",
+                                "calls":  1,
+                                "total_ms":  69.8,
+                                "mean_ms":  69.781,
+                                "rows":  5000,
+                                "query":  "INSERT INTO analytics.occupancy_month\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT date_trunc($4, period_start, $5), slot_id, park_id, zone_id, vehicle_type,\n       sum(occupied_seconds), sum(available_seconds), sum(transitions)\nFROM analytics.occupancy_day\nWHERE slot_id = ANY($1)\n  AND period_start \u003e= date_trunc($6, $2::timestamptz, $7)\n  AND period_start \u003c (date_trunc($8, $3::timestamptz AT TIME ZONE $9) + interval $10) AT"
+                            },
+                            {
+                                "queryid":  "3187345890450349272",
+                                "calls":  1,
+                                "total_ms":  66.3,
+                                "mean_ms":  66.298,
+                                "rows":  5000,
+                                "query":  "INSERT INTO analytics.occupancy_week\n    (period_start, slot_id, park_id, zone_id, vehicle_type, occupied_seconds, available_seconds, transitions)\nSELECT date_trunc($4, period_start, $5), slot_id, park_id, zone_id, vehicle_type,\n       sum(occupied_seconds), sum(available_seconds), sum(transitions)\nFROM analytics.occupancy_day\nWHERE slot_id = ANY($1)\n  AND period_start \u003e= date_trunc($6, $2::timestamptz, $7)\n  AND period_start \u003c (date_trunc($8, $3::timestamptz AT TIME ZONE $9) + interval $10) AT "
+                            },
+                            {
+                                "queryid":  "316990794210487561",
+                                "calls":  612,
+                                "total_ms":  50.3,
+                                "mean_ms":  0.082,
+                                "rows":  612,
+                                "query":  "INSERT INTO audit.entries (id, action, actor_id, data, entity_id, entity_type, occurred_at)\nVALUES ($1, $2, $3, $4, $5, $6, $7)"
+                            },
+                            {
+                                "queryid":  "6832134225574229337",
+                                "calls":  8,
+                                "total_ms":  39.1,
+                                "mean_ms":  4.884,
+                                "rows":  40000,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, s.vehicle_type, s.is_active FROM core.slots s JOIN core.parks p ON p.id = s.park_id"
+                            },
+                            {
+                                "queryid":  "3175560230803026983",
+                                "calls":  2448,
+                                "total_ms":  33.3,
+                                "mean_ms":  0.014,
+                                "rows":  2448,
+                                "query":  "SELECT $2 FROM ONLY \"core\".\"slots\" x WHERE \"id\" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x"
+                            },
+                            {
+                                "queryid":  "8467265412448880397",
+                                "calls":  311,
+                                "total_ms":  28.7,
+                                "mean_ms":  0.092,
+                                "rows":  311,
+                                "query":  "INSERT INTO ingest.rejected_events (id, received_at, code, errors, body, body_length, truncated, expire_at)\nVALUES ($1, $2, $3, $4, $5, $6, $7, $8)"
+                            },
+                            {
+                                "queryid":  "7271047683214448113",
+                                "calls":  50,
+                                "total_ms":  12.7,
+                                "mean_ms":  0.255,
+                                "rows":  5000,
+                                "query":  "SELECT s.id, s.code, s.is_active, s.park_id, s.vehicle_type, s.version, s.xmin\nFROM core.slots AS s\nWHERE s.park_id = $1\nORDER BY s.code"
+                            },
+                            {
+                                "queryid":  "-136398533349945750",
+                                "calls":  612,
+                                "total_ms":  12.6,
+                                "mean_ms":  0.021,
+                                "rows":  612,
+                                "query":  "SELECT t.id, t.maximum_per_period, t.minimum_per_period, t.price_per_hour, t.valid_from, t.valid_to, t.version, t.zone_id, t.xmin\nFROM core.tariffs AS t\nWHERE t.zone_id = $1 AND t.valid_from \u003c= $2 AND (t.valid_to IS NULL OR $3 \u003c t.valid_to)\nLIMIT $4"
+                            },
+                            {
+                                "queryid":  "-2058648966985132607",
+                                "calls":  612,
+                                "total_ms":  12.0,
+                                "mean_ms":  0.020,
+                                "rows":  612,
+                                "query":  "SELECT s.id, s.code, s.is_active, s.park_id, s.vehicle_type, s.version, s.xmin\nFROM core.slots AS s\nWHERE s.id = $1\nLIMIT $2"
+                            },
+                            {
+                                "queryid":  "-1986196753300794687",
+                                "calls":  612,
+                                "total_ms":  10.0,
+                                "mean_ms":  0.016,
+                                "rows":  612,
+                                "query":  "SELECT p.id, p.capacity, p.name, p.operator_id, p.type, p.version, p.zone_id, p.xmin, p.latitude, p.longitude\nFROM core.parks AS p\nWHERE p.id = $1\nLIMIT $2"
+                            },
+                            {
+                                "queryid":  "-7824388725659363346",
+                                "calls":  612,
+                                "total_ms":  9.8,
+                                "mean_ms":  0.016,
+                                "rows":  612,
+                                "query":  "SELECT v.id, v.encrypted_plate, v.plate_index, v.type, v.user_id\nFROM core.vehicles AS v\nWHERE v.id = $1\nLIMIT $2"
+                            },
+                            {
+                                "queryid":  "-8010819298489566669",
+                                "calls":  617,
+                                "total_ms":  7.4,
+                                "mean_ms":  0.012,
+                                "rows":  617,
+                                "query":  "SELECT pg_logical_emit_message($1, $2, $3)"
+                            },
+                            {
+                                "queryid":  "-825400675189340368",
+                                "calls":  113,
+                                "total_ms":  3.9,
+                                "mean_ms":  0.035,
+                                "rows":  57,
+                                "query":  "SELECT s.id, s.park_id, p.zone_id, se.id\nFROM core.slots s\nJOIN core.parks p ON p.id = s.park_id\nLEFT JOIN core.sensors se ON se.slot_id = s.id AND se.status = $2 WHERE s.id = $1"
+                            },
+                            {
+                                "queryid":  "10391602965542377",
+                                "calls":  620,
+                                "total_ms":  2.3,
+                                "mean_ms":  0.004,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            },
+                            {
+                                "queryid":  "6685337169691398205",
+                                "calls":  1,
+                                "total_ms":  1.1,
+                                "mean_ms":  1.074,
+                                "rows":  1,
+                                "query":  "SELECT pg_stat_statements_reset()"
+                            },
+                            {
+                                "queryid":  "-3647227711922516901",
+                                "calls":  8,
+                                "total_ms":  0.5,
+                                "mean_ms":  0.058,
+                                "rows":  8,
+                                "query":  "INSERT INTO analytics.aggregation_state (id, aggregated_from, aggregated_until, received_watermark)\nVALUES ($4, $1, $2, $3)\nON CONFLICT (id) DO UPDATE\nSET aggregated_from = $1, aggregated_until = $2, received_watermark = $3"
+                            },
+                            {
+                                "queryid":  "6097083398544187049",
+                                "calls":  620,
+                                "total_ms":  0.4,
+                                "mean_ms":  0.001,
+                                "rows":  0,
+                                "query":  "(utility statement)"
+                            }
+                        ],
+    "mongoPrimary":  null
+}

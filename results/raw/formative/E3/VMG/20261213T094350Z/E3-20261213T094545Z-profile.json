@@ -1,0 +1,61 @@
+{
+    "run":  "E3-20261213T094545Z.json",
+    "variant":  "VMG",
+    "postgresPrimary":  null,
+    "mongoPrimary":  {
+                         "slowms":  100,
+                         "sizeMb":  32,
+                         "shapes":  [
+                                        {
+                                            "op":  "getmore",
+                                            "ns":  "parking.slots",
+                                            "plan":  "COLLSCAN, IXSCAN { _id: 1 }",
+                                            "count":  14,
+                                            "totalMillis":  4174,
+                                            "maxMillis":  447,
+                                            "keysExamined":  135450,
+                                            "docsExamined":  202314
+                                        },
+                                        {
+                                            "op":  "insert",
+                                            "ns":  "parking.rejected_events",
+                                            "plan":  null,
+                                            "count":  2,
+                                            "totalMillis":  437,
+                                            "maxMillis":  324,
+                                            "keysExamined":  0,
+                                            "docsExamined":  0
+                                        },
+                                        {
+                                            "op":  "getmore",
+                                            "ns":  "parking.occupancy_events",
+                                            "plan":  "DISTINCT_SCAN { slotId: 1, occurredAt: -1 }",
+                                            "count":  1,
+                                            "totalMillis":  172,
+                                            "maxMillis":  172,
+                                            "keysExamined":  4776,
+                                            "docsExamined":  0
+                                        },
+                                        {
+                                            "op":  "command",
+                                            "ns":  "parking.occupancy_events",
+                                            "plan":  "IXSCAN { receivedAt: 1 }",
+                                            "count":  1,
+                                            "totalMillis":  146,
+                                            "maxMillis":  146,
+                                            "keysExamined":  58265,
+                                            "docsExamined":  58265
+                                        },
+                                        {
+                                            "op":  "getmore",
+                                            "ns":  "parking.slots",
+                                            "plan":  "COLLSCAN",
+                                            "count":  1,
+                                            "totalMillis":  138,
+                                            "maxMillis":  138,
+                                            "keysExamined":  4900,
+                                            "docsExamined":  9676
+                                        }
+                                    ]
+                     }
+}
