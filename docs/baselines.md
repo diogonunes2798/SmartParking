@@ -2,7 +2,7 @@
 
 Este documento justifica os índices e a configuração das três variantes, para que a comparação entre elas seja válida (especificação 001, secção 10; `mongodb.md`; decisão Q9b). Não contém valores de desempenho: esses vêm só de `results/`. Os valores de configuração citados vêm dos ficheiros indicados; as decisões, de `docs/decisions.md`.
 
-Estado: **provisório até ao passo 8 da F6** (ensaio formativo, Q9). A repartição de recursos e os tamanhos de *cache* podem mudar aí; se mudarem, regista-se a razão e este documento atualiza-se antes da etiqueta `eval-v1`.
+Estado: a repartição de CPU ficou fixada no passo 8 da F6 (ensaio formativo, Q9; decisão F6-Q9). Os tamanhos de *cache* continuam provisórios; se mudarem, regista-se a razão e este documento atualiza-se antes da etiqueta `eval-v1`.
 
 ## 1. Orçamento de recursos
 
@@ -10,15 +10,15 @@ Cada variante tem 6 vCPU e 12 GB (`orchestration.md`). A API (2 vCPU / 2 GB) e o
 
 | Componente | H (Q9a) | V-PG (44a) | V-MG (50a) |
 |---|---|---|---|
-| Base relacional, primário | 1,0 vCPU / 2 GB | 3,5 / 8 GB | — |
-| Base relacional, réplica síncrona | 0,5 / 1 GB | 1,5 / 3 GB | — |
-| MongoDB, primário | 0,75 / 1877 MiB | — | 2,6 / 6 GB |
-| MongoDB, 2 secundários | 2 × 0,75 / 2 × 1877 MiB | — | 2 × 1,2 / 2 × 2560 MiB |
-| Redis, primário e réplica | 0,35 / 1 GB e 0,15 / 512 MiB | — | — |
-| *Workers* | 1,75 / 2 GB (4 instâncias) | 1,0 / 1 GB (instância 1) | 1,0 / 1 GB (instância 1) |
+| Base relacional, primário | 0,6 vCPU / 2 GB | 3,5 / 8 GB | — |
+| Base relacional, réplica síncrona | 0,6 / 1 GB | 1,5 / 3 GB | — |
+| MongoDB, primário | 1,05 / 1877 MiB | — | 2,2 / 6 GB |
+| MongoDB, 2 secundários | 2 × 1,05 / 2 × 1877 MiB | — | 2 × 1,4 / 2 × 2560 MiB |
+| Redis, primário e réplica | 0,25 / 1 GB e 0,2 / 512 MiB | — | — |
+| *Workers* | 1,2 / 2 GB (4 instâncias) | 1,0 / 1 GB (instância 1) | 1,0 / 1 GB (instância 1) |
 | **Soma** | **6,0 vCPU / 12 GB** | **6,0 vCPU / 12 GB** | **6,0 vCPU / 12 GB** |
 
-Fontes: `deploy/compose.h.yml`, `deploy/compose.vpg.yml` (primário 3,5 / 8 GB, réplica 1,5 / 3 GB, *workers* 1,0 / 1024 MiB), `deploy/compose.vmg.yml` (primário 2,6 / 6 GB, secundários 1,2 / 2560 MiB, *workers* 1,0 / 1024 MiB). Na H, os *workers* são 1,0 / 1024 MiB (instância 1) e 3 × 0,25 / 336 MiB (instâncias 2 a 4); a soma são os 6,0 vCPU de Q9a e cerca de 12 GB, dentro do orçamento. Nas monolíticas a base relacional ou documental recebe tudo o que na H vai para o outro motor e para o Redis, e as instâncias 2 a 4 de projeção não existem (Q1).
+Fontes: `deploy/compose.h.yml`, `deploy/compose.vpg.yml` (primário 3,5 / 8 GB, réplica 1,5 / 3 GB, *workers* 1,0 / 1024 MiB), `deploy/compose.vmg.yml` (primário 2,2 / 6 GB, secundários 1,4 / 2560 MiB, *workers* 1,0 / 1024 MiB). Na H, os *workers* são 0,45 / 1024 MiB (instância 1) e 3 × 0,25 / 336 MiB (instâncias 2 a 4); a soma são os 6,0 vCPU e cerca de 12 GB, dentro do orçamento. A repartição de CPU da H e da V-MG difere da inicial (Q9a, 44a, 50a) e foi fixada no ensaio formativo (decisão F6-Q9, regra 58a): V-PG não mudou; a H e a V-MG, ver `docs/decisions.md`. A memória não mudou. Nas monolíticas a base relacional ou documental recebe tudo o que na H vai para o outro motor e para o Redis, e as instâncias 2 a 4 de projeção não existem (Q1).
 
 ## 2. Regra de dimensionamento
 
@@ -145,7 +145,7 @@ Duas lacunas, ditas sem eufemismo:
 
 ## 7. O que está por fazer antes de `eval-v1`
 
-- Fixar a repartição de recursos no ensaio formativo (passo 8, Q9) e atualizar as secções 1 e 2.
+- Repartição de CPU fixada (passo 8, Q9; secção 1). Falta confirmar na carga completa que a H tem estrangulamento residual nos nós MongoDB (ver F6-Q9).
 - Confirmar `max_connections` e o tamanho dos *pools* com `pg_stat_activity`.
 - Decidir se se acrescentam testes de plano em PostgreSQL (secção 5, lacuna 1).
 - Este documento não se altera depois de `eval-v1` sem registar a razão e repetir as execuções afetadas (`CLAUDE.md`).
