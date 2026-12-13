@@ -19,7 +19,7 @@ x-mongo: &mongo
 
 x-mongo-secondary: &mongo-secondary
   <<: *mongo
-  cpus: 1.2
+  cpus: 1.4
   mem_limit: 2560m
   memswap_limit: 2560m
 
@@ -49,7 +49,7 @@ services:
   mongo1:
     <<: *mongo
     hostname: mongo1
-    cpus: 2.6
+    cpus: 2.2
     mem_limit: 6g
     memswap_limit: 6g
     environment:
