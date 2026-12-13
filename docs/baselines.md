@@ -8,7 +8,7 @@ Estado: a repartição de CPU ficou fixada no passo 8 da F6 (ensaio formativo, Q
 
 Cada variante tem 6 vCPU e 12 GB (`orchestration.md`). A API (2 vCPU / 2 GB) e o gerador de carga (2 vCPU / 2 GB) ficam fora, iguais nas três. O migrador (0,25 vCPU / 256 MB, na H e na V-PG; a V-MG não tem esquema a migrar) corre uma vez no arranque e termina, por isso não conta no regime estacionário.
 
-| Componente | H (Q9a) | V-PG (44a) | V-MG (50a) |
+| Componente | H (Q9a; F6-Q9) | V-PG (44a) | V-MG (50a; F6-Q9) |
 |---|---|---|---|
 | Base relacional, primário | 0,6 vCPU / 2 GB | 3,5 / 8 GB | — |
 | Base relacional, réplica síncrona | 0,6 / 1 GB | 1,5 / 3 GB | — |
@@ -47,7 +47,7 @@ Ficheiros: `deploy/mongo/mongod.conf` (H), `deploy/mongo/vmg/mongod.{primary,sec
 
 Os restantes parâmetros de segurança do `mongod` (`requireTLS`, TLS 1.2 ou superior, `keyFile`, `authorization: enabled`, conjunto `rs0`) são iguais nos ficheiros da H e da V-MG.
 
-**Ligações do PostgreSQL.** `max_connections` é 100 na H e 200 na V-PG. A V-PG tem a API e o *worker* a fazer todo o trabalho no PostgreSQL, e a configuração não fixa o tamanho do *pool* do Npgsql (`grep` sem resultados em `src/` e `deploy/`), por isso aplica-se o predefinido do Npgsql, que não se afirma aqui de memória. **A escolha de 200 não está confirmada por medição.** Fica para o passo 8: ler `pg_stat_activity` durante o ensaio e ajustar se necessário, com registo.
+**Ligações do PostgreSQL.** `max_connections` é 100 na H e 200 na V-PG. A V-PG tem a API e o *worker* a fazer todo o trabalho no PostgreSQL, e a configuração não fixa o tamanho do *pool* do Npgsql (`grep` sem resultados em `src/` e `deploy/`), por isso aplica-se o predefinido do Npgsql, que não se afirma aqui de memória. **A escolha de 200 não está confirmada por medição.** Ficou por medir no passo 8: ler `pg_stat_activity` num E3 completo e a 340/s antes da `eval-v1` (decisão F6-READS) e ajustar se necessário, com registo.
 
 ## 3. Durabilidade: o que as três garantem
 
@@ -134,7 +134,7 @@ Duas lacunas, ditas sem eufemismo:
 
 ## 6. Diferenças declaradas que afetam a comparação
 
-- **Onde corre a projeção (Q9b).** Na H, o estado é aplicado por projetores nos *workers* (até 1,75 vCPU); nas monolíticas é aplicado na transação do evento, dentro da API, com os mesmos 2 vCPU. O tempo «recebido até visível» fica quase nulo nas monolíticas (secção 10 da especificação) e G2 não se aplica.
+- **Onde corre a projeção (Q9b).** Na H, o estado é aplicado por projetores nos *workers* (até 1,2 vCPU no total, F6-Q9); nas monolíticas é aplicado na transação do evento, dentro da API, com os mesmos 2 vCPU. O tempo «recebido até visível» fica quase nulo nas monolíticas (secção 10 da especificação) e G2 não se aplica.
 - **Ordem e idempotência.** As regras do *script* Lua da H (estado só avança com `occurredAt` mais recente; desempate pelo `eventId`; contadores só mudam com o estado) aplicam-se igual nas duas monolíticas, no SQL e na transação.
 - **`json` e não `jsonb` (47a).** Na V-PG `metadata` e os erros dos rejeitados guardam-se em `json`, porque `jsonb` recusava um `\u0000` que a H aceita.
 - **Precisão dos instantes.** Milissegundos na V-MG, microssegundos no PostgreSQL.

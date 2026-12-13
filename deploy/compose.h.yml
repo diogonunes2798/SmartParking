@@ -5,7 +5,7 @@
 # scripts/new-certs.ps1 in deploy/certs.
 #
 # Budget H (decision Q9a): PostgreSQL 1.5 vCPU / 3 GB, MongoDB 2.25 / 5.5,
-# Redis 0.5 / 1.5, workers 1.75 / 2 (reserved; added in later phases).
+# Redis 0.5 / 1.5, workers 1.75 / 2 (initial values; the CPU split was fixed in F6-Q9, see decisions.md).
 
 name: parking-h
 
@@ -355,7 +355,7 @@ services:
       start_period: 60s
       start_interval: 2s
 
-  # Workers (decision Q9a): 1.75 vCPU and 2 GB in total. Instance 1 also runs the services that
+  # Workers (decision Q9a, CPU changed by F6-Q9): 1.2 vCPU (0.45 + 3 x 0.25) and 2 GB in total. Instance 1 also runs the services that
   # must have one instance (outbox publisher, republisher, reconciler; later aggregation and
   # lifecycle); instances 2 to 4 only project. Each container is a consumer of the groups.
   workers-1: &workers
