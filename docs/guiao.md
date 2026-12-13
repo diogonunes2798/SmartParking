@@ -424,7 +424,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** tempos e indisponibilidade registados nas duas variantes.
 - [x] **7. `docs/baselines.md`:** índices e configuração, com justificação.
   **Pronto:** documento completo.
-- [ ] **8. Ensaio formativo de carga;** fixar a repartição de recursos (Q9).
+- [x] **8. Ensaio formativo de carga;** fixar a repartição de recursos (Q9).
   **Pronto:** repartição registada e aplicada.
 - [ ] **9. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e pedir ao advisor que procure desigualdades de tratamento entre variantes.
   **Pronto:** sem falhas por resolver.
@@ -436,7 +436,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   - [ ] juntar a rampa e o F1 por escoamento ao `scripts/run-scenario.ps1` (31a);
   - [ ] definir o ponto de saturação (K1, HP7b);
   - [ ] diagnosticar ou declarar o atraso da rampa a 340 eventos/s;
-  - [ ] repartição final do Q9 e paridade da ligação de leituras na V-PG e na V-MG;
+  - [ ] repartição final do Q9 (fixada no passo 8; a H mantém estrangulamento residual nos nós MongoDB, ver F6-Q9) e paridade da ligação de leituras na V-PG e na V-MG (inspeção feita, F6-READS; falta medir as ligações com `pg_stat_activity` e o *pool* do MongoDB num E3 completo e a 340/s);
   - [ ] `run-j1-short.ps1` passa o `--clock-offset` ao `send` (necessário para o J1 sobre os 120 dias).
 
 **Saída:** testes comuns verdes nas três variantes; etiqueta `eval-v1`.
