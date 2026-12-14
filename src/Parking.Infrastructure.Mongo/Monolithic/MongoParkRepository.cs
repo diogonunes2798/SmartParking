@@ -17,7 +17,7 @@ internal sealed class MongoParkRepository(MongoCommandContext context) : IParkRe
     public async Task<IReadOnlyList<Park>> ListAsync(CancellationToken cancellationToken) =>
         await context.ReadAsync<Park>(
             MonolithicCollections.Parks, [], cancellationToken,
-            new FindOptions { Collation = new Collation("en") },
+            new FindOptions { Collation = MonolithicTextOrder.Collation },
             Builders<BsonDocument>.Sort.Ascending("name").Ascending("_id"));
 
     public void Add(Park park)

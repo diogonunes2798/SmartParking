@@ -70,6 +70,31 @@ public abstract class ParkEndpointsScenarios(ApiFactory factory)
         await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation-failed", ct);
     }
 
+    /// <summary>The order of the relational variants' collation: case and hyphens do not come first.</summary>
+    [Fact]
+    public async Task List_OrdersByNameAlikeInTheThreeVariants()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = OperatorApi.Client(factory);
+        // The database is shared by the tests of this class: these names are picked out by their prefix.
+        var prefix = $"order{Guid.CreateVersion7():N} ";
+        foreach (var name in new[] { "B1", "A-2", "a1", "b-1", "A-10", "A1" })
+        {
+            using var created = await client.PostAsJsonAsync("/api/v1/parks", OperatorApi.ParkBody(name: prefix + name), ct);
+            await OperatorApi.CreatedAsync(created, ct);
+        }
+
+        using var response = await client.GetAsync("/api/v1/parks", ct);
+
+        var parks = await OperatorApi.OkAsync(response, ct);
+        Assert.Equal(
+            ["a1", "A1", "A-10", "A-2", "b-1", "B1"],
+            parks.EnumerateArray()
+                .Select(park => park.GetProperty("name").GetString()!)
+                .Where(name => name.StartsWith(prefix, StringComparison.Ordinal))
+                .Select(name => name[prefix.Length..]));
+    }
+
     [Theory]
     [InlineData(85.05112878)]
     [InlineData(-85.05112878)]
