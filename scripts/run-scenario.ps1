@@ -1,7 +1,8 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    One complete run of E1, E2 or E3 on a variant, H by default (guide F5, step 10; F5-STEP10 and F5-MED; F6, step 8: V-PG and V-MG).
+    One complete run of E1, E2, E3 or of a part of F1 (guide F5, step 10; F5-STEP10 and F5-MED; F6, steps 8 and 10: the
+    three variants, the ramp and the drain series of F1, F6-RAMP).
 .DESCRIPTION
     ALL DATA OF THE VARIANT IS DELETED. In order:
     1. refuses with uncommitted code, with images built from other code, or if the run's folder exists;
@@ -12,27 +13,39 @@
     5. writes manifest.json last: versions, seed, commit, whether the run is valid, which criteria of the
        scenario it met, and the sha256 of every file of the folder.
 
-    A rehearsal goes to results/raw/formative/<scenario>/H/<time>/. -Summative writes to
-    results/raw/<scenario>/H/<repetition>/ and needs the tag eval-v1 with no change since in the code or
+    A rehearsal goes to results/raw/formative/<scenario>/<variant>/<time>/. -Summative writes to
+    results/raw/<scenario>/<variant>/<repetition>/ and needs the tag eval-v1 with no change since in the code or
     the deployment. A run that is not valid is kept and repeated with -Attempt 2, in <repetition>-r2.
     A folder without manifest.json is a run that did not finish.
 
     E1 is the reference record (F5-E1-INFO): criteriaMet is null and its values carry no verdict.
 
+    F1-RAMP (H and V-PG) repeats steps 2 to 5 at each arrival rate, in step-<rate>/, from 17/s to 680/s. A step that
+    is not valid is repeated once, in step-<rate>-r2/. The ramp stops at the first valid step that fails a criterion
+    of saturation (F6-RAMP, F6-RAMP2): an unanswered request or an answer that was not the expected one, the P95 of the reads or of the session writes, or, in H, the share
+    of changes visible within 1 s. The saturation point is the last rate that passed.
+
+    F1-DRAIN (H) is the series of scripts/run-f1-series.ps1: one warm-up and five blocks of 1, 2 and 4 consumers. A drain
+    that fails is listed, and the run is valid if every number of consumers has a counted drain.
+
     V-PG and V-MG have no stream, outbox or projector (decision Q1): the criteria about the queue and about
     the share of events visible within 1 s are recorded as not applicable, with the reason (decisions 61a and
     62a); the integrity check compares the state with the events in the one store (scripts/integrity.ps1).
 
-    Exit code: 0 if the run is valid and meets its criteria, 2 if it is not valid, 1 otherwise.
+    Exit code: 0 if the run is valid and meets its criteria (F1-RAMP: valid, and every step that passed kept its
+    data whole), 2 if it is not valid, 1 otherwise.
 .EXAMPLE
     # Short rehearsal of E2.
     powershell -File scripts/run-scenario.ps1 -Scenario E2 -DurationSeconds 120 -WarmUpSeconds 30 -LatePerMille 0
+.EXAMPLE
+    # Short rehearsal of two steps of the ramp.
+    powershell -File scripts/run-scenario.ps1 -Scenario F1-RAMP -Rates 17,85 -DurationSeconds 60 -WarmUpSeconds 30
 .EXAMPLE
     powershell -File scripts/run-scenario.ps1 -Scenario E2 -Repetition 1 -Summative
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3')] [string] $Scenario,
+    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3', 'F1-RAMP', 'F1-DRAIN')] [string] $Scenario,
     [ValidateSet('H', 'VPG', 'VMG')] [string] $Variant = 'H',
     [ValidateRange(1, 99)] [int] $Repetition = 1,
     [switch] $Summative,
@@ -40,7 +53,14 @@ param(
     # For rehearsals only.
     [ValidateRange(1, 86400)] [int] $DurationSeconds,
     [ValidateRange(1, 86400)] [int] $WarmUpSeconds,
-    [ValidateRange(0, 1000)] [int] $LatePerMille
+    [ValidateRange(0, 1000)] [int] $LatePerMille,
+    # F1-RAMP: the rates to run instead of the whole ramp, as "17,85" (powershell -File passes no array).
+    [ValidatePattern('^\d+(,\d+)*$')] [string] $Rates,
+    # F1-DRAIN.
+    [ValidateRange(1, 5)] [int] $Blocks,
+    [ValidateRange(3000, 60000)] [int] $Backlog,
+    # The connections of the databases, beside each load (F6-READS); not for F1-DRAIN.
+    [switch] $SampleConnections
 )
 
 $ErrorActionPreference = 'Stop'
@@ -56,12 +76,25 @@ Set-Variant $Variant   # after integrity.ps1, which loads the module again
 
 $dataset = 'day1'
 $kind = if ($Summative) { 'summative' } else { 'formative' }
-$seed = 20270000 + 100 * [int]$Scenario.Substring(1) + $Repetition
-# The most events that may still be unapplied when the load ends (spec section 12).
-$lagLimit = if ($Scenario -eq 'E3') { 170 } else { 17 }
-$overrides = @('DurationSeconds', 'WarmUpSeconds', 'LatePerMille' | Where-Object { $PSBoundParameters.ContainsKey($_) })
+$ramp = $Scenario -eq 'F1-RAMP'
+$drain = $Scenario -eq 'F1-DRAIN'
+$monolithic = $Variant -ne 'H'
+# F6-RAMP (88a).
+$rampRates = @(17, 85, 170, 255, 340, 425, 510, 595, 680)
+$given = @($PSBoundParameters.Keys)
+$overrides = @('DurationSeconds', 'WarmUpSeconds', 'LatePerMille', 'Rates', 'Blocks', 'Backlog', 'SampleConnections' | Where-Object { $given -contains $_ })
+$loadOverrides = @()
+foreach ($name in 'DurationSeconds', 'WarmUpSeconds', 'LatePerMille') {
+    if ($given -contains $name) { $loadOverrides += "-$name", $PSBoundParameters[$name] }
+}
 
 # 1. Nothing is touched before these pass.
+if ($ramp -and $Variant -eq 'VMG') { throw 'F1-RAMP runs in H and V-PG (spec, K1 and Q19).' }
+if ($drain -and $monolithic) { throw 'F1-DRAIN needs the stream and the workers of variant H.' }
+if (-not $ramp -and $Rates) { throw '-Rates is of F1-RAMP.' }
+if ($Rates -and @($Rates -split ',' | Where-Object { $rampRates -notcontains [int]$_ }).Count -gt 0) { throw "-Rates takes rates of the ramp: $($rampRates -join ', ')." }
+if (-not $drain -and ($given -contains 'Blocks' -or $given -contains 'Backlog')) { throw '-Blocks and -Backlog are of F1-DRAIN.' }
+if ($drain -and ($loadOverrides.Count -gt 0 -or $SampleConnections)) { throw 'F1-DRAIN takes -Blocks and -Backlog only.' }
 if (& git -C $root status --porcelain -- . ':(exclude)results') { throw 'There is uncommitted code: commit it first.' }
 $commit = [string](& git -C $root rev-parse HEAD)
 $codePaths = 'src', 'load', 'tools', 'Directory.Packages.props', 'Directory.Build.props', 'global.json'
@@ -98,165 +131,294 @@ if ($Summative -and $Attempt -gt 1) {
     if ((Test-Path $manifest) -and (Get-Content $manifest -Raw | ConvertFrom-Json).valid) { throw "The attempt in $previous is valid: it is not repeated." }
 }
 
-# 2. The stack.
-$startedAt = [DateTimeOffset]::UtcNow
-New-Item -ItemType Directory -Force $folder | Out-Null
-& powershell -NoProfile -File (Join-Path $PSScriptRoot 'ensure-network.ps1')
-if ($LASTEXITCODE -ne 0) { throw 'Creating the telemetry network failed.' }
-Invoke-Docker @('compose', '-f', $observability, 'up', '--detach', '--wait') | Out-Null
-if (-not (Test-Prometheus)) { throw 'Prometheus is not ready.' }
-Invoke-Compose (@('stop') + @(Get-Applications)) | Out-Null
-& powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset $dataset -Variant $Variant -OutputDirectory $folder
-if ($LASTEXITCODE -ne 0) { throw 'Restoring the dataset failed.' }
-
-$images = [ordered]@{}
-foreach ($service in @(Get-Engines) + @(Get-Applications)) {
-    $container = Get-ContainerState $service
-    $images[$service] = [ordered]@{ image = $container.Config.Image; id = $container.Image }
-    if ($service -eq 'api' -and @($container.Config.Env | Where-Object { $_ -eq 'Redis__ProfileCommands=true' }).Count -gt 0) {
-        throw 'The API is profiling the Redis commands: that is never on in a measured run.'
-    }
-}
-$images['loadgen'] = [ordered]@{ image = 'parking-loadgen:local'; id = [string](& docker image inspect parking-loadgen:local --format '{{.Id}}') }
-
-# 3. The load.
-$counts = Get-IntegrityCounts
-$arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-load.ps1'), '-Scenario', $Scenario, '-Variant', $Variant, '-Seed', $seed, '-Kind', $kind, '-OutputDirectory', $folder)
-foreach ($name in $overrides) { $arguments += "-$name", $PSBoundParameters[$name] }
-& powershell @arguments
-$loadExit = $LASTEXITCODE
-
-$resultFile = @(Get-ChildItem $folder -Filter '*.json' | Where-Object { $_.Name -match "^$Scenario-\d{8}T\d{6}Z\.json$" })
-if ($resultFile.Count -ne 1) { throw "The load left no result (exit code $loadExit)." }
-$report = Get-Content $resultFile[0].FullName -Raw | ConvertFrom-Json
-$base = Join-Path $folder $resultFile[0].BaseName
-$queue = Get-Content "$base-queue.json" -Raw | ConvertFrom-Json
-
-# 4. Integrity, after the measured window.
-$integrity = Test-Integrity $report $counts
-
-# 5. Validity and criteria (F5-MED), then the manifest.
-$metrics = if (Test-Path "$base-metrics.json") { Get-Content "$base-metrics.json" -Raw | ConvertFrom-Json } else { $null }
-$generatorCpu = $null
-$visible = @()
-if ($metrics) {
-    $generator = @($metrics.values.cpuCores | Where-Object { $_.labels.container_label_com_docker_compose_service -eq 'loadgen' })
-    if ($generator.Count -eq 1) { $generatorCpu = $generator[0].value }
-    $visible = @($metrics.values.visibleWithin1sShare | Where-Object { $null -ne $_.value })
-}
-
 function New-Judgement([string] $Name, [string] $Limit, $Value, [bool] $Passed) {
     return [ordered]@{ name = $Name; limit = $Limit; value = $Value; passed = $Passed }
 }
 
-$deviation = [Math]::Abs($report.measuredEventsPerSecond / $report.eventsPerSecond - 1)
-$containers = @($integrity | Where-Object { $_.check -eq 'containersStoppedRestartedOrOutOfMemory' })[0]
-$validity = @(
-    New-Judgement 'eventsSentOfTheTargetRate' 'within 1 %' ([Math]::Round($report.measuredEventsPerSecond, 3)) ($deviation -le 0.01)
-    New-Judgement 'generatorCpuCores' '<= 1.6' $generatorCpu (($null -ne $generatorCpu) -and $generatorCpu -le 1.6)
-    New-Judgement 'containers' 'none stopped, restarted or out of memory' $containers.actual $containers.passed
-    New-Judgement 'metricsRecorded' 'present' ($null -ne $metrics) ($null -ne $metrics)
-)
-
-$criteria = New-Object System.Collections.Generic.List[object]
-foreach ($part in @{ Suffix = '-availability'; Name = 'availabilityP95Ms'; Limit = 200 }, @{ Suffix = '-sessions'; Name = 'sessionWriteP95Ms'; Limit = 2000 }) {
-    $row = @($report.nbomber | Where-Object { $_.scenario -eq "$Scenario$($part.Suffix)" })
-    # E1 has no mix.
-    if ($row.Count -eq 1) { $criteria.Add((New-Judgement $part.Name "< $($part.Limit)" $row[0].p95Ms ($row[0].p95Ms -lt $part.Limit))) }
-}
 # A criterion that the variant has no means to measure is kept in the record, with the reason, and neither passes nor fails.
 function New-NotApplicableJudgement([string] $Name, [string] $Limit, [string] $Reason) {
     return [ordered]@{ name = $Name; limit = $Limit; value = $null; passed = $true; applicable = $false; reason = $Reason }
 }
-$monolithic = $Variant -ne 'H'
-$noQueue = 'V-PG and V-MG have no stream, outbox or projector (decision Q1): the state is committed with the event, before the 202 (decision 62a).'
-if ($monolithic) {
-    $criteria.Add((New-NotApplicableJudgement 'lowestShareVisibleWithin1s' '>= 0.95' 'The state is committed with the event, before the 202, so there is no window to measure (decision 61a); the integrity check compares the state with the events.'))
-}
-else {
-    $lowest = if ($visible.Count -gt 0) { ($visible | Measure-Object -Property value -Minimum).Minimum } else { $null }
-    $criteria.Add((New-Judgement 'lowestShareVisibleWithin1s' '>= 0.95' $lowest (($null -ne $lowest) -and $lowest -ge 0.95)))
-}
-$lost = $report.unanswered + $report.notAsExpected
-$criteria.Add((New-Judgement 'unansweredOrNotAsExpected' '0' $lost ($lost -eq 0)))
-if ($monolithic) {
-    $criteria.Add((New-NotApplicableJudgement 'unappliedAtLoadEnd' "<= $lagLimit" $noQueue))
-    $criteria.Add((New-NotApplicableJudgement 'secondsToEmptyQueue' '< 60' $noQueue))
-}
-else {
-    $criteria.Add((New-Judgement 'unappliedAtLoadEnd' "<= $lagLimit" $queue.pending.atLoadEnd (($null -ne $queue.pending.atLoadEnd) -and $queue.pending.atLoadEnd -le $lagLimit)))
-    $criteria.Add((New-Judgement 'secondsToEmptyQueue' '< 60' $queue.pending.secondsToEmpty (($null -ne $queue.pending.secondsToEmpty) -and $queue.pending.secondsToEmpty -lt 60)))
-}
 
-$valid = @($validity | Where-Object { -not $_.passed }).Count -eq 0
-$criteriaMet = @($criteria | Where-Object { -not $_.passed }).Count -eq 0
-# E1 is the reference record (F5-E1-INFO): its values are kept, neither passed nor failed.
-if ($Scenario -eq 'E1') {
-    $recorded = @($criteria | ForEach-Object {
-        if ($_.Contains('applicable')) { [ordered]@{ name = $_.name; value = $null; applicable = $false; reason = $_.reason } }
-        else { [ordered]@{ name = $_.name; value = $_.value } }
-    })
-    $criteria = New-Object System.Collections.Generic.List[object]
-    foreach ($item in $recorded) { $criteria.Add($item) }
-    $criteriaMet = $null
-}
-$intact = @($integrity | Where-Object { -not $_.passed }).Count -eq 0
-
-$hashes = [ordered]@{}
-foreach ($file in Get-ChildItem $folder -Recurse -File | Sort-Object FullName) {
-    $hashes[$file.FullName.Substring($folder.Length + 1).Replace('\', '/')] = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-}
-$composeFiles = [ordered]@{}
-foreach ($file in $compose, $observability) { $composeFiles[(Split-Path $file -Leaf)] = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant() }
-$docker = (& docker info --format '{{json .}}' | Out-String) | ConvertFrom-Json
-
-$manifest = [ordered]@{
-    scenario        = $Scenario
-    variant         = $Variant
-    kind            = $kind
-    repetition      = $Repetition
-    attempt         = $Attempt
-    seed            = $seed
-    commit          = $commit
-    evalV1Commit    = if (& git -C $root tag --list eval-v1) { [string](& git -C $root rev-list -n 1 eval-v1) } else { $null }
-    dataset         = $dataset
-    overrides       = $overrides
-    startedAtUtc    = $startedAt.ToString('o')
-    finishedAtUtc   = [DateTimeOffset]::UtcNow.ToString('o')
-    loadExitCode    = $loadExit
-    valid           = $valid
-    criteriaMet     = $criteriaMet
-    integrityPassed = $intact
-    validity        = $validity
-    criteria        = $criteria.ToArray()
-    integrity       = $integrity
-    versions        = [ordered]@{
+# What every manifest.json says about where it came from.
+function Get-Versions {
+    $docker = (& docker info --format '{{json .}}' | Out-String) | ConvertFrom-Json
+    return [ordered]@{
         dockerServer = $docker.ServerVersion
         dockerCpus   = $docker.NCPU
         dockerMemory = $docker.MemTotal
         dotnetSdk    = [string](& dotnet --version)
         hostSystem   = [System.Environment]::OSVersion.VersionString
     }
-    images          = $images
-    composeFiles    = $composeFiles
-    files           = $hashes
 }
-$stream = New-Object IO.FileStream((Join-Path $folder 'manifest.json'), [IO.FileMode]::CreateNew)
-try {
-    $bytes = (New-Object Text.UTF8Encoding($false)).GetBytes(($manifest | ConvertTo-Json -Depth 6) + "`n")
-    $stream.Write($bytes, 0, $bytes.Length)
-}
-finally { $stream.Dispose() }
 
-foreach ($item in @($validity) + $criteria.ToArray()) {
-    if ($item.Contains('applicable')) { Write-Host "n/a  $($item.name): $($item.reason)" }
-    elseif ($item.Contains('passed')) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.name) = $($item.value) ($($item.limit))" }
-    else { Write-Host "info $($item.name) = $($item.value)" }
+function Get-ComposeHashes {
+    $hashes = [ordered]@{}
+    foreach ($file in $compose, $observability) { $hashes[(Split-Path $file -Leaf)] = (Get-FileHash $file -Algorithm SHA256).Hash.ToLowerInvariant() }
+    return $hashes
 }
-foreach ($item in $integrity) {
-    if ($item.Contains('applicable')) { Write-Host "n/a  $($item.check): $($item.reason)"; continue }
-    Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.check): expected $($item.expected), got $($item.actual)" }
-Write-Host "valid=$valid criteriaMet=$criteriaMet integrityPassed=$intact. Written $leaf\manifest.json"
-if (-not $valid) { exit 2 }
-if ((-not $intact) -or ($criteriaMet -eq $false)) { exit 1 }
+
+# Written last, and never over another: a folder without it did not finish.
+function Write-Manifest([string] $Directory, $Manifest) {
+    $hashes = [ordered]@{}
+    foreach ($file in Get-ChildItem $Directory -Recurse -File | Sort-Object FullName) {
+        $hashes[$file.FullName.Substring($Directory.Length + 1).Replace('\', '/')] = (Get-FileHash $file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    }
+    $Manifest['versions'] = Get-Versions
+    $Manifest['composeFiles'] = Get-ComposeHashes
+    $Manifest['files'] = $hashes
+    $stream = New-Object IO.FileStream((Join-Path $Directory 'manifest.json'), [IO.FileMode]::CreateNew)
+    try {
+        $bytes = (New-Object Text.UTF8Encoding($false)).GetBytes(($Manifest | ConvertTo-Json -Depth 6) + "`n")
+        $stream.Write($bytes, 0, $bytes.Length)
+    }
+    finally { $stream.Dispose() }
+}
+
+# Steps 2 to 5 for one load run, into its own folder. Returns the manifest.
+function Invoke-MeasuredRun([string] $Directory, [int] $Seed, [object[]] $LoadArguments) {
+    $startedAt = [DateTimeOffset]::UtcNow
+    New-Item -ItemType Directory -Force $Directory | Out-Null
+
+    # 2. The stack.
+    Invoke-Compose (@('stop') + @(Get-Applications)) | Out-Null
+    & powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset $dataset -Variant $Variant -OutputDirectory $Directory | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Restoring the dataset failed.' }
+
+    $images = [ordered]@{}
+    foreach ($service in @(Get-Engines) + @(Get-Applications)) {
+        $container = Get-ContainerState $service
+        $images[$service] = [ordered]@{ image = $container.Config.Image; id = $container.Image }
+        if ($service -eq 'api' -and @($container.Config.Env | Where-Object { $_ -eq 'Redis__ProfileCommands=true' }).Count -gt 0) {
+            throw 'The API is profiling the Redis commands: that is never on in a measured run.'
+        }
+    }
+    $images['loadgen'] = [ordered]@{ image = 'parking-loadgen:local'; id = [string](& docker image inspect parking-loadgen:local --format '{{.Id}}') }
+
+    # 3. The load.
+    $counts = Get-IntegrityCounts
+    $arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-load.ps1'), '-Scenario', $Scenario, '-Variant', $Variant, '-Seed', $Seed, '-Kind', $kind, '-OutputDirectory', $Directory)
+    $arguments += $LoadArguments
+    if ($SampleConnections) { $arguments += '-SampleConnections' }
+    & powershell @arguments | Out-Host
+    $loadExit = $LASTEXITCODE
+
+    $resultFile = @(Get-ChildItem $Directory -Filter '*.json' | Where-Object { $_.Name -match "^$Scenario-\d{8}T\d{6}Z\.json$" })
+    if ($resultFile.Count -ne 1) { throw "The load left no result (exit code $loadExit)." }
+    $report = Get-Content $resultFile[0].FullName -Raw | ConvertFrom-Json
+    $base = Join-Path $Directory $resultFile[0].BaseName
+    $queue = Get-Content "$base-queue.json" -Raw | ConvertFrom-Json
+
+    # 4. Integrity, after the measured window.
+    $integrity = Test-Integrity $report $counts
+
+    # 5. Validity and criteria (F5-MED), then the manifest.
+    $metrics = if (Test-Path "$base-metrics.json") { Get-Content "$base-metrics.json" -Raw | ConvertFrom-Json } else { $null }
+    $generatorCpu = $null
+    $visible = @()
+    if ($metrics) {
+        $generator = @($metrics.values.cpuCores | Where-Object { $_.labels.container_label_com_docker_compose_service -eq 'loadgen' })
+        if ($generator.Count -eq 1) { $generatorCpu = $generator[0].value }
+        $visible = @($metrics.values.visibleWithin1sShare | Where-Object { $null -ne $_.value })
+    }
+
+    $deviation = [Math]::Abs($report.measuredEventsPerSecond / $report.eventsPerSecond - 1)
+    $containers = @($integrity | Where-Object { $_.check -eq 'containersStoppedRestartedOrOutOfMemory' })[0]
+    $validity = @(
+        New-Judgement 'eventsSentOfTheTargetRate' 'within 1 %' ([Math]::Round($report.measuredEventsPerSecond, 3)) ($deviation -le 0.01)
+        New-Judgement 'generatorCpuCores' '<= 1.6' $generatorCpu (($null -ne $generatorCpu) -and $generatorCpu -le 1.6)
+        New-Judgement 'containers' 'none stopped, restarted or out of memory' $containers.actual $containers.passed
+        New-Judgement 'metricsRecorded' 'present' ($null -ne $metrics) ($null -ne $metrics)
+    )
+
+    $criteria = New-Object System.Collections.Generic.List[object]
+    foreach ($part in @{ Suffix = '-availability'; Name = 'availabilityP95Ms'; Limit = 200 }, @{ Suffix = '-sessions'; Name = 'sessionWriteP95Ms'; Limit = 2000 }) {
+        $row = @($report.nbomber | Where-Object { $_.scenario -eq "$Scenario$($part.Suffix)" })
+        # E1 has no mix.
+        if ($row.Count -eq 1) { $criteria.Add((New-Judgement $part.Name "< $($part.Limit)" $row[0].p95Ms ($row[0].p95Ms -lt $part.Limit))) }
+        elseif ($ramp) { $criteria.Add((New-Judgement $part.Name "< $($part.Limit)" $null $false)) }
+    }
+    $noQueue = 'V-PG and V-MG have no stream, outbox or projector (decision Q1): the state is committed with the event, before the 202 (decision 62a).'
+    if ($monolithic) {
+        $criteria.Add((New-NotApplicableJudgement 'lowestShareVisibleWithin1s' '>= 0.95' 'The state is committed with the event, before the 202, so there is no window to measure (decision 61a); the integrity check compares the state with the events.'))
+    }
+    else {
+        $lowest = if ($visible.Count -gt 0) { ($visible | Measure-Object -Property value -Minimum).Minimum } else { $null }
+        $criteria.Add((New-Judgement 'lowestShareVisibleWithin1s' '>= 0.95' $lowest (($null -ne $lowest) -and $lowest -ge 0.95)))
+    }
+    $recorded = New-Object System.Collections.Generic.List[object]
+    if ($ramp) {
+        # F6-RAMP (84a, 87a) and F6-RAMP2 (91a): saturation judges the answers the client got and the visibility; the queue is recorded.
+        $silent = $report.unanswered + $report.noAnswer
+        $criteria.Add((New-Judgement 'unanswered' '0' $silent ($silent -eq 0)))
+        $criteria.Add((New-Judgement 'notAsExpected' '0' $report.notAsExpected ($report.notAsExpected -eq 0)))
+        if (-not $monolithic) {
+            $recorded.Add([ordered]@{ name = 'unappliedAtLoadEnd'; value = $queue.pending.atLoadEnd })
+            $recorded.Add([ordered]@{ name = 'secondsToEmptyQueue'; value = $queue.pending.secondsToEmpty })
+        }
+    }
+    else {
+        $lost = $report.unanswered + $report.notAsExpected
+        $criteria.Add((New-Judgement 'unansweredOrNotAsExpected' '0' $lost ($lost -eq 0)))
+        # The most events that may still be unapplied when the load ends (spec section 12).
+        $lagLimit = if ($Scenario -eq 'E3') { 170 } else { 17 }
+        if ($monolithic) {
+            $criteria.Add((New-NotApplicableJudgement 'unappliedAtLoadEnd' "<= $lagLimit" $noQueue))
+            $criteria.Add((New-NotApplicableJudgement 'secondsToEmptyQueue' '< 60' $noQueue))
+        }
+        else {
+            $criteria.Add((New-Judgement 'unappliedAtLoadEnd' "<= $lagLimit" $queue.pending.atLoadEnd (($null -ne $queue.pending.atLoadEnd) -and $queue.pending.atLoadEnd -le $lagLimit)))
+            $criteria.Add((New-Judgement 'secondsToEmptyQueue' '< 60' $queue.pending.secondsToEmpty (($null -ne $queue.pending.secondsToEmpty) -and $queue.pending.secondsToEmpty -lt 60)))
+        }
+    }
+
+    $valid = @($validity | Where-Object { -not $_.passed }).Count -eq 0
+    $criteriaMet = @($criteria | Where-Object { -not $_.passed }).Count -eq 0
+    # E1 is the reference record (F5-E1-INFO): its values are kept, neither passed nor failed.
+    if ($Scenario -eq 'E1') {
+        $values = @($criteria | ForEach-Object {
+                if ($_.Contains('applicable')) { [ordered]@{ name = $_.name; value = $null; applicable = $false; reason = $_.reason } }
+                else { [ordered]@{ name = $_.name; value = $_.value } }
+            })
+        $criteria = New-Object System.Collections.Generic.List[object]
+        foreach ($item in $values) { $criteria.Add($item) }
+        $criteriaMet = $null
+    }
+    $intact = @($integrity | Where-Object { -not $_.passed }).Count -eq 0
+
+    $manifest = [ordered]@{
+        scenario        = $Scenario
+        variant         = $Variant
+        kind            = $kind
+        repetition      = $Repetition
+        attempt         = $Attempt
+        seed            = $Seed
+        commit          = $commit
+        evalV1Commit    = if (& git -C $root tag --list eval-v1) { [string](& git -C $root rev-list -n 1 eval-v1) } else { $null }
+        dataset         = $dataset
+        overrides       = $overrides
+        startedAtUtc    = $startedAt.ToString('o')
+        finishedAtUtc   = [DateTimeOffset]::UtcNow.ToString('o')
+        loadExitCode    = $loadExit
+        valid           = $valid
+        criteriaMet     = $criteriaMet
+        integrityPassed = $intact
+        validity        = $validity
+        criteria        = $criteria.ToArray()
+        recorded        = $recorded.ToArray()
+        integrity       = $integrity
+        images          = $images
+    }
+    Write-Manifest $Directory $manifest
+
+    foreach ($item in @($validity) + $criteria.ToArray()) {
+        if ($item.Contains('applicable')) { Write-Host "n/a  $($item.name): $($item.reason)" }
+        elseif ($item.Contains('passed')) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.name) = $($item.value) ($($item.limit))" }
+        else { Write-Host "info $($item.name) = $($item.value)" }
+    }
+    foreach ($item in $recorded) { Write-Host "info $($item.name) = $($item.value)" }
+    foreach ($item in $integrity) {
+        if ($item.Contains('applicable')) { Write-Host "n/a  $($item.check): $($item.reason)"; continue }
+        Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.check): expected $($item.expected), got $($item.actual)"
+    }
+    Write-Host "valid=$valid criteriaMet=$criteriaMet integrityPassed=$intact. Written $($Directory.Substring($root.Length + 1))\manifest.json"
+    return $manifest
+}
+
+# The observability is part of every run (F5-MED).
+New-Item -ItemType Directory -Force $folder | Out-Null
+& powershell -NoProfile -File (Join-Path $PSScriptRoot 'ensure-network.ps1') | Out-Host
+if ($LASTEXITCODE -ne 0) { throw 'Creating the telemetry network failed.' }
+Invoke-Docker @('compose', '-f', $observability, 'up', '--detach', '--wait') | Out-Null
+if (-not (Test-Prometheus)) { throw 'Prometheus is not ready.' }
+$startedAt = [DateTimeOffset]::UtcNow
+
+if ($drain) {
+    $arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-f1-series.ps1'), '-OutputDirectory', $folder)
+    foreach ($name in 'Blocks', 'Backlog') { if ($given -contains $name) { $arguments += "-$name", $PSBoundParameters[$name] } }
+    & powershell @arguments | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'The series of F1 did not finish.' }
+    $file = @(Get-ChildItem $folder -Filter 'series-*.json')
+    if ($file.Count -ne 1) { throw 'The series of F1 left no result.' }
+    $series = Get-Content $file[0].FullName -Raw | ConvertFrom-Json
+    $failed = @($series.runs | Where-Object { -not $_.file }).Count
+    # A drain that fails is listed and the series goes on (F5-F1-REP): what it needs is a count for every n.
+    $valid = @($series.medianMessagesPerSecond.PSObject.Properties).Count -eq 3
+    Write-Manifest $folder ([ordered]@{
+            scenario              = $Scenario
+            variant               = $Variant
+            kind                  = $kind
+            repetition            = $Repetition
+            attempt               = $Attempt
+            commit                = $commit
+            dataset               = $dataset
+            overrides             = $overrides
+            startedAtUtc          = $startedAt.ToString('o')
+            finishedAtUtc         = [DateTimeOffset]::UtcNow.ToString('o')
+            valid                 = $valid
+            failedRuns            = $failed
+            series                = $file[0].Name
+            efficiencyFromMedians = $series.efficiencyFromMedians
+        })
+    Write-Host "valid=$valid. Written $leaf\manifest.json"
+    if (-not $valid) { exit 2 }
+    exit 0
+}
+
+if ($ramp) {
+    $steps = New-Object System.Collections.Generic.List[object]
+    $selected = if ($Rates) { @($Rates -split ',' | ForEach-Object { [int]$_ } | Sort-Object) } else { $rampRates }
+    $lastPassed = $null
+    $saturatedAt = $null
+    $valid = $true
+    for ($i = 0; $i -lt $selected.Count; $i++) {
+        $rate = $selected[$i]
+        # Its own seed per repetition and rate, the same in every variant, whichever rates are run.
+        $seed = 20272000 + 100 * $Repetition + [Array]::IndexOf($rampRates, $rate)
+        $loadArguments = @('-Rate', $rate) + $loadOverrides
+        # The steps send no events out of order (F5-F1-RAMP).
+        if ($given -notcontains 'LatePerMille') { $loadArguments += '-LatePerMille', 0 }
+        foreach ($try in 1, 2) {
+            $name = if ($try -eq 1) { "step-$rate" } else { "step-$rate-r$try" }
+            Write-Host "Step $rate/s ($name)."
+            $step = Invoke-MeasuredRun (Join-Path $folder $name) $seed $loadArguments
+            $steps.Add([ordered]@{ rate = $rate; folder = $name; valid = $step.valid; criteriaMet = $step.criteriaMet; integrityPassed = $step.integrityPassed })
+            if ($step.valid) { break }
+        }
+        if (-not $step.valid) { $valid = $false; break }
+        if (-not $step.criteriaMet) { $saturatedAt = $rate; break }
+        $lastPassed = $rate
+    }
+    $intact = @($steps | Where-Object { $_.valid -and $_.criteriaMet -and -not $_.integrityPassed }).Count -eq 0
+    Write-Manifest $folder ([ordered]@{
+            scenario         = $Scenario
+            variant          = $Variant
+            kind             = $kind
+            repetition       = $Repetition
+            attempt          = $Attempt
+            commit           = $commit
+            dataset          = $dataset
+            overrides        = $overrides
+            startedAtUtc     = $startedAt.ToString('o')
+            finishedAtUtc    = [DateTimeOffset]::UtcNow.ToString('o')
+            valid            = $valid
+            rates            = $selected
+            # Null when the first step already failed, or when the run is not valid.
+            saturationPoint  = if ($valid) { $lastPassed } else { $null }
+            saturatedAt      = $saturatedAt
+            # "Above <the highest rate>": every step passed.
+            notReached       = $valid -and ($null -eq $saturatedAt)
+            integrityPassed  = $intact
+            steps            = $steps.ToArray()
+        })
+    Write-Host "valid=$valid saturationPoint=$lastPassed saturatedAt=$saturatedAt. Written $leaf\manifest.json"
+    if (-not $valid) { exit 2 }
+    if (-not $intact) { exit 1 }
+    exit 0
+}
+
+$seed = 20270000 + 100 * [int]$Scenario.Substring(1) + $Repetition
+$run = Invoke-MeasuredRun $folder $seed $loadOverrides
+if (-not $run.valid) { exit 2 }
+if ((-not $run.integrityPassed) -or ($run.criteriaMet -eq $false)) { exit 1 }
 exit 0

@@ -2,15 +2,15 @@
 <#
 .SYNOPSIS
     Whether the machine holds variant H, the API, the load generator and the observability within the Docker
-    VM, without swapping (guide F5, step 11; F5-STEP11).
+    VM, without swapping (guide F5, step 11; F5-STEP11; F6-RAMP).
 .DESCRIPTION
-    ALL DATA OF VARIANT H IS DELETED. Runs the heaviest loads of F5, one after the other, E3 (scripts/
-    run-scenario.ps1) and one step of the ramp of F1, and samples every 5 s meanwhile: the VM's memory and swap
+    ALL DATA OF VARIANT H IS DELETED. Runs the heaviest loads, one after the other, E3 (scripts/
+    run-scenario.ps1) and two steps of the ramp of F1, 340/s and the highest one, and samples every 5 s meanwhile: the VM's memory and swap
     counters, the memory of every container and the paging of Windows. A load passes if, in its measured phase,
     no page goes in or out of the VM's swap, no container stops, restarts or runs out of memory, the generator
     is throttled in at most 1 % of its periods and sends the target rate within 1 %.
 
-    Writes to results/raw/capacity/<time>/: samples.json, summary.json and, in ramp/, the result of the ramp
+    Writes to results/raw/capacity/<time>/: samples.json, summary.json and, in ramp-<rate>/, the result of each ramp
     step; the result of E3 goes to its own folder under results/raw/formative/. A folder without summary.json
     is a check that did not finish. The observability stack must be able to start (deploy/.env).
 
@@ -20,7 +20,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateRange(1, 5000)] [int] $RampRate = 340,
+    [ValidateRange(1, 5000)] [int[]] $RampRates = @(340, 680),
     [int] $RampSeed = 20261305
 )
 
@@ -37,7 +37,7 @@ if (& git -C $root status --porcelain -- . ':(exclude)results') { throw 'There i
 $leaf = "results\raw\capacity\$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ'))"
 $folder = Join-Path $root $leaf
 if (Test-Path $folder) { throw "$leaf exists: results are never overwritten." }
-New-Item -ItemType Directory -Force (Join-Path $folder 'ramp') | Out-Null
+New-Item -ItemType Directory -Force $folder | Out-Null
 
 $samples = New-Object System.Collections.Generic.List[object]
 
@@ -183,14 +183,18 @@ $run = @(Get-ChildItem $formative -Directory | Where-Object { $known -notcontain
 if ($run.Count -ne 1) { throw "E3 left no folder (exit code $exit)." }
 $loads.Add((Measure-Load 'E3' $run[0].FullName 'E3' $exit @(Get-Troubled)))
 
-# The ramp step, from the same dataset. The restore refuses while the application runs.
-& docker compose -f $compose stop api workers-1 workers-2 workers-3 workers-4 | Out-Null
-& powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset day1 -OutputDirectory (Join-Path $folder 'ramp') | Out-Host
-if ($LASTEXITCODE -ne 0) { throw 'Restoring day1 failed.' }
-$ramp = Join-Path $folder 'ramp'
-$exit = Invoke-Sampled @('-NoProfile', '-File', "`"$(Join-Path $PSScriptRoot 'run-load.ps1')`"", '-Scenario', 'F1-RAMP', '-Rate', $RampRate,
-    '-Seed', $RampSeed, '-LatePerMille', 0, '-OutputDirectory', "`"$ramp`"")
-$loads.Add((Measure-Load "F1-RAMP $RampRate/s" $ramp 'F1-RAMP' $exit @(Get-Troubled)))
+# The ramp steps, each from the same dataset. The restore refuses while the application runs.
+for ($i = 0; $i -lt $RampRates.Count; $i++) {
+    $rate = $RampRates[$i]
+    $directory = Join-Path $folder "ramp-$rate"
+    New-Item -ItemType Directory -Force $directory | Out-Null
+    & docker compose -f $compose stop api workers-1 workers-2 workers-3 workers-4 | Out-Null
+    & powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset day1 -OutputDirectory $directory | Out-Host
+    if ($LASTEXITCODE -ne 0) { throw 'Restoring day1 failed.' }
+    $exit = Invoke-Sampled @('-NoProfile', '-File', "`"$(Join-Path $PSScriptRoot 'run-load.ps1')`"", '-Scenario', 'F1-RAMP', '-Rate', $rate,
+        '-Seed', ($RampSeed + $i), '-LatePerMille', 0, '-OutputDirectory', "`"$directory`"")
+    $loads.Add((Measure-Load "F1-RAMP $rate/s" $directory 'F1-RAMP' $exit @(Get-Troubled)))
+}
 
 $passed = @($loads | Where-Object { -not $_.passed }).Count -eq 0
 $summary = [ordered]@{

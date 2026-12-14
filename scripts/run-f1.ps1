@@ -26,7 +26,9 @@ param(
     [ValidateRange(3000, 60000)] [int] $Backlog = 30000,
     [ValidateRange(60, 7200)] [int] $TimeoutSeconds = 3600,
     # The run that opens a series and is not counted (F5-F1-REP); the result says so.
-    [switch] $WarmUp
+    [switch] $WarmUp,
+    # Where the results go; scripts/run-f1-series.ps1 gives each series its own folder.
+    [string] $OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -35,7 +37,7 @@ Set-StrictMode -Version Latest
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $compose = Join-Path $root 'deploy\compose.h.yml'
 $override = Join-Path $root 'deploy\compose.f1.yml'
-$outputDirectory = Join-Path $root 'results\raw\f1'
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'results\raw\f1' }
 New-Item -ItemType Directory -Force $outputDirectory | Out-Null
 
 $line = Get-Content (Join-Path $root 'deploy\.env') | Where-Object { $_ -match '^REDIS_PASSWORD=' } | Select-Object -First 1
@@ -133,8 +135,8 @@ try {
     Invoke-Redis LATENCY RESET | Out-Null
     $redisBeforeLoad = Get-RedisCounters
     & powershell -NoProfile -File (Join-Path $PSScriptRoot 'run-load.ps1') -Scenario 'F1-BACKLOG' `
-        -DurationSeconds ([int][Math]::Ceiling($Backlog / $rate)) -LatePerMille 0
-    if ($LASTEXITCODE -ne 0) { throw 'The backlog run failed; its result is in results/raw/load/.' }
+        -DurationSeconds ([int][Math]::Ceiling($Backlog / $rate)) -LatePerMille 0 -OutputDirectory $OutputDirectory
+    if ($LASTEXITCODE -ne 0) { throw "The backlog run failed; its result is in $OutputDirectory." }
     $settle = [Diagnostics.Stopwatch]::StartNew()
     $atLoadEnd = Get-Remaining
     $accumulated = $atLoadEnd

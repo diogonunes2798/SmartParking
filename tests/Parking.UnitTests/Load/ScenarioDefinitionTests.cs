@@ -11,13 +11,25 @@ public sealed class ScenarioDefinitionTests
 
         Assert.Equal(255m, step.EventsPerSecond);
         Assert.Equal(TimeSpan.FromMinutes(2), step.Duration);
-        Assert.Equal(TimeSpan.FromSeconds(30), step.WarmUp);
+        Assert.Equal(TimeSpan.FromMinutes(5), step.WarmUp);
         Assert.Equal(25.5m, step.AvailabilityRate);
         Assert.Equal(2.55m, step.SessionOpenRate);
     }
 
     [Fact]
     public void Find_RampStepWithoutRate_FindsNothing() => Assert.Null(ScenarioDefinition.Find("F1-RAMP"));
+
+    [Fact]
+    public void Find_J1_IsTheNominalLoadForADayWithReadsAndNoSessionOpens()
+    {
+        var day = ScenarioDefinition.Find("J1")!;
+
+        Assert.Equal(17m, day.EventsPerSecond);
+        Assert.Equal(TimeSpan.FromHours(24), day.Duration);
+        Assert.Equal(TimeSpan.FromMinutes(5), day.WarmUp);
+        Assert.Equal(1.7m, day.AvailabilityRate);
+        Assert.Equal(0m, day.SessionOpenRate);
+    }
 
     [Theory]
     [InlineData("E1", 8.5)]

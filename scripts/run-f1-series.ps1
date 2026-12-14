@@ -1,21 +1,26 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-    A series of F1 drains in interleaved order, each on a freshly restored day1 (guide F5, step 8d; decision F5-F1-REP).
+    A series of F1 drains in interleaved order, each on a freshly restored day1 (guide F5, step 8d; decisions F5-F1-REP
+    and F6-RAMP).
 .DESCRIPTION
     ALL DATA OF VARIANT H IS DELETED, once per run. The series starts with one warm-up drain, which is not counted, and
-    then runs 1, 2, 4, 4, 2, 1, 2, 4, 1 consumers: three blocks that hold each number of consumers once. Every other run
-    counts; a run that fails is listed as failed and the series goes on. The manifest in results/raw/f1/ names the
+    then runs five blocks that hold each number of consumers once: 1-2-4, 4-2-1, 2-4-1, 4-1-2, 2-1-4. Every other run
+    counts; a run that fails is listed as failed and the series goes on. The manifest beside the results names the
     result file of every run and gives, from those files, the median throughput of each n, the efficiency
     T_n / (n * T_1) from the medians and the efficiency of each block.
-    About two hours. Nothing else should be running on the machine.
+    About three hours and a half. Nothing else should be running on the machine.
 .EXAMPLE
     powershell -File scripts/run-f1-series.ps1
 #>
 [CmdletBinding()]
 param(
     # F5-F1-REP2: the size of the backlog of every run, the warm-up included.
-    [ValidateRange(3000, 60000)] [int] $Backlog = 60000
+    [ValidateRange(3000, 60000)] [int] $Backlog = 60000,
+    # For rehearsals: the first n blocks only.
+    [ValidateRange(1, 5)] [int] $Blocks = 5,
+    # scripts/run-scenario.ps1 gives each series its own folder.
+    [string] $OutputDirectory
 )
 
 $ErrorActionPreference = 'Stop'
@@ -23,16 +28,17 @@ Set-StrictMode -Version Latest
 
 $root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
 $compose = Join-Path $root 'deploy\compose.h.yml'
-$outputDirectory = Join-Path $root 'results\raw\f1'
+if (-not $OutputDirectory) { $OutputDirectory = Join-Path $root 'results\raw\f1' }
 New-Item -ItemType Directory -Force $outputDirectory | Out-Null
-$order = @(1, 2, 4, 4, 2, 1, 2, 4, 1)
+# F6-RAMP (90a): the order is fixed.
+$order = @(@(1, 2, 4, 4, 2, 1, 2, 4, 1, 4, 1, 2, 2, 1, 4)[0..(3 * $Blocks - 1)])
 
 function Invoke-Drain([int] $Consumers, [switch] $WarmUp) {
     $known = @(Get-ChildItem $outputDirectory -Filter 'drain-*.json' | ForEach-Object { $_.Name })
     & docker compose -f $compose stop api workers-1 workers-2 workers-3 workers-4 | Out-Null
-    & powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset day1 | Out-Host
+    & powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset day1 -OutputDirectory $outputDirectory | Out-Host
     if ($LASTEXITCODE -ne 0) { return $null }
-    $arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-f1.ps1'), '-Consumers', $Consumers, '-Backlog', $Backlog)
+    $arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-f1.ps1'), '-Consumers', $Consumers, '-Backlog', $Backlog, '-OutputDirectory', $outputDirectory)
     if ($WarmUp) { $arguments += '-WarmUp' }
     & powershell @arguments | Out-Host
     if ($LASTEXITCODE -ne 0) { return $null }
@@ -76,7 +82,7 @@ $efficiency = [ordered]@{}
 foreach ($n in 2, 4) {
     if ($medians.Contains('1') -and $medians.Contains("$n")) { $efficiency["$n"] = [Math]::Round($medians["$n"] / ($n * $medians['1']), 3) }
 }
-$blocks = foreach ($block in 1..3) {
+$perBlock = foreach ($block in 1..$Blocks) {
     $inBlock = @{}
     $good | Where-Object { $_.block -eq $block } | ForEach-Object { $inBlock[[int]$_.consumers] = [double]$_.messagesPerSecond }
     $entry = [ordered]@{ block = $block }
@@ -97,7 +103,7 @@ $series = [ordered]@{
     runs                  = $runs.ToArray()
     medianMessagesPerSecond = $medians
     efficiencyFromMedians = $efficiency
-    efficiencyPerBlock    = @($blocks)
+    efficiencyPerBlock    = @($perBlock)
 }
 $output = Join-Path $outputDirectory "series-$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ')).json"
 [IO.File]::WriteAllText($output, ($series | ConvertTo-Json -Depth 4), (New-Object Text.UTF8Encoding($false)))

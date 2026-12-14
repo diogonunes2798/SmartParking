@@ -22,12 +22,12 @@
     # Short rehearsal of E1.
     powershell -File scripts/run-load.ps1 -Scenario E1 -DurationSeconds 60 -WarmUpSeconds 10 -LatePerMille 0
 .EXAMPLE
-    # One step of the ramp of F1 (scripts/run-ramp.ps1 runs them all).
+    # One step of the ramp of F1 (scripts/run-scenario.ps1 -Scenario F1-RAMP runs them all).
     powershell -File scripts/run-load.ps1 -Scenario F1-RAMP -Rate 170 -Seed 20261301
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3', 'F1-BACKLOG', 'F1-RAMP')] [string] $Scenario,
+    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3', 'F1-BACKLOG', 'F1-RAMP', 'J1')] [string] $Scenario,
     # Sensor deliveries per second of a ramp step; only F1-RAMP takes it.
     [ValidateRange(1, 5000)] [int] $Rate,
     [int] $Seed = 20261204,   # never the datasets' own seed, 20261203: the event ids would repeat the history's
@@ -38,6 +38,8 @@ param(
     [ValidateRange(0, 1000)] [int] $LatePerMille,
     [ValidateSet('H', 'VPG', 'VMG')] [string] $Variant = 'H',
     [ValidateSet('formative', 'summative')] [string] $Kind = 'formative',
+    # The connections of the databases, into -connections.json (scripts/connection-sampler.ps1, F6-READS).
+    [switch] $SampleConnections,
     [string] $OutputDirectory
 )
 
@@ -76,7 +78,7 @@ $name = [IO.Path]::GetFileName($output)
 # and a free slot, which the API does not list: the ids are read from the restored dataset, in a fixed order, into a file beside
 # the result. Ids only, no personal data.
 $poolArguments = @()
-if ($Scenario -in 'E2', 'E3', 'F1-RAMP') {
+if ($Scenario -in 'E2', 'E3', 'F1-RAMP', 'J1') {
     $sql = @'
 WITH v AS (
   SELECT ve.user_id, ve.id AS vehicle_id, row_number() OVER (ORDER BY ve.id) AS n
@@ -122,14 +124,17 @@ if ($Scenario -eq 'F1-BACKLOG') {
 . (Join-Path $PSScriptRoot 'queue-sampler.ps1')
 . (Join-Path $PSScriptRoot 'profiling.ps1')
 . (Join-Path $PSScriptRoot 'metrics.ps1')
+. (Join-Path $PSScriptRoot 'connection-sampler.ps1')
 # The whole run, warm-up included (F5-PROFILE).
 Start-Profiling $root $Variant
 $sampler = if ($Variant -eq 'H') { Start-QueueSampler $root }
+$connections = if ($SampleConnections) { Start-ConnectionSampler $root $Variant }
 try {
     & docker @arguments
     $loadExit = $LASTEXITCODE
     if (Test-Path $output) {
         if ($Variant -eq 'H') { Wait-QueueEmpty $sampler }
+        if ($connections) { Save-Connections $connections (Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-connections.json") $name }
         $profileFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-profile.json"
         Save-Profile $root $profileFile $name $Variant
         $loadEnd = [string](Get-Content $output -Raw | ConvertFrom-Json).lastEventSentAtUtc
@@ -171,5 +176,6 @@ try {
 }
 finally {
     if ($sampler) { Remove-QueueSampler $sampler }
+    if ($connections) { Remove-ConnectionSampler $connections }
 }
 exit $loadExit

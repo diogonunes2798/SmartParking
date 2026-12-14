@@ -25,18 +25,19 @@ internal sealed record ScenarioDefinition(
 
     public static readonly TimeSpan DefaultWarmUp = TimeSpan.FromMinutes(5);
 
-    /// <summary>One step of the arrival-rate staircase of F1 (F5-F1-RAMP); the only scenario whose rate the caller gives.</summary>
+    /// <summary>One step of the arrival-rate staircase of F1 (F5-F1-RAMP, F6-RAMP): its own run, so it warms up like any other.</summary>
     public const string RampId = "F1-RAMP";
 
     private static readonly TimeSpan RampStepDuration = TimeSpan.FromMinutes(2);
-    private static readonly TimeSpan RampStepWarmUp = TimeSpan.FromSeconds(30);
 
     public static ScenarioDefinition? Find(string id, decimal? rampRate = null) => id switch
     {
-        RampId when rampRate is { } rate => new ScenarioDefinition(RampId, rate, RampStepDuration, RampStepWarmUp, MixAvailability, MixSessionOpens),
+        RampId when rampRate is { } rate => new ScenarioDefinition(RampId, rate, RampStepDuration, DefaultWarmUp, MixAvailability, MixSessionOpens),
         "E1" => new ScenarioDefinition("E1", NominalRate / 2, TimeSpan.FromMinutes(30), DefaultWarmUp),
         "E2" => new ScenarioDefinition("E2", NominalRate, TimeSpan.FromHours(1), DefaultWarmUp, MixAvailability, MixSessionOpens),
         "E3" => new ScenarioDefinition("E3", NominalRate * 10, TimeSpan.FromMinutes(15), DefaultWarmUp, MixAvailability, MixSessionOpens),
+        // The day of J1 (F6-J1): the nominal load with the reads of E2, and no session opens, which would run out of free slots.
+        "J1" => new ScenarioDefinition("J1", NominalRate, TimeSpan.FromHours(24), DefaultWarmUp, MixAvailability),
         // Not a measurement: fills stream:occupancy while the workers are stopped, for the drain of F1 (F5-F1).
         "F1-BACKLOG" => new ScenarioDefinition("F1-BACKLOG", BacklogRate, TimeSpan.FromSeconds(100), TimeSpan.Zero),
         _ => null,
