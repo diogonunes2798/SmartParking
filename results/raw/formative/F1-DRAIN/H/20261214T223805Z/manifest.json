@@ -1,0 +1,72 @@
+{
+    "scenario":  "F1-DRAIN",
+    "variant":  "H",
+    "kind":  "formative",
+    "repetition":  1,
+    "attempt":  1,
+    "commit":  "8f998c385a8fba1f64516c03cc37bf484f821ab8",
+    "dataset":  "day1",
+    "overrides":  [
+                      "Blocks",
+                      "Backlog"
+                  ],
+    "startedAtUtc":  "2026-12-14T22:38:07.1207228+00:00",
+    "finishedAtUtc":  "2026-12-14T22:56:12.2781118+00:00",
+    "valid":  true,
+    "failedRuns":  0,
+    "series":  "series-20261214T225612Z.json",
+    "efficiencyFromMedians":  {
+                                  "2":  0.682,
+                                  "4":  0.317
+                              },
+    "versions":  {
+                     "dockerServer":  "29.9.3",
+                     "dockerCpus":  12,
+                     "dockerMemory":  18858844160,
+                     "dotnetSdk":  "10.0.404",
+                     "hostSystem":  "Microsoft Windows NT 10.0.26300.0"
+                 },
+    "composeFiles":  {
+                         "compose.h.yml":  "4638fc07b09698d6f2a6d3d6048ae52db95a9c943049390c7ff265ac6e544228",
+                         "compose.observability.yml":  "60f83da49254bd8fb4456b4768c24c5a24a2d25373977898cee5c1b6fdb7060b"
+                     },
+    "files":  {
+                  "day1-restore-20261214T224023130Z.json":  "b6e8e8b8d0ca547a0cfdd4da61ef08276375daa5025273e6872759633fe32912",
+                  "day1-restore-20261214T224455283Z.json":  "2602c62199e8dc46a76861e71436c0c913019b767785b03821b4aeb7f3259067",
+                  "day1-restore-20261214T224931797Z.json":  "f3b1f37f6419b0f7bf705a6ce15307c239dceb25d89a089fb55f92b0840bf879",
+                  "day1-restore-20261214T225406695Z.json":  "373e20bb6aebd44655f3a05fc39e5efdae189e3d4b6b664c802f0a2807c5b818",
+                  "drain-1-20261214T224659Z.json":  "b9b40a97b7474a661ee3d1e5e8978ed49140c072fde3267fbba6e632d46a5785",
+                  "drain-2-20261214T225133Z.json":  "ac474b5bef84089fdd3c02f0311b3600f5a8139df360183528e09d8e81969c67",
+                  "drain-4-20261214T225610Z.json":  "7bce30bc1b40e4548c69d3f90000c579eea0e2b305df044d5ff32d1c8258fbf2",
+                  "drain-warmup-1-20261214T224223Z.json":  "6b54859451708f99182b95a3f901b1519a9e3518c88a115e2f7b0abfa4a1a665",
+                  "F1-BACKLOG-20261214T224027Z.json":  "ddefa89fd73a829caa5f95c28a16aa0c90ca654b872ec210a250e3974f0da54f",
+                  "F1-BACKLOG-20261214T224027Z-nbomber/nbomber_report_2026-12-14--22-41-59.csv":  "937be695007ec1390b1556829d86277b0c163189ebe8ebb940d9d86f42d87ae7",
+                  "F1-BACKLOG-20261214T224027Z-nbomber/nbomber_report_2026-12-14--22-41-59.html":  "abf2a966c91f2ef4e33880ba095c54be3b38718b74069a7356f6669440ba3dac",
+                  "F1-BACKLOG-20261214T224027Z-nbomber/nbomber_report_2026-12-14--22-41-59.md":  "aae45c80b7998a070b2961c68246e422e12d122320a9345b4a8b518b72dbaea3",
+                  "F1-BACKLOG-20261214T224027Z-nbomber/nbomber_report_2026-12-14--22-41-59.txt":  "e377916227f7e77188f0125df82179cd9fec6409b32476d8e805919017ebd584",
+                  "F1-BACKLOG-20261214T224027Z-nbomber/nbomber-log-2026-12-14_22-41-34.txt":  "f70310d3be567795083a16c24f009e1032b1921f70ec34ad35997e2857a97e99",
+                  "F1-BACKLOG-20261214T224459Z.json":  "84e8b4de6511682a63cd0e9d05b09d8145e885317899a885b699c0f3a874feaa",
+                  "F1-BACKLOG-20261214T224459Z-nbomber/nbomber_report_2026-12-14--22-46-32.csv":  "6e3a1636d60a855db107e34ac729c4a175007227d58684db51286d26b1e33c36",
+                  "F1-BACKLOG-20261214T224459Z-nbomber/nbomber_report_2026-12-14--22-46-32.html":  "357bbf5fc41368ad8d0c452d00f1317f8a0ac369126d8156c4b548542368ff2d",
+                  "F1-BACKLOG-20261214T224459Z-nbomber/nbomber_report_2026-12-14--22-46-32.md":  "7a476e38f4f818770765cfa21f90528cd03050ee1f7cc44f51d50da9ac3cdca4",
+                  "F1-BACKLOG-20261214T224459Z-nbomber/nbomber_report_2026-12-14--22-46-32.txt":  "c92dfb764a76d7ee8686f622fcbe8d1d6d049237c3f3b887866a6fedd7e18eb6",
+                  "F1-BACKLOG-20261214T224459Z-nbomber/nbomber-log-2026-12-14_22-46-07.txt":  "f628b79a75336bae9848614eadf75ea88ce59cb6b43e17a0ad459d546cc91837",
+                  "F1-BACKLOG-20261214T224935Z.json":  "3c6593dcecdddd84afee82ae3c00a1d77c9fe80ddda084647e16d1f43a844a3b",
+                  "F1-BACKLOG-20261214T224935Z-nbomber/nbomber_report_2026-12-14--22-51-08.csv":  "daac17a691cbd95886e3ed2e4a50e096b324da87c5abbac868816fae64835e0c",
+                  "F1-BACKLOG-20261214T224935Z-nbomber/nbomber_report_2026-12-14--22-51-08.html":  "f90d3d690783a76c056f9ce874671f0e8fab001a2b516448199c0225f0bec93f",
+                  "F1-BACKLOG-20261214T224935Z-nbomber/nbomber_report_2026-12-14--22-51-08.md":  "1ca3cf0e8927c357a705e439aa2b71bda44dc10e2769398040a372a0c52bf3c3",
+                  "F1-BACKLOG-20261214T224935Z-nbomber/nbomber_report_2026-12-14--22-51-08.txt":  "c8a88ceb61d1fa89bb1633aef877beabea29da4f655b913952da93c99b0fc123",
+                  "F1-BACKLOG-20261214T224935Z-nbomber/nbomber-log-2026-12-14_22-50-43.txt":  "dd4391b559731e91111fa85117ac68d66f37620d8c64113ac394c229913eeceb",
+                  "F1-BACKLOG-20261214T225410Z.json":  "4429be53603f3380689cbc5f49639f0bb524fa937fd5f6d606173b30f4516634",
+                  "F1-BACKLOG-20261214T225410Z-nbomber/nbomber_report_2026-12-14--22-55-43.csv":  "43179c9a57d875c83d9dde82d994ae2d39cfc5e6468259d49ee8aa8baf0c554d",
+                  "F1-BACKLOG-20261214T225410Z-nbomber/nbomber_report_2026-12-14--22-55-43.html":  "22ec6cc612be09a2d61ea7bc7990caff01427f47791a7ad805da0986d9e08762",
+                  "F1-BACKLOG-20261214T225410Z-nbomber/nbomber_report_2026-12-14--22-55-43.md":  "8359029dc935d09697dcd3d98f20154672aa40f33cdeb9edd22baf6816e73164",
+                  "F1-BACKLOG-20261214T225410Z-nbomber/nbomber_report_2026-12-14--22-55-43.txt":  "34f2b6b1ba4e33c34a8d271f17760266c606f1920e5a86dc9090848a9d52d66e",
+                  "F1-BACKLOG-20261214T225410Z-nbomber/nbomber-log-2026-12-14_22-55-18.txt":  "bdd8dfe5d9da917ba5b812914e8dfb7dbc4f429b5b5ee11d06fceaac6a04f9fb",
+                  "profile-drain-1-20261214T224659Z.json":  "09fa696fc2fceb55c442f395b4bee6367dd7993a4589fb3bced2459292e186ae",
+                  "profile-drain-2-20261214T225133Z.json":  "5be9fa257e7346f268aca119c556febeb64d513e1f73d411bae6f99149c351c4",
+                  "profile-drain-4-20261214T225610Z.json":  "238f4b9bc126a9c563201d6204e52e8d39be5e3f86a1350d4ac1e26e849ba4aa",
+                  "profile-drain-warmup-1-20261214T224223Z.json":  "4bc000a962190c696e62e93127e30a0e62dc54749ab908a76bb49d38b376f130",
+                  "series-20261214T225612Z.json":  "8fb2d3074d2fac8d8bc762f80bcb4d492a706c7819aef6180df60e9967d370b1"
+              }
+}

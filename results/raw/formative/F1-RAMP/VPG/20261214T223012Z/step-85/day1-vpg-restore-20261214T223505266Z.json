@@ -1,0 +1,18 @@
+{
+    "dataset":  "day1",
+    "variant":  "VPG",
+    "commit":  "8f998c385a8fba1f64516c03cc37bf484f821ab8",
+    "uncommittedChanges":  false,
+    "restoredAtUtc":  "2026-12-14T22:35:05.2570509+00:00",
+    "snapshotTakenAtUtc":  "2026-12-12T10:01:12.5326845+00:00",
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "clockOffset":  "-8.16:34:52",
+    "clockLog":  "Clock offset: -8.16:34:52.",
+    "contentIdentical":  true,
+    "secondsToCheckCopies":  5.3,
+    "secondsToRestoreVolumes":  14.8,
+    "secondsToStartEngines":  10,
+    "secondsToDigest":  11.7,
+    "secondsToStartApplication":  12.4,
+    "secondsTotal":  55.7
+}

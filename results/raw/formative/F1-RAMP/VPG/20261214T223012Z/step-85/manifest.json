@@ -1,0 +1,201 @@
+{
+    "scenario":  "F1-RAMP",
+    "variant":  "VPG",
+    "kind":  "formative",
+    "repetition":  1,
+    "attempt":  1,
+    "seed":  20272101,
+    "commit":  "8f998c385a8fba1f64516c03cc37bf484f821ab8",
+    "evalV1Commit":  null,
+    "dataset":  "day1",
+    "overrides":  [
+                      "DurationSeconds",
+                      "WarmUpSeconds",
+                      "Rates"
+                  ],
+    "startedAtUtc":  "2026-12-14T22:34:06.7586776+00:00",
+    "finishedAtUtc":  "2026-12-14T22:37:54.6538310+00:00",
+    "loadExitCode":  0,
+    "valid":  true,
+    "criteriaMet":  true,
+    "integrityPassed":  true,
+    "validity":  [
+                     {
+                         "name":  "eventsSentOfTheTargetRate",
+                         "limit":  "within 1 %",
+                         "value":  85.137,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "generatorCpuCores",
+                         "limit":  "\u003c= 1.6",
+                         "value":  0.093,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "containers",
+                         "limit":  "none stopped, restarted or out of memory",
+                         "value":  "",
+                         "passed":  true
+                     },
+                     {
+                         "name":  "metricsRecorded",
+                         "limit":  "present",
+                         "value":  true,
+                         "passed":  true
+                     }
+                 ],
+    "criteria":  [
+                     {
+                         "name":  "availabilityP95Ms",
+                         "limit":  "\u003c 200",
+                         "value":  2.32,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "sessionWriteP95Ms",
+                         "limit":  "\u003c 2000",
+                         "value":  12.78,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "lowestShareVisibleWithin1s",
+                         "limit":  "\u003e= 0.95",
+                         "value":  null,
+                         "passed":  true,
+                         "applicable":  false,
+                         "reason":  "The state is committed with the event, before the 202, so there is no window to measure (decision 61a); the integrity check compares the state with the events."
+                     },
+                     {
+                         "name":  "unanswered",
+                         "limit":  "0",
+                         "value":  0,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "notAsExpected",
+                         "limit":  "0",
+                         "value":  0,
+                         "passed":  true
+                     }
+                 ],
+    "recorded":  [
+
+                 ],
+    "integrity":  [
+                      {
+                          "check":  "storedEvents",
+                          "expected":  7702,
+                          "actual":  7702,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "rejectedEvents",
+                          "expected":  44,
+                          "actual":  44,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "openedSessions",
+                          "expected":  78,
+                          "actual":  78,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "pendingEvents",
+                          "expected":  null,
+                          "actual":  null,
+                          "passed":  true,
+                          "applicable":  false,
+                          "reason":  "V-PG and V-MG have no outbox, no pending flag, no stream and no Redis state (decision Q1)."
+                      },
+                      {
+                          "check":  "unpublishedOutbox",
+                          "expected":  null,
+                          "actual":  null,
+                          "passed":  true,
+                          "applicable":  false,
+                          "reason":  "V-PG and V-MG have no outbox, no pending flag, no stream and no Redis state (decision Q1)."
+                      },
+                      {
+                          "check":  "unreadMessages",
+                          "expected":  null,
+                          "actual":  null,
+                          "passed":  true,
+                          "applicable":  false,
+                          "reason":  "V-PG and V-MG have no outbox, no pending flag, no stream and no Redis state (decision Q1)."
+                      },
+                      {
+                          "check":  "slotsCompared",
+                          "expected":  5000,
+                          "actual":  5000,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "slotsWhoseStateDiffers",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "availabilityCountersThatDiffer",
+                          "expected":  null,
+                          "actual":  null,
+                          "passed":  true,
+                          "applicable":  false,
+                          "reason":  "Availability is counted per query from the slot states (decision 49a): there are no counters to compare."
+                      },
+                      {
+                          "check":  "containersStoppedRestartedOrOutOfMemory",
+                          "expected":  "",
+                          "actual":  "",
+                          "passed":  true
+                      }
+                  ],
+    "images":  {
+                   "postgres-primary":  {
+                                            "image":  "postgis/postgis:18-3.7@sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf",
+                                            "id":  "sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf"
+                                        },
+                   "postgres-replica":  {
+                                            "image":  "postgis/postgis:18-3.7@sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf",
+                                            "id":  "sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf"
+                                        },
+                   "api":  {
+                               "image":  "parking-api:local",
+                               "id":  "sha256:4714aa5da621023419e769688427a3e68d388af6aa0aae43c5ef52e868c00c5c"
+                           },
+                   "workers-1":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:81e74d972c6b03fd78550dbcb6a7ab26947df6dadbbea43b781e83bbf0e2d3a7"
+                                 },
+                   "loadgen":  {
+                                   "image":  "parking-loadgen:local",
+                                   "id":  "sha256:67c9d87340a2453bd64689919bbc5020c7a4e6d76d7a217a5d55f03408ce64c6"
+                               }
+               },
+    "versions":  {
+                     "dockerServer":  "29.9.3",
+                     "dockerCpus":  12,
+                     "dockerMemory":  18858844160,
+                     "dotnetSdk":  "10.0.404",
+                     "hostSystem":  "Microsoft Windows NT 10.0.26300.0"
+                 },
+    "composeFiles":  {
+                         "compose.vpg.yml":  "a80081ae14631e06c2dfb08906013f3b0d9e8c95f3a55782baba38f057ebe4e4",
+                         "compose.observability.yml":  "60f83da49254bd8fb4456b4768c24c5a24a2d25373977898cee5c1b6fdb7060b"
+                     },
+    "files":  {
+                  "day1-vpg-restore-20261214T223505266Z.json":  "51967b1cd2b4e90fa0a06499e954b84a16531ebcd6d94e63c1e3cde8c18c9ae3",
+                  "F1-RAMP-20261214T223507Z.json":  "ea42e199766bb45a8ccfc851f8239b9aa6ccf52a641ac4df354074db9685b624",
+                  "F1-RAMP-20261214T223507Z-metrics.json":  "4e2c7318a0c17ef88b9e777272df1d7402ea48515a4069588c126707ea2f5ecf",
+                  "F1-RAMP-20261214T223507Z-nbomber/nbomber_report_2026-12-14--22-37-49.csv":  "a18aa19003d70109704db57bf1bce347fb81817bbb251c1d40185cc773c42a43",
+                  "F1-RAMP-20261214T223507Z-nbomber/nbomber_report_2026-12-14--22-37-49.html":  "91de1ccc81e29242f1d17b262938ff148367d7109dd8cd1b82de4dc8ae374c8e",
+                  "F1-RAMP-20261214T223507Z-nbomber/nbomber_report_2026-12-14--22-37-49.md":  "e73f1ca49166efd1269a85ad1fb7d0e8ea36f2e1829510b898454d9fd2538912",
+                  "F1-RAMP-20261214T223507Z-nbomber/nbomber_report_2026-12-14--22-37-49.txt":  "138def89c0181645cfe54abc16ff4924ea57753db5e76268c23443dd40f58fa5",
+                  "F1-RAMP-20261214T223507Z-nbomber/nbomber-log-2026-12-14_22-36-14.txt":  "9913fa31c7d0af7d6d9adfe55212800985d69a02a6b24e98b20fdd9ff45d97b6",
+                  "F1-RAMP-20261214T223507Z-pool.tsv":  "e1850e372911e3b6f8cf29cb70566715bff337a60c9da2044c4860324ae06b3e",
+                  "F1-RAMP-20261214T223507Z-profile.json":  "34d571b21a84fa986e4b468e921bfdf92033d9ca991d860316739cb8b526e17f",
+                  "F1-RAMP-20261214T223507Z-queue.json":  "356be697973e9c643a0a2d58e2fbe15cda21e8cee070ae9babee33530a0c7ab4"
+              }
+}

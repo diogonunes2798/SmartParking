@@ -433,14 +433,15 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
 
   **Antes de criar a `eval-v1`** (F5-CLOSE; depois da etiqueta, qualquer destas alterações obriga a registar a razão e repetir execuções):
   - [ ] repor os 24 GiB no anfitrião e repetir `scripts/check-capacity.ps1` (F5-HOST-RAM); retirar a nota dos 32 GiB da secção 5.9;
-  - [ ] juntar a rampa e o F1 por escoamento ao `scripts/run-scenario.ps1` (31a);
-  - [ ] definir o ponto de saturação (K1, HP7b);
+  - [x] juntar a rampa e o F1 por escoamento ao `scripts/run-scenario.ps1` (31a; ensaiado a 14/12, F6-SCRIPTS);
+  - [x] definir o ponto de saturação (K1, HP7b): 84a, 87a e 91a (F6-RAMP, F6-RAMP2);
   - [ ] diagnosticar ou declarar o atraso da rampa a 340 eventos/s;
   - [ ] repartição final do Q9 (fixada no passo 8; a H mantém contenção de CPU nos nós MongoDB em carga, ver F6-Q9 e F6-IDLE) e paridade da ligação de leituras na V-PG e na V-MG (inspeção feita, F6-READS; falta medir as ligações com `pg_stat_activity` e o *pool* do MongoDB num E3 completo e a 340/s; nessa reavaliação registar também o tempo estrangulado absoluto, 82a);
   - [ ] medir as ligações ao PostgreSQL também na H, contra `max_connections` 100 (API e 4 *workers*, *pools* de 100 cada; F6-READS);
   - [ ] confirmar que o `workers-1` da H (0,45 vCPU) não limita a agregação e o ciclo de vida, por exemplo com `run-j1-short.ps1`, para o J1 não ficar desfavorável à H;
   - [ ] reconstruir o `day1` e o `days120` das três variantes com o mesmo *commit* da semente e comparar as contagens de entidades e de eventos;
-  - [ ] `run-j1-short.ps1` passa o `--clock-offset` ao `send` (necessário para o J1 sobre os 120 dias).
+  - [x] `run-j1-short.ps1` passa o `--clock-offset` ao `send` (ensaiado com deslocamento zero);
+  - [ ] *script* do J1 sumativo sobre o `days120` (92a, 93a);
   - [ ] diagnosticar os 500 intermitentes na criação de dados da V-MG com o registo do servidor ou, se não se reproduzirem, declará-los na tese (F6-FLAKY, 83a);
 
 **Saída:** testes comuns verdes nas três variantes; etiqueta `eval-v1`.

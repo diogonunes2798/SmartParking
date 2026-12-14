@@ -1,0 +1,250 @@
+{
+    "scenario":  "F1-drain",
+    "kind":  "formative",
+    "commit":  "8f998c385a8fba1f64516c03cc37bf484f821ab8",
+    "uncommittedChanges":  false,
+    "consumers":  4,
+    "backlogAsked":  6000,
+    "backlogFound":  6201,
+    "messagesPerSecond":  1027.7,
+    "window":  {
+                   "fromSeconds":  6.627,
+                   "fromRemaining":  4601,
+                   "toSeconds":  11.104,
+                   "toRemaining":  0
+               },
+    "domainBacklog":  {
+                          "configuration":  0,
+                          "revenue":  0
+                      },
+    "cpu":  [
+                {
+                    "service":  "redis-primary",
+                    "quotaCores":  0.25,
+                    "usedCores":  0.104,
+                    "throttledPeriods":  0.171
+                },
+                {
+                    "service":  "redis-replica",
+                    "quotaCores":  0.2,
+                    "usedCores":  0.031,
+                    "throttledPeriods":  0.095
+                },
+                {
+                    "service":  "mongo1",
+                    "quotaCores":  1.04999,
+                    "usedCores":  0.06,
+                    "throttledPeriods":  0
+                },
+                {
+                    "service":  "mongo2",
+                    "quotaCores":  1.04999,
+                    "usedCores":  0.039,
+                    "throttledPeriods":  0
+                },
+                {
+                    "service":  "mongo3",
+                    "quotaCores":  1.04999,
+                    "usedCores":  0.029,
+                    "throttledPeriods":  0
+                },
+                {
+                    "service":  "postgres-primary",
+                    "quotaCores":  0.6,
+                    "usedCores":  0.027,
+                    "throttledPeriods":  0.167
+                },
+                {
+                    "service":  "workers-1",
+                    "quotaCores":  0.25,
+                    "usedCores":  0.066,
+                    "throttledPeriods":  0.05
+                },
+                {
+                    "service":  "workers-2",
+                    "quotaCores":  0.25,
+                    "usedCores":  0.057,
+                    "throttledPeriods":  0.051
+                },
+                {
+                    "service":  "workers-3",
+                    "quotaCores":  0.25,
+                    "usedCores":  0.067,
+                    "throttledPeriods":  0.15
+                },
+                {
+                    "service":  "workers-4",
+                    "quotaCores":  0.25,
+                    "usedCores":  0.054,
+                    "throttledPeriods":  0.025
+                }
+            ],
+    "ingestion":  {
+                      "messagesAtLoadEnd":  6201,
+                      "secondsToSettle":  0,
+                      "redisBeforeLoad":  {
+                                              "at":  1797288849.625,
+                                              "total_commands_processed":  141073,
+                                              "eventloop_cycles":  2487,
+                                              "eventloop_duration_sum":  2283556,
+                                              "eventloop_duration_cmd_sum":  1749703
+                                          },
+                      "redisAfterSettle":  {
+                                               "at":  1797288949.013,
+                                               "total_commands_processed":  147430,
+                                               "eventloop_cycles":  7947,
+                                               "eventloop_duration_sum":  23012593,
+                                               "eventloop_duration_cmd_sum":  1819976
+                                           },
+                      "latency":  {
+                                      "latest":  [
+                                                     "aof-write",
+                                                     "1797288935",
+                                                     "3",
+                                                     "60",
+                                                     "aof-write-alone",
+                                                     "1797288935",
+                                                     "3",
+                                                     "60",
+                                                     "aof-fsync-always",
+                                                     "1797288939",
+                                                     "5",
+                                                     "80"
+                                                 ],
+                                      "fsyncAlways":  [
+                                                          "1797288918",
+                                                          "16",
+                                                          "1797288919",
+                                                          "16",
+                                                          "1797288920",
+                                                          "14",
+                                                          "1797288921",
+                                                          "17",
+                                                          "1797288922",
+                                                          "80",
+                                                          "1797288923",
+                                                          "12",
+                                                          "1797288924",
+                                                          "10",
+                                                          "1797288925",
+                                                          "12",
+                                                          "1797288926",
+                                                          "9",
+                                                          "1797288927",
+                                                          "66",
+                                                          "1797288928",
+                                                          "22",
+                                                          "1797288929",
+                                                          "77",
+                                                          "1797288930",
+                                                          "14",
+                                                          "1797288931",
+                                                          "9",
+                                                          "1797288932",
+                                                          "56",
+                                                          "1797288933",
+                                                          "25",
+                                                          "1797288934",
+                                                          "39",
+                                                          "1797288935",
+                                                          "16",
+                                                          "1797288936",
+                                                          "9",
+                                                          "1797288937",
+                                                          "76",
+                                                          "1797288938",
+                                                          "9",
+                                                          "1797288939",
+                                                          "5"
+                                                      ]
+                                  }
+                  },
+    "drain":  {
+                  "redisFirst":  {
+                                     "at":  1797288960.442,
+                                     "total_commands_processed":  174287,
+                                     "eventloop_cycles":  8529,
+                                     "eventloop_duration_sum":  25713843,
+                                     "eventloop_duration_cmd_sum":  2132721
+                                 },
+                  "redisLast":  {
+                                    "at":  1797288964.92,
+                                    "total_commands_processed":  194495,
+                                    "eventloop_cycles":  9158,
+                                    "eventloop_duration_sum":  27230491,
+                                    "eventloop_duration_cmd_sum":  2225154
+                                },
+                  "latency":  {
+                                  "latest":  [
+                                                 "aof-write",
+                                                 "1797288961",
+                                                 "4",
+                                                 "4",
+                                                 "aof-write-alone",
+                                                 "1797288961",
+                                                 "4",
+                                                 "4",
+                                                 "aof-fsync-always",
+                                                 "1797288962",
+                                                 "14",
+                                                 "95",
+                                                 "command",
+                                                 "1797288958",
+                                                 "87",
+                                                 "87"
+                                             ],
+                                  "fsyncAlways":  [
+                                                      "1797288957",
+                                                      "4",
+                                                      "1797288958",
+                                                      "95",
+                                                      "1797288959",
+                                                      "39",
+                                                      "1797288960",
+                                                      "75",
+                                                      "1797288961",
+                                                      "76",
+                                                      "1797288962",
+                                                      "14"
+                                                  ]
+                              }
+              },
+    "samples":  [
+                    {
+                        "seconds":  0.391,
+                        "remaining":  6201
+                    },
+                    {
+                        "seconds":  1.204,
+                        "remaining":  6201
+                    },
+                    {
+                        "seconds":  2.009,
+                        "remaining":  6201
+                    },
+                    {
+                        "seconds":  2.804,
+                        "remaining":  6201
+                    },
+                    {
+                        "seconds":  3.609,
+                        "remaining":  6201
+                    },
+                    {
+                        "seconds":  4.82,
+                        "remaining":  6201
+                    },
+                    {
+                        "seconds":  5.711,
+                        "remaining":  6001
+                    },
+                    {
+                        "seconds":  6.627,
+                        "remaining":  4601
+                    },
+                    {
+                        "seconds":  11.104,
+                        "remaining":  0
+                    }
+                ]
+}

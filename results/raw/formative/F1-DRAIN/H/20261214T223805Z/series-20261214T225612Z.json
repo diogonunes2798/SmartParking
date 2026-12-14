@@ -1,0 +1,48 @@
+{
+    "scenario":  "F1-drain-series",
+    "kind":  "formative",
+    "commit":  "8f998c385a8fba1f64516c03cc37bf484f821ab8",
+    "startedAtUtc":  "2026-12-14T22:38:07.4696905+00:00",
+    "endedAtUtc":  "2026-12-14T22:56:12.1699290+00:00",
+    "backlog":  6000,
+    "warmUp":  "drain-warmup-1-20261214T224223Z.json",
+    "runs":  [
+                 {
+                     "position":  1,
+                     "block":  1,
+                     "consumers":  1,
+                     "file":  "drain-1-20261214T224659Z.json",
+                     "messagesPerSecond":  811.36
+                 },
+                 {
+                     "position":  2,
+                     "block":  1,
+                     "consumers":  2,
+                     "file":  "drain-2-20261214T225133Z.json",
+                     "messagesPerSecond":  1107.02
+                 },
+                 {
+                     "position":  3,
+                     "block":  1,
+                     "consumers":  4,
+                     "file":  "drain-4-20261214T225610Z.json",
+                     "messagesPerSecond":  1027.7
+                 }
+             ],
+    "medianMessagesPerSecond":  {
+                                    "1":  811.36,
+                                    "2":  1107.02,
+                                    "4":  1027.7
+                                },
+    "efficiencyFromMedians":  {
+                                  "2":  0.682,
+                                  "4":  0.317
+                              },
+    "efficiencyPerBlock":  [
+                               {
+                                   "block":  1,
+                                   "efficiency2":  0.682,
+                                   "efficiency4":  0.317
+                               }
+                           ]
+}

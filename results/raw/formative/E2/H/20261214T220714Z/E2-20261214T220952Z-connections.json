@@ -1,0 +1,564 @@
+{
+    "run":  "E2-20261214T220952Z.json",
+    "intervalSeconds":  5,
+    "postgres":  {
+                     "maxOpen":  24,
+                     "maxActive":  1,
+                     "limit":  100,
+                     "samples":  [
+                                     {
+                                         "atMs":  1797286196611,
+                                         "open":  5,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286201733,
+                                         "open":  20,
+                                         "active":  1,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286206921,
+                                         "open":  21,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286212014,
+                                         "open":  21,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286217115,
+                                         "open":  21,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286222223,
+                                         "open":  21,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286227312,
+                                         "open":  21,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286232418,
+                                         "open":  21,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286237519,
+                                         "open":  22,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286242618,
+                                         "open":  22,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286247714,
+                                         "open":  22,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286252819,
+                                         "open":  22,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286257915,
+                                         "open":  22,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286263016,
+                                         "open":  22,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286268117,
+                                         "open":  23,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286273216,
+                                         "open":  23,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286278317,
+                                         "open":  23,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286283420,
+                                         "open":  23,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286288517,
+                                         "open":  23,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286293614,
+                                         "open":  23,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286298719,
+                                         "open":  23,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286303821,
+                                         "open":  23,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286308912,
+                                         "open":  23,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286314016,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286319116,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286324221,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286329320,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286334418,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286339513,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286344615,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286349715,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286354812,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286359915,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286365018,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286370114,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286375212,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286380318,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286385416,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286390518,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286395617,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286400714,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286405818,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286410921,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286416015,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     },
+                                     {
+                                         "atMs":  1797286421110,
+                                         "open":  24,
+                                         "active":  0,
+                                         "limit":  100
+                                     }
+                                 ]
+                 },
+    "mongo":  {
+                  "maxOpen":  44,
+                  "maxActive":  12,
+                  "limit":  24025,
+                  "samples":  [
+                                  {
+                                      "atMs":  1797286198734,
+                                      "open":  28,
+                                      "active":  8,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286203752,
+                                      "open":  28,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286208761,
+                                      "open":  29,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286213785,
+                                      "open":  30,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286218801,
+                                      "open":  30,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286223809,
+                                      "open":  30,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286228818,
+                                      "open":  30,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286233829,
+                                      "open":  30,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286238837,
+                                      "open":  30,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286243844,
+                                      "open":  30,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286248852,
+                                      "open":  29,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286253858,
+                                      "open":  29,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286258866,
+                                      "open":  29,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286263874,
+                                      "open":  29,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286268881,
+                                      "open":  30,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286273895,
+                                      "open":  32,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286278903,
+                                      "open":  32,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286283916,
+                                      "open":  32,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286288925,
+                                      "open":  32,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286293932,
+                                      "open":  32,
+                                      "active":  10,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286298942,
+                                      "open":  32,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286303949,
+                                      "open":  33,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286308955,
+                                      "open":  33,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286313962,
+                                      "open":  33,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286318968,
+                                      "open":  33,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286323983,
+                                      "open":  33,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286328991,
+                                      "open":  33,
+                                      "active":  10,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286334007,
+                                      "open":  33,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286339013,
+                                      "open":  34,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286344022,
+                                      "open":  34,
+                                      "active":  10,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286349030,
+                                      "open":  34,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286354038,
+                                      "open":  34,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286359046,
+                                      "open":  36,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286364053,
+                                      "open":  36,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286369060,
+                                      "open":  36,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286374066,
+                                      "open":  36,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286379073,
+                                      "open":  36,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286384078,
+                                      "open":  36,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286389087,
+                                      "open":  36,
+                                      "active":  9,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286394094,
+                                      "open":  44,
+                                      "active":  11,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286399107,
+                                      "open":  44,
+                                      "active":  11,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286404115,
+                                      "open":  44,
+                                      "active":  11,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286409122,
+                                      "open":  44,
+                                      "active":  11,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286414140,
+                                      "open":  44,
+                                      "active":  12,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286419147,
+                                      "open":  44,
+                                      "active":  11,
+                                      "limit":  24025
+                                  },
+                                  {
+                                      "atMs":  1797286424154,
+                                      "open":  44,
+                                      "active":  11,
+                                      "limit":  24025
+                                  }
+                              ]
+              }
+}
