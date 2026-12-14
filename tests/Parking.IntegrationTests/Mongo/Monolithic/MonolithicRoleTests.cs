@@ -13,6 +13,7 @@ namespace Parking.IntegrationTests.Mongo.Monolithic;
 /// authentication: what the role grants does not depend on the replica set (the transactions run in the other tests).
 /// </summary>
 [Trait("Category", "Integration")]
+[Trait("Scenario", "L2")]
 public sealed class MonolithicRoleTests(AuthVmgMongoFixture mongo) : IClassFixture<AuthVmgMongoFixture>
 {
     private static CancellationToken Ct => TestContext.Current.CancellationToken;
