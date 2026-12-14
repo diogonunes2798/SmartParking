@@ -38,8 +38,10 @@ internal sealed class SeederWorld : IAsyncDisposable
 
     /// <param name="now">Where the simulated clock starts; one minute past the window's end by default.</param>
     /// <param name="variant">H, VPG (no MongoDB database is used) or VMG (no PostgreSQL database is created).</param>
+    /// <param name="configure">Replaces services of the tool, to inject a condition the test needs.</param>
     public static async Task<SeederWorld> CreateAsync(
-        PostgresFixture postgres, MongoFixture mongo, DateTimeOffset? now = null, string variant = "H")
+        PostgresFixture postgres, MongoFixture mongo, DateTimeOffset? now = null, string variant = "H",
+        Action<IServiceCollection>? configure = null)
     {
         var name = $"seeder_{Guid.CreateVersion7():N}";
         // A small pool: every test database keeps its own, and the server has 100 connections for the assembly.
@@ -58,7 +60,9 @@ internal sealed class SeederWorld : IAsyncDisposable
             ["Clock:Offset"] = ((now ?? WindowEnd.AddMinutes(1)) - DateTimeOffset.UtcNow).ToString("c"),
         };
         var configuration = new ConfigurationBuilder().AddInMemoryCollection(values).Build();
-        var services = new ServiceCollection().AddSeeder(configuration).BuildServiceProvider(
+        var collection = new ServiceCollection().AddSeeder(configuration);
+        configure?.Invoke(collection);
+        var services = collection.BuildServiceProvider(
             new ServiceProviderOptions { ValidateScopes = true, ValidateOnBuild = true });
         return new SeederWorld(
             variant, services, connectionString is null ? null : NpgsqlDataSource.Create(connectionString), mongo.Client.GetDatabase(name));

@@ -56,9 +56,12 @@ internal sealed class CatalogueSeeder(IServiceScopeFactory scopes, IOccupancyEve
         }
 
         var zones = CatalogueLayout.ZoneIds(options.Seed, options.Zones);
-        var validFrom = new DateTimeOffset(clock.GetUtcNow().Ticks / TimeSpan.TicksPerSecond * TimeSpan.TicksPerSecond, TimeSpan.Zero) + TariffLead;
+        var lastValidFrom = DateTimeOffset.MinValue;
         for (var zone = 0; zone < zones.Count; zone++)
         {
+            // Read at each tariff: the lead must cover one write, not all the zones before it.
+            var validFrom = new DateTimeOffset(clock.GetUtcNow().Ticks / TimeSpan.TicksPerSecond * TimeSpan.TicksPerSecond, TimeSpan.Zero) + TariffLead;
+            lastValidFrom = validFrom;
             var data = new TariffData(zones[zone], validFrom, ValidTo: null, 1.00m + (0.50m * (zone % 3)), 0.50m, 12.00m);
             await ExecuteAsync<CreateTariff, Domain.Tariffs.Tariff>(useCase => useCase.HandleAsync(data, null, cancellationToken));
         }
@@ -66,7 +69,7 @@ internal sealed class CatalogueSeeder(IServiceScopeFactory scopes, IOccupancyEve
         var slotIds = await CreateParksAsync(options, zones, cancellationToken);
         var drivers = await CreateDriversAsync(options, cancellationToken);
 
-        var wait = validFrom - clock.GetUtcNow();
+        var wait = lastValidFrom - clock.GetUtcNow();
         if (wait > TimeSpan.Zero)
         {
             await Task.Delay(wait, clock, cancellationToken);

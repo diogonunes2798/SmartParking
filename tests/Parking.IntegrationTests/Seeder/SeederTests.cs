@@ -57,6 +57,19 @@ public sealed class SeederTests(PostgresFixture postgres, MongoFixture mongo, Re
         Assert.Equal(7L, await world.ScalarAsync<long>("SELECT count(DISTINCT plate_index) FROM core.vehicles"));
     }
 
+    /// <summary>The catalogue must not depend on how long the machine takes to write each tariff.</summary>
+    [Fact]
+    public async Task Catalogue_WithSlowTariffWrites_CreatesEveryTariff()
+    {
+        await using var world = await SeederWorld.CreateAsync(postgres, mongo, configure: SlowTariffWrites.Apply);
+
+        var result = await SeedCatalogueAsync(world);
+
+        Assert.True(result.IsSuccess, result.Error?.Code);
+        Assert.Equal(2L, await world.ScalarAsync<long>("SELECT count(*) FROM core.tariffs"));
+        Assert.Equal(5L, await world.ScalarAsync<long>("SELECT count(*) FROM core.sessions"));
+    }
+
     [Fact]
     public async Task Catalogue_OnAnExistingCatalogue_Refuses()
     {
