@@ -40,6 +40,10 @@ param(
     [ValidateSet('formative', 'summative')] [string] $Kind = 'formative',
     # The connections of the databases, into -connections.json (scripts/connection-sampler.ps1, F6-READS).
     [switch] $SampleConnections,
+    # The simulated instant of the first event (ISO 8601), so that two runs send the same load (J1); default a minute after now.
+    [string] $Start,
+    # No queue sampler and no database profiler, which cost CPU inside the quotas (J1, decision 94).
+    [switch] $NoSampling,
     [string] $OutputDirectory
 )
 
@@ -111,6 +115,7 @@ $arguments = @(
     '--clock-offset', $offset, '--seed', $Seed, '--commit', $commit, '--out', "/results/$name", '--kind', $Kind)
 $arguments += $poolArguments
 if ($PSBoundParameters.ContainsKey('Rate')) { $arguments += @('--rate', $Rate) }
+if ($Start) { $arguments += @('--start', $Start) }
 if ($changes) { $arguments += '--uncommitted' }
 if ($PSBoundParameters.ContainsKey('DurationSeconds')) { $arguments += @('--duration-seconds', $DurationSeconds) }
 if ($PSBoundParameters.ContainsKey('WarmUpSeconds')) { $arguments += @('--warm-up-seconds', $WarmUpSeconds) }
@@ -126,19 +131,19 @@ if ($Scenario -eq 'F1-BACKLOG') {
 . (Join-Path $PSScriptRoot 'metrics.ps1')
 . (Join-Path $PSScriptRoot 'connection-sampler.ps1')
 # The whole run, warm-up included (F5-PROFILE).
-Start-Profiling $root $Variant
-$sampler = if ($Variant -eq 'H') { Start-QueueSampler $root }
+if (-not $NoSampling) { Start-Profiling $root $Variant }
+$sampler = if ($Variant -eq 'H' -and -not $NoSampling) { Start-QueueSampler $root }
 $connections = if ($SampleConnections) { Start-ConnectionSampler $root $Variant }
 try {
     & docker @arguments
     $loadExit = $LASTEXITCODE
     if (Test-Path $output) {
-        if ($Variant -eq 'H') { Wait-QueueEmpty $sampler }
+        if ($sampler) { Wait-QueueEmpty $sampler }
         $profileFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-profile.json"
-        Save-Profile $root $profileFile $name $Variant
+        if (-not $NoSampling) { Save-Profile $root $profileFile $name $Variant }
         $loadEnd = [string](Get-Content $output -Raw | ConvertFrom-Json).lastEventSentAtUtc
         $loadEndMs = [DateTimeOffset]::Parse($loadEnd, [Globalization.CultureInfo]::InvariantCulture).ToUnixTimeMilliseconds()
-        if ($Variant -eq 'H') {
+        if ($sampler) {
             $pendingSamples = Read-QueueSamples $sampler.Mongo
             $streamSamples = Read-QueueSamples $sampler.Redis
             $queue = [ordered]@{
@@ -150,6 +155,9 @@ try {
                 pendingSamples   = $pendingSamples
                 streamSamples    = $streamSamples
             }
+        }
+        elseif ($Variant -eq 'H') {
+            $queue = [ordered]@{ run = $name; commit = $commit; loadEndedAtUtc = $loadEnd; applicable = $false; reason = 'The queue was not sampled (-NoSampling).' }
         }
         else {
             # Q1: the event and the state of its slot are one commit; nothing waits to be projected.
@@ -168,10 +176,10 @@ try {
         $measured = [long](1000 * (Get-Content $output -Raw | ConvertFrom-Json).durationSeconds)
         Save-Metrics (Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-metrics.json") $name ($loadEndMs - $measured) $loadEndMs
         if ($connections) { Save-Connections $connections (Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-connections.json") $name }
-        if ($Variant -eq 'H') {
+        if ($sampler) {
             Write-Host "Queue: at load end $($queue.pending.atLoadEnd), empty after $($queue.pending.secondsToEmpty) s, max $($queue.pending.max) (stream max $($queue.stream.max)). Written $queueFile"
         }
-        else { Write-Host "Queue: not applicable in $Variant (Q1). Written $queueFile" }
+        else { Write-Host "Queue: not recorded ($($queue.reason)) Written $queueFile" }
     }
 }
 finally {

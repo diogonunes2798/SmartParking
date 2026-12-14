@@ -109,7 +109,15 @@ try {
     }
 
     $watch.Restart()
-    Invoke-Compose @('up', '--detach', '--wait') | Out-Null
+    # A MongoDB node still applying the history reports unhealthy and fails "up --wait" (F5-H-7d): try again while it recovers.
+    foreach ($try in 1..10) {
+        try { Invoke-Compose @('up', '--detach', '--wait') | Out-Null; break }
+        catch {
+            if ($try -eq 10) { throw }
+            Write-Host "The stack is not healthy yet (attempt $try of 10); waiting a minute."
+            Start-Sleep -Seconds 60
+        }
+    }
     $phases.secondsToStartApplication = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
 
     # The whole drain, which the snapshot only waits for at the end (accepted option a: the cause is investigated in step 8).

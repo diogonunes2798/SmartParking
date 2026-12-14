@@ -45,8 +45,6 @@ $compose = Join-Path $root 'deploy\compose.h.yml'
 $envFile = Join-Path $root 'deploy\.env'
 $ca = Join-Path $root 'deploy\certs\ca.crt'
 $simulator = Join-Path $root 'tools\Parking.Simulator'
-$services = 'api', 'workers-1', 'workers-2', 'workers-3', 'workers-4', 'postgres-primary', 'postgres-replica',
-    'mongo1', 'mongo2', 'mongo3', 'redis-primary', 'redis-replica'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 
 $rehearsal = [bool]$OutputDirectory
@@ -67,158 +65,7 @@ $oldBefore = $today.AddDays(-90).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'")
 $commit = (& git -C $root rev-parse HEAD)
 $changes = [bool](& git -C $root status --porcelain -- . ':(exclude)results')
 
-function Invoke-Docker([string[]] $Arguments) {
-    # Progress goes to stderr, which 'Stop' would turn into an error; the exit code is the signal.
-    $ErrorActionPreference = 'Continue'
-    $output = & docker compose -f $compose @Arguments
-    if ($LASTEXITCODE -ne 0) { throw "docker compose $($Arguments -join ' ') failed with exit code $LASTEXITCODE." }
-    return $output
-}
-
-function Invoke-Sql([string] $Sql) {
-    # No double quotes in $Sql: Windows PowerShell does not escape them for native programs.
-    $output = Invoke-Docker @('exec', '-T', 'postgres-primary', 'gosu', 'postgres', 'psql', '-d', 'parking', '-v', 'ON_ERROR_STOP=1', '-XtAc', $Sql)
-    return ($output -join "`n").Trim()
-}
-
-function Invoke-Mongo([string] $Script) {
-    # Through a file, so no quoting reaches the shell; the root password stays inside the container.
-    $file = New-TemporaryFile
-    try {
-        [System.IO.File]::WriteAllText($file.FullName, $Script, $utf8)
-        Invoke-Docker @('cp', $file.FullName, 'mongo1:/tmp/j1.js') | Out-Null
-        $command = 'mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt --host localhost -u root -p $MONGO_ROOT_PASSWORD --authenticationDatabase admin --file /tmp/j1.js'
-        $output = Invoke-Docker @('exec', '-T', 'mongo1', 'sh', '-c', $command)
-        return (($output | Where-Object { $_ -like '{*' }) -join '') | ConvertFrom-Json
-    }
-    finally { Remove-Item $file.FullName -ErrorAction SilentlyContinue }
-}
-
-function Get-MongoState([string] $ReceivedSince) {
-    $since = if ($ReceivedSince) { "events.countDocuments({ receivedAt: { `$gte: new Date('$ReceivedSince') } })" } else { '0' }
-    return Invoke-Mongo @"
-const d = db.getSiblingDB('parking');
-const s = d.stats({ scale: 1, freeStorage: 1 });
-const events = d.getCollection('occupancy_events');
-print(JSON.stringify({
-  dataSize: Number(s.dataSize), storageSize: Number(s.storageSize), freeStorageSize: Number(s.freeStorageSize),
-  indexSize: Number(s.indexSize), indexFreeStorageSize: Number(s.indexFreeStorageSize),
-  events: events.countDocuments({}), pending: events.countDocuments({ pending: true }),
-  expiring: events.countDocuments({ expireAt: { `$ne: null } }), receivedSince: $since
-}));
-"@
-}
-
-function Get-DirectoryBytes([string] $Service, [string] $Path) {
-    return [long](((Invoke-Docker @('exec', '-T', $Service, 'du', '-sb', $Path)) -join "`n") -split '\s+')[0]
-}
-
-function Get-Manifest {
-    $json = Invoke-Sql "select coalesce(json_agg(json_build_object('file', file_name, 'count', document_count, 'sha256', sha256, 'state', state) order by created_at), '[]') from analytics.archive_batches"
-    # Assigned first: Windows PowerShell 5.1 emits a JSON array as one object.
-    $parsed = $json | ConvertFrom-Json
-    return @($parsed | ForEach-Object { $_ })
-}
-
-function Get-ArchiveFiles {
-    $sizes = @{}
-    $lines = Invoke-Docker @('exec', '-T', 'workers-1', 'sh', '-c', 'if [ -d /home/app/archive ]; then cd /home/app/archive && find . -type f -printf ''%s %f\n''; fi')
-    foreach ($line in @($lines)) {
-        if ($line) { $size, $name = $line -split ' ', 2; $sizes[$name] = [long]$size }
-    }
-    return $sizes
-}
-
-function Get-Storage {
-    $mongo = Get-MongoState ''
-    $inUse = $mongo.storageSize - $mongo.freeStorageSize + $mongo.indexSize - $mongo.indexFreeStorageSize
-    $postgres = [long](Invoke-Sql "select pg_database_size('parking')")
-    $redis = Get-DirectoryBytes 'redis-primary' '/data'
-    $files = Get-ArchiveFiles
-    $marked = @(Get-Manifest | Where-Object { $_.state -eq 'Marked' })
-    $markedBytes = [long]0
-    foreach ($batch in $marked) { $markedBytes += $files[$batch.file] }
-    return [ordered]@{
-        takenAtUtc = [DateTimeOffset]::UtcNow.ToString('o')
-        primaryTotalBytes = [long]($inUse + $postgres + $redis + $markedBytes)
-        mongoInUseBytes = [long]$inUse
-        mongo = $mongo
-        postgresDatabaseBytes = $postgres
-        redisDataBytes = $redis
-        archive = [ordered]@{ markedFiles = $marked.Count; markedBytes = $markedBytes; filesOnVolume = $files.Count }
-        # Every copy, with oplog, WAL and replicas: the physical total, recorded apart (Q4).
-        volumeBytes = [ordered]@{
-            'postgres-primary' = Get-DirectoryBytes 'postgres-primary' '/var/lib/postgresql'
-            'postgres-replica' = Get-DirectoryBytes 'postgres-replica' '/var/lib/postgresql'
-            mongo1 = Get-DirectoryBytes 'mongo1' '/data/db'
-            mongo2 = Get-DirectoryBytes 'mongo2' '/data/db'
-            mongo3 = Get-DirectoryBytes 'mongo3' '/data/db'
-            'redis-primary' = Get-DirectoryBytes 'redis-primary' '/data'
-            'redis-replica' = Get-DirectoryBytes 'redis-replica' '/data'
-        }
-    }
-}
-
-function Get-CpuMicroseconds {
-    $usage = [ordered]@{}
-    foreach ($service in $services) {
-        $stat = Invoke-Docker @('exec', '-T', $service, 'cat', '/sys/fs/cgroup/cpu.stat')
-        $line = @($stat | Where-Object { $_ -like 'usage_usec *' })[0]
-        $usage[$service] = [long]($line -split ' ')[1]
-    }
-    return $usage
-}
-
-function Get-StartTimes {
-    $times = [ordered]@{}
-    foreach ($service in $services) {
-        $id = (Invoke-Docker @('ps', '-q', $service)) -join ''
-        $times[$service] = (& docker inspect -f '{{.State.StartedAt}} {{.RestartCount}}' $id)
-    }
-    return $times
-}
-
-function Get-OldSummaries {
-    $json = Invoke-Sql "select coalesce(json_agg(t order by t.day), '[]') from (select to_char(period_start at time zone 'UTC', 'YYYY-MM-DD') as day, count(*) as hours, sum(occupied_seconds) as occupied_seconds, sum(transitions) as transitions from analytics.occupancy_hour where period_start < '$oldBefore' group by 1) t"
-    $parsed = $json | ConvertFrom-Json
-    return @($parsed | ForEach-Object { $_ })
-}
-
-function Test-Archive {
-    $manifest = @(Get-Manifest)
-    $temporary = Join-Path ([System.IO.Path]::GetTempPath()) "parking-j1-$([guid]::NewGuid().ToString('N'))"
-    $problems = New-Object System.Collections.Generic.List[string]
-    $ids = New-Object 'System.Collections.Generic.HashSet[string]'
-    $documents = 0
-    try {
-        if ($manifest.Count -gt 0) { Invoke-Docker @('cp', 'workers-1:/home/app/archive', $temporary) | Out-Null }
-        $sha = [System.Security.Cryptography.SHA256]::Create()
-        $pattern = [regex] '"_id"\s*:\s*\{\s*"\$binary"\s*:\s*\{\s*"base64"\s*:\s*"([^"]+)"'
-        foreach ($batch in $manifest) {
-            if ($batch.state -ne 'Marked') { $problems.Add("$($batch.file): state $($batch.state)"); continue }
-            $path = Join-Path $temporary $batch.file
-            if (-not (Test-Path $path)) { $problems.Add("$($batch.file): missing"); continue }
-            $content = New-Object System.IO.MemoryStream
-            $stream = [System.IO.File]::OpenRead($path)
-            $gzip = New-Object System.IO.Compression.GZipStream $stream, ([System.IO.Compression.CompressionMode]::Decompress)
-            try { $gzip.CopyTo($content) } finally { $gzip.Dispose(); $stream.Dispose() }
-            $bytes = $content.ToArray()
-            $hash = -join ($sha.ComputeHash($bytes) | ForEach-Object { $_.ToString('x2') })
-            $lines = @([System.Text.Encoding]::UTF8.GetString($bytes).Split([char]10) | Where-Object { $_ })
-            if ($hash -ne $batch.sha256.Trim()) { $problems.Add("$($batch.file): hash differs") }
-            if ($lines.Count -ne $batch.count) { $problems.Add("$($batch.file): $($lines.Count) lines, manifest $($batch.count)") }
-            foreach ($line in $lines) {
-                $match = $pattern.Match($line)
-                if (-not $match.Success -or -not $ids.Add($match.Groups[1].Value)) { $problems.Add("$($batch.file): missing or repeated _id"); break }
-            }
-            $documents += $lines.Count
-        }
-    }
-    finally {
-        if (Test-Path $temporary) { Remove-Item -Recurse -Force $temporary }
-    }
-    return [ordered]@{ batches = $manifest.Count; documents = $documents; distinctIds = $ids.Count; problems = @($problems | Select-Object -First 20) }
-}
+. (Join-Path $PSScriptRoot 'j1-common.ps1')
 
 function Invoke-Simulator([string[]] $Arguments) {
     # Through the environment, never the command line; removed when the command ends.
@@ -279,19 +126,19 @@ try {
         Wait-Until { (Invoke-Sql $watermark) -eq 't' } 2700 'The aggregation did not catch up with the seeded events.'
         # At least the settle wait: the true catch-up is no longer than this (a Q6 data point).
         $catchUpSeconds = ([DateTime]::UtcNow - $seeded).TotalSeconds
-        if (@(Get-Manifest).Count -ne 0) { throw 'Something was archived while the lifecycle was off.' }
+        if (@(Get-ArchiveManifest).Count -ne 0) { throw 'Something was archived while the lifecycle was off.' }
 
         $before = Get-Storage
         $summariesBefore = Get-OldSummaries
 
         $env:LIFECYCLE_ENABLED = $enabled
         $windowStart = [DateTime]::UtcNow
-        Invoke-Docker @('up', '--detach', '--no-deps', '--force-recreate', '--wait', 'workers-1') | Out-Null
-        $actual = ((Invoke-Docker @('exec', '-T', 'workers-1', 'printenv', 'Lifecycle__Enabled')) -join '').Trim()
+        Invoke-J1Compose @('up', '--detach', '--no-deps', '--force-recreate', '--wait', 'workers-1') | Out-Null
+        $actual = ((Invoke-J1Compose @('exec', '-T', 'workers-1', 'printenv', 'Lifecycle__Enabled')) -join '').Trim()
         if ($actual -ne $enabled) { throw "workers-1 has Lifecycle__Enabled=$actual, expected $enabled." }
 
         # The offset the API runs with, from the container itself: a restored stack has a simulated clock (F5-H-CLK).
-        $api = (Invoke-Docker @('ps', '--quiet', 'api')) | Select-Object -First 1
+        $api = (Invoke-J1Compose @('ps', '--quiet', 'api')) | Select-Object -First 1
         $offset = (& docker inspect $api --format '{{range .Config.Env}}{{println .}}{{end}}' | Where-Object { $_ -like 'Clock__Offset=*' } | Select-Object -First 1)
         if (-not $offset) { throw 'The API has no Clock__Offset.' }
         $offset = $offset.Substring('Clock__Offset='.Length)
@@ -328,7 +175,7 @@ try {
 
         $archive = Test-Archive
         $expired = $before.mongo.events + $live - $after.mongo.events
-        $log = @(Invoke-Docker @('logs', '--no-log-prefix', '--since', $windowStart.ToString('o'), 'workers-1') |
+        $log = @(Invoke-J1Compose @('logs', '--no-log-prefix', '--since', $windowStart.ToString('o'), 'workers-1') |
                 Where-Object { $_ -match 'Archived \d+ events|failed verification|run failed|inbox rows' })
         $send = Get-Content -Raw "$prefix-send.json" | ConvertFrom-Json
 

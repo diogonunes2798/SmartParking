@@ -112,7 +112,15 @@ $seconds = [Math]::Floor(($restoreAt - [DateTimeOffset]::UtcNow).TotalSeconds)
 $offset = [TimeSpan]::FromSeconds($seconds).ToString('c')
 Set-EnvValue 'CLOCK_OFFSET' $offset
 $watch.Restart()
-Invoke-Compose @('up', '--detach', '--wait') | Out-Null
+# A MongoDB node catching up with a large dataset can be unhealthy for a while (F5-H-7d): try again before giving up.
+foreach ($try in 1..10) {
+    try { Invoke-Compose @('up', '--detach', '--wait') | Out-Null; break }
+    catch {
+        if ($try -eq 10) { throw }
+        Write-Host "The stack is not healthy yet (attempt $try of 10); waiting a minute."
+        Start-Sleep -Seconds 60
+    }
+}
 $applicationSeconds = [Math]::Round($watch.Elapsed.TotalSeconds, 1)
 Assert-Running (@(Get-Engines) + @(Get-Applications))
 $logged = @(Invoke-Compose @('logs', '--no-log-prefix', 'api') | Where-Object { $_ -match 'Clock offset' } | Select-Object -Last 1)

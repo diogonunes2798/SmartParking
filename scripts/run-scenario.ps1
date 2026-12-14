@@ -28,6 +28,10 @@
     F1-DRAIN (H) is the series of scripts/run-f1-series.ps1: one warm-up and five blocks of 1, 2 and 4 consumers. A drain
     that fails is listed, and the run is valid if every number of consumers has a counted drain.
 
+    J1 (H) is one condition of one pair (F6-J1): the history of days120, the lifecycle on or off, 24 h of the nominal load
+    with no profiler and no samplers, then storage, CPU and the checks of the archive. The verdict over the three pairs
+    is not computed here.
+
     V-PG and V-MG have no stream, outbox or projector (decision Q1): the criteria about the queue and about
     the share of events visible within 1 s are recorded as not applicable, with the reason (decisions 61a and
     62a); the integrity check compares the state with the events in the one store (scripts/integrity.ps1).
@@ -42,10 +46,12 @@
     powershell -File scripts/run-scenario.ps1 -Scenario F1-RAMP -Rates 17,85 -DurationSeconds 60 -WarmUpSeconds 30
 .EXAMPLE
     powershell -File scripts/run-scenario.ps1 -Scenario E2 -Repetition 1 -Summative
+.EXAMPLE
+    powershell -File scripts/run-scenario.ps1 -Scenario J1 -Condition on -Repetition 1 -Summative
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3', 'F1-RAMP', 'F1-DRAIN')] [string] $Scenario,
+    [Parameter(Mandatory)] [ValidateSet('E1', 'E2', 'E3', 'F1-RAMP', 'F1-DRAIN', 'J1')] [string] $Scenario,
     [ValidateSet('H', 'VPG', 'VMG')] [string] $Variant = 'H',
     [ValidateRange(1, 99)] [int] $Repetition = 1,
     [switch] $Summative,
@@ -60,7 +66,13 @@ param(
     [ValidateRange(1, 5)] [int] $Blocks,
     [ValidateRange(3000, 60000)] [int] $Backlog,
     # The connections of the databases, beside each load (F6-READS); not for F1-DRAIN.
-    [switch] $SampleConnections
+    [switch] $SampleConnections,
+    # J1: the condition; -Repetition is the pair.
+    [ValidateSet('on', 'off')] [string] $Condition,
+    # J1 rehearsals: another dataset, the simulated minutes from the restore instant to the load and after the load.
+    [ValidateSet('day1', 'days120')] [string] $J1Dataset,
+    [ValidateRange(12, 600)] [int] $LeadMinutes,
+    [ValidateRange(0, 600)] [int] $SettleMinutes
 )
 
 $ErrorActionPreference = 'Stop'
@@ -74,7 +86,10 @@ Remove-Item Env:CLOCK_OFFSET -ErrorAction SilentlyContinue
 . (Join-Path $PSScriptRoot 'metrics.ps1')
 Set-Variant $Variant   # after integrity.ps1, which loads the module again
 
-$dataset = 'day1'
+$j1 = $Scenario -eq 'J1'
+$dataset = if (-not $j1) { 'day1' } elseif ($J1Dataset) { $J1Dataset } else { 'days120' }
+$lead = if ($LeadMinutes) { $LeadMinutes } else { 30 }
+$settle = if ($PSBoundParameters.ContainsKey('SettleMinutes')) { $SettleMinutes } else { 15 }
 $kind = if ($Summative) { 'summative' } else { 'formative' }
 $ramp = $Scenario -eq 'F1-RAMP'
 $drain = $Scenario -eq 'F1-DRAIN'
@@ -82,7 +97,7 @@ $monolithic = $Variant -ne 'H'
 # F6-RAMP (88a).
 $rampRates = @(17, 85, 170, 255, 340, 425, 510, 595, 680)
 $given = @($PSBoundParameters.Keys)
-$overrides = @('DurationSeconds', 'WarmUpSeconds', 'LatePerMille', 'Rates', 'Blocks', 'Backlog', 'SampleConnections' | Where-Object { $given -contains $_ })
+$overrides = @('DurationSeconds', 'WarmUpSeconds', 'LatePerMille', 'Rates', 'Blocks', 'Backlog', 'SampleConnections', 'J1Dataset', 'LeadMinutes', 'SettleMinutes' | Where-Object { $given -contains $_ })
 $loadOverrides = @()
 foreach ($name in 'DurationSeconds', 'WarmUpSeconds', 'LatePerMille') {
     if ($given -contains $name) { $loadOverrides += "-$name", $PSBoundParameters[$name] }
@@ -90,6 +105,8 @@ foreach ($name in 'DurationSeconds', 'WarmUpSeconds', 'LatePerMille') {
 
 # 1. Nothing is touched before these pass.
 if ($ramp -and $Variant -eq 'VMG') { throw 'F1-RAMP runs in H and V-PG (spec, K1 and Q19).' }
+if ($j1 -and ($monolithic -or -not $Condition -or $SampleConnections)) { throw 'J1 runs in H, takes -Condition on or off and no -SampleConnections.' }
+if (-not $j1 -and ($Condition -or $J1Dataset -or $given -contains 'LeadMinutes' -or $given -contains 'SettleMinutes')) { throw '-Condition, -J1Dataset, -LeadMinutes and -SettleMinutes are of J1.' }
 if ($drain -and $monolithic) { throw 'F1-DRAIN needs the stream and the workers of variant H.' }
 if (-not $ramp -and $Rates) { throw '-Rates is of F1-RAMP.' }
 if ($Rates -and @($Rates -split ',' | Where-Object { $rampRates -notcontains [int]$_ }).Count -gt 0) { throw "-Rates takes rates of the ramp: $($rampRates -join ', ')." }
@@ -117,14 +134,15 @@ foreach ($name in 'api', 'workers', 'migrator', 'seeder', 'loadgen') {
 }
 
 $leaf = if ($Summative) {
-    $number = if ($Attempt -eq 1) { "$Repetition" } else { "$Repetition-r$Attempt" }
+    $run = if ($j1) { "$Repetition-$Condition" } else { "$Repetition" }
+    $number = if ($Attempt -eq 1) { $run } else { "$run-r$Attempt" }
     "results\raw\$Scenario\$Variant\$number"
 }
 else { "results\raw\formative\$Scenario\$Variant\$([DateTimeOffset]::UtcNow.ToString('yyyyMMddTHHmmssZ'))" }
 $folder = Join-Path $root $leaf
 if (Test-Path $folder) { throw "$leaf exists: results are never overwritten." }
 if ($Summative -and $Attempt -gt 1) {
-    $before = if ($Attempt -eq 2) { "$Repetition" } else { "$Repetition-r$($Attempt - 1)" }
+    $before = if ($Attempt -eq 2) { $run } else { "$run-r$($Attempt - 1)" }
     $previous = Join-Path $root "results\raw\$Scenario\$Variant\$before"
     if (-not (Test-Path $previous)) { throw "There is no attempt before this one: $previous" }
     $manifest = Join-Path $previous 'manifest.json'
@@ -332,6 +350,167 @@ if ($LASTEXITCODE -ne 0) { throw 'Creating the telemetry network failed.' }
 Invoke-Docker @('compose', '-f', $observability, 'up', '--detach', '--wait') | Out-Null
 if (-not (Test-Prometheus)) { throw 'Prometheus is not ready.' }
 $startedAt = [DateTimeOffset]::UtcNow
+
+# The day of J1 (F6-J1; F4-J1 for what is measured; Q4, Q5, Q6). The history is restored with the lifecycle off, the
+# condition is applied to workers-1 ten simulated minutes before the load, and the window closes at a fixed simulated
+# instant after it, so both conditions of a pair send the same plan and are measured over the same time. Test-Integrity
+# does not serve here: with the lifecycle on, stored events expire.
+if ($j1) {
+    $utf8 = New-Object Text.UTF8Encoding($false)
+    $culture = [Globalization.CultureInfo]::InvariantCulture
+    $instant = "yyyy-MM-dd'T'HH:mm:ss'Z'"
+    . (Join-Path $PSScriptRoot 'j1-common.ps1')
+    # Keeps the machine awake while the script runs (ES_CONTINUOUS | ES_SYSTEM_REQUIRED); no setting changes.
+    $power = Add-Type -Name Power -Namespace Parking -PassThru -MemberDefinition '[System.Runtime.InteropServices.DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
+    $power::SetThreadExecutionState([uint32]'0x80000001') | Out-Null
+
+    function Wait-Simulated([DateTimeOffset] $At, [TimeSpan] $Offset) {
+        while (($left = ($At - ([DateTimeOffset]::UtcNow + $Offset)).TotalSeconds) -gt 0) { Start-Sleep -Seconds ([int][Math]::Ceiling([Math]::Min($left, 60))) }
+    }
+
+    function Set-Lifecycle([string] $Value) {
+        $env:LIFECYCLE_ENABLED = $Value
+        Invoke-J1Compose @('up', '--detach', '--no-deps', '--force-recreate', '--wait', 'workers-1') | Out-Null
+        $actual = ((Invoke-J1Compose @('exec', '-T', 'workers-1', 'printenv', 'Lifecycle__Enabled')) -join '').Trim()
+        if ($actual -ne $Value) { throw "workers-1 has Lifecycle__Enabled=$actual, expected $Value." }
+    }
+
+    try {
+        # Set before the restore, which starts workers-1: otherwise the old history is archived before the window.
+        $env:LIFECYCLE_ENABLED = 'false'
+        Invoke-Compose (@('stop') + @(Get-Applications)) | Out-Null
+        & powershell -NoProfile -File (Join-Path $PSScriptRoot 'restore.ps1') -Dataset $dataset -OutputDirectory $folder | Out-Host
+        if ($LASTEXITCODE -ne 0) { throw 'Restoring the dataset failed.' }
+        $restoreFile = @(Get-ChildItem $folder -Filter "$dataset-restore-*.json")
+        if ($restoreFile.Count -ne 1) { throw 'The restore left no record.' }
+        $restore = Get-Content $restoreFile[0].FullName -Raw | ConvertFrom-Json
+        $restoreAt = [DateTimeOffset]::Parse($restore.restoreAt, $culture, [Globalization.DateTimeStyles]'AssumeUniversal, AdjustToUniversal')
+        $offset = [TimeSpan]::Parse($restore.clockOffset, $culture)
+        $loadStartAt = $restoreAt.AddMinutes($lead)
+        $switchAt = $loadStartAt.AddMinutes(-10)
+        $oldBefore = ([DateTimeOffset]$restoreAt.Date).AddDays(-90).ToString($instant)
+        if (([DateTimeOffset]::UtcNow + $offset) -ge $switchAt) { throw "The restore took longer than the lead of $lead min: use a longer -LeadMinutes." }
+        Set-Lifecycle 'false'
+        if (@(Get-ArchiveManifest).Count -ne 0) { throw 'The dataset already has archived batches.' }
+
+        # Storage before, five minutes ahead of the switch: the counts over the large history take a while.
+        Wait-Simulated $switchAt.AddMinutes(-5) $offset
+        $before = Get-Storage
+        $summariesBefore = Get-OldSummaries
+
+        Wait-Simulated $switchAt $offset
+        Set-Lifecycle $(if ($Condition -eq 'on') { 'true' } else { 'false' })
+        $windowStart = [DateTimeOffset]::UtcNow + $offset
+        $startTimes = Get-StartTimes
+        $cpuStart = Get-CpuMicroseconds
+        $cpuStart['workers-1'] = [long]0
+
+        $seed = 20274000 + $Repetition
+        $arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-load.ps1'), '-Scenario', 'J1', '-Seed', $seed, '-Kind', $kind,
+            '-Start', $loadStartAt.ToString($instant), '-NoSampling', '-OutputDirectory', $folder)
+        $arguments += $loadOverrides
+        & powershell @arguments | Out-Host
+        $loadExit = $LASTEXITCODE
+        $resultFile = @(Get-ChildItem $folder -Filter '*.json' | Where-Object { $_.Name -match '^J1-\d{8}T\d{6}Z\.json$' })
+        if ($resultFile.Count -ne 1) { throw "The load left no result (exit code $loadExit)." }
+        $report = Get-Content $resultFile[0].FullName -Raw | ConvertFrom-Json
+
+        $windowEndAt = $loadStartAt.AddSeconds($report.warmUpSeconds + $report.durationSeconds).AddMinutes($settle)
+        Wait-Simulated $windowEndAt $offset
+        $cpuEnd = Get-CpuMicroseconds
+        $windowEnd = [DateTimeOffset]::UtcNow + $offset
+        $endTimes = Get-StartTimes
+        $restarted = @($startTimes.Keys | Where-Object { $startTimes[$_] -ne $endTimes[$_] })
+        $after = Get-Storage
+        $summariesAfter = Get-OldSummaries
+        $live = (Get-MongoState $windowStart.ToString('o')).receivedSince
+        $archive = Test-Archive
+    }
+    finally {
+        Remove-Item Env:LIFECYCLE_ENABLED -ErrorAction SilentlyContinue
+        $power::SetThreadExecutionState([uint32]'0x80000000') | Out-Null
+    }
+
+    $cpu = [ordered]@{}
+    $cpuSeconds = 0.0
+    foreach ($service in $startTimes.Keys) {
+        $cpu[$service] = [Math]::Round(($cpuEnd[$service] - $cpuStart[$service]) / 1e6, 3)
+        $cpuSeconds += $cpu[$service]
+    }
+    $expired = $before.mongo.events + $live - $after.mongo.events
+
+    $metricsFile = Join-Path $folder "$($resultFile[0].BaseName)-metrics.json"
+    $metrics = if (Test-Path $metricsFile) { Get-Content $metricsFile -Raw | ConvertFrom-Json } else { $null }
+    $generator = if ($metrics) { @($metrics.values.cpuCores | Where-Object { $_.labels.container_label_com_docker_compose_service -eq 'loadgen' }) } else { @() }
+    $generatorCpu = if ($generator.Count -eq 1) { $generator[0].value } else { $null }
+    $deviation = [Math]::Abs($report.measuredEventsPerSecond / $report.eventsPerSecond - 1)
+    $validity = @(
+        New-Judgement 'eventsSentOfTheTargetRate' 'within 1 %' ([Math]::Round($report.measuredEventsPerSecond, 3)) ($deviation -le 0.01)
+        New-Judgement 'generatorCpuCores' '<= 1.6' $generatorCpu (($null -ne $generatorCpu) -and $generatorCpu -le 1.6)
+        New-Judgement 'containers' 'none restarted' ($restarted -join ' ') ($restarted.Count -eq 0)
+        New-Judgement 'metricsRecorded' 'present' ($null -ne $metrics) ($null -ne $metrics)
+    )
+
+    $accepted = $report.byKind.Valid.sent + $report.byKind.Late.sent
+    $accounted = $expired + $after.mongo.expiring
+    $integrity = @(
+        New-Check 'storedLiveEvents' $accepted $live
+        New-Check 'unappliedEvents' 0 $after.mongo.pending
+        # Every event that left or is about to leave the collection is in the archive.
+        New-Check 'expiredOrExpiringEventsArchived' $archive.documents $accounted
+        New-Check 'archiveProblems' '' ($archive.problems -join '; ')
+        New-Check 'repeatedIdsInTheArchive' 0 ($archive.documents - $archive.distinctIds)
+        New-Check 'oldSummariesUnchanged' $true (($summariesBefore | ConvertTo-Json -Compress -Depth 4) -ceq ($summariesAfter | ConvertTo-Json -Compress -Depth 4))
+        New-Check 'archivedOnlyWithTheLifecycleOn' ($Condition -eq 'on') ($archive.documents -gt 0)
+    )
+    $valid = @($validity | Where-Object { -not $_.passed }).Count -eq 0
+    $intact = @($integrity | Where-Object { -not $_.passed }).Count -eq 0
+
+    # Both conditions of a pair must have sent the same plan.
+    $other = Join-Path (Split-Path $folder -Parent) "$Repetition-$(if ($Condition -eq 'on') { 'off' } else { 'on' })"
+    $planMatchesPair = $null
+    if ($Summative -and (Test-Path (Join-Path $other 'manifest.json'))) {
+        $planMatchesPair = (Get-Content (Join-Path $other 'manifest.json') -Raw | ConvertFrom-Json).planSha256 -eq $report.plan.sha256
+    }
+
+    Write-Manifest $folder ([ordered]@{
+            scenario        = $Scenario
+            variant         = $Variant
+            kind            = $kind
+            condition       = $Condition
+            repetition      = $Repetition
+            attempt         = $Attempt
+            seed            = $seed
+            planSha256      = $report.plan.sha256
+            planMatchesPair = $planMatchesPair
+            commit          = $commit
+            dataset         = $dataset
+            overrides       = $overrides
+            startedAtUtc    = $startedAt.ToString('o')
+            finishedAtUtc   = [DateTimeOffset]::UtcNow.ToString('o')
+            clockOffset     = $offset.ToString('c')
+            windowStart     = $windowStart.ToString('o')
+            loadStart       = $loadStartAt.ToString('o')
+            windowEnd       = $windowEnd.ToString('o')
+            loadExitCode    = $loadExit
+            valid           = $valid
+            integrityPassed = $intact
+            validity        = $validity
+            integrity       = $integrity
+            # The raw values of the condition; the verdict (storage >= 10 %, CPU >= 5 % lower) takes the three pairs.
+            cpuSeconds      = [ordered]@{ total = [Math]::Round($cpuSeconds, 3); liveEvents = $live; byService = $cpu }
+            storageBefore   = $before
+            storageAfter    = $after
+            expiredEvents   = $expired
+            archive         = $archive
+        })
+    foreach ($item in $validity) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.name) = $($item.value) ($($item.limit))" }
+    foreach ($item in $integrity) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.check): expected $($item.expected), got $($item.actual)" }
+    Write-Host "valid=$valid integrityPassed=$intact. Written $leaf\manifest.json"
+    if (-not $valid) { exit 2 }
+    if (-not $intact) { exit 1 }
+    exit 0
+}
 
 if ($drain) {
     $arguments = @('-NoProfile', '-File', (Join-Path $PSScriptRoot 'run-f1-series.ps1'), '-OutputDirectory', $folder)
