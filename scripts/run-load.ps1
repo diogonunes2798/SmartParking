@@ -134,7 +134,6 @@ try {
     $loadExit = $LASTEXITCODE
     if (Test-Path $output) {
         if ($Variant -eq 'H') { Wait-QueueEmpty $sampler }
-        if ($connections) { Save-Connections $connections (Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-connections.json") $name }
         $profileFile = Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-profile.json"
         Save-Profile $root $profileFile $name $Variant
         $loadEnd = [string](Get-Content $output -Raw | ConvertFrom-Json).lastEventSentAtUtc
@@ -168,6 +167,7 @@ try {
         # The measured phase: the warm-up is left out. The results are on the Docker VM's clock, as Prometheus is.
         $measured = [long](1000 * (Get-Content $output -Raw | ConvertFrom-Json).durationSeconds)
         Save-Metrics (Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-metrics.json") $name ($loadEndMs - $measured) $loadEndMs
+        if ($connections) { Save-Connections $connections (Join-Path $OutputDirectory "$([IO.Path]::GetFileNameWithoutExtension($output))-connections.json") $name }
         if ($Variant -eq 'H') {
             Write-Host "Queue: at load end $($queue.pending.atLoadEnd), empty after $($queue.pending.secondsToEmpty) s, max $($queue.pending.max) (stream max $($queue.stream.max)). Written $queueFile"
         }

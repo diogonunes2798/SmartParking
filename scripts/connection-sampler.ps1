@@ -25,11 +25,12 @@ function Start-ConnectionSampler([string] $Root, [string] $Variant) {
     # Single quotes only inside the programs: Windows PowerShell drops the double quotes of an argument.
     $postgres = @'
 export PGSSLMODE=verify-full PGSSLROOTCERT=/ca.crt
-query='SELECT count(*), count(*) FILTER (WHERE state = $$active$$), current_setting($$max_connections$$) FROM pg_stat_activity WHERE datname = $$parking$$ AND backend_type = $$client backend$$ AND pid <> pg_backend_pid()'
 while true; do
-  now=$(date +%s%3N)
-  row=$(psql -h postgres-primary -U postgres -d parking -X -t -A -F ' ' -c "$query") && echo "$now $row"
-  sleep 5
+psql -h postgres-primary -U postgres -d parking -X -q -t -A <<'SQL'
+SELECT (extract(epoch FROM clock_timestamp()) * 1000)::bigint || ' ' || count(*) || ' ' || count(*) FILTER (WHERE state = 'active') || ' ' || current_setting('max_connections')
+FROM pg_stat_activity WHERE datname = 'parking' AND backend_type = 'client backend' AND pid <> pg_backend_pid();
+SQL
+sleep 5
 done
 '@
     $mongo = @'
