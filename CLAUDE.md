@@ -105,6 +105,7 @@ powershell -File scripts/diagnose-load.ps1 -Scenario <E2|E3>                    
 powershell -File scripts/run-f1.ps1 -Consumers <1|2|4>                                        # F1 por escoamento (F5-F1): para os workers, acumula um atraso e cronometra n consumidores iguais; repor o conjunto antes de cada medição; grava em results/raw/f1/
 powershell -File scripts/run-f1-series.ps1                                                   # F1 em série intercalada com aquecimento (F5-F1-REP, ~2 h); APAGA os dados da variante H em cada execução; grava em results/raw/f1/
 powershell -File scripts/run-ramp.ps1                                         # rampa do F1 (F5-F1-RAMP, ~20 min); APAGA os dados da variante H; grava em results/raw/load/
+powershell -File scripts/measure-idle.ps1                           # métricas em repouso das três variantes (F6, passo 9, ~25 min); APAGA os dados de cada uma; grava em results/raw/idle/
 powershell -File scripts/check-bitlocker.ps1                        # L2: cifragem do disco do Docker (Q7); grava em results/raw/l2/ (-NoRecord para só ver)
 dotnet tool restore                   # dotnet-ef 10.0.15, ferramenta local (dotnet-tools.json)
 dotnet ef migrations add <Name> --context ParkingDbContext --project src/Parking.Infrastructure.Postgres --startup-project src/Parking.Infrastructure.Postgres --output-dir Persistence/Migrations
