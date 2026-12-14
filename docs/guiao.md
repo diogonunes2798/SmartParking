@@ -426,8 +426,8 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** documento completo.
 - [x] **8. Ensaio formativo de carga;** fixar a repartição de recursos (Q9).
   **Pronto:** repartição registada e aplicada.
-- [ ] **9. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e pedir ao advisor que procure desigualdades de tratamento entre variantes.
-  **Pronto:** sem falhas por resolver.
+- [x] **9. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e pedir ao advisor que procure desigualdades de tratamento entre variantes.
+  **Pronto:** sem falhas por resolver. Verificado a 14/12 (F6-REVIEW): correções feitas; fica em aberto, registada, a causa dos dois 500 na V-MG (F6-FLAKY, 75a).
 - [ ] **10. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e etiqueta `eval-v1`.
   **Pronto:** etiqueta criada.
 
@@ -436,7 +436,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   - [ ] juntar a rampa e o F1 por escoamento ao `scripts/run-scenario.ps1` (31a);
   - [ ] definir o ponto de saturação (K1, HP7b);
   - [ ] diagnosticar ou declarar o atraso da rampa a 340 eventos/s;
-  - [ ] repartição final do Q9 (fixada no passo 8; a H mantém contenção de CPU nos nós MongoDB em carga, ver F6-Q9 e F6-IDLE) e paridade da ligação de leituras na V-PG e na V-MG (inspeção feita, F6-READS; falta medir as ligações com `pg_stat_activity` e o *pool* do MongoDB num E3 completo e a 340/s);
+  - [ ] repartição final do Q9 (fixada no passo 8; a H mantém contenção de CPU nos nós MongoDB em carga, ver F6-Q9 e F6-IDLE) e paridade da ligação de leituras na V-PG e na V-MG (inspeção feita, F6-READS; falta medir as ligações com `pg_stat_activity` e o *pool* do MongoDB num E3 completo e a 340/s; nessa reavaliação registar também o tempo estrangulado absoluto, 82a);
   - [ ] medir as ligações ao PostgreSQL também na H, contra `max_connections` 100 (API e 4 *workers*, *pools* de 100 cada; F6-READS);
   - [ ] confirmar que o `workers-1` da H (0,45 vCPU) não limita a agregação e o ciclo de vida, por exemplo com `run-j1-short.ps1`, para o J1 não ficar desfavorável à H;
   - [ ] reconstruir o `day1` e o `days120` das três variantes com o mesmo *commit* da semente e comparar as contagens de entidades e de eventos;
