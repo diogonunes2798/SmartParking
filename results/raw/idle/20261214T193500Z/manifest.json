@@ -1,0 +1,14 @@
+{
+    "startedAtUtc":  "2026-12-14T19:35:00.2542812+00:00",
+    "commit":  "eb3b247ed885dfd139aa6d612919899196f344b1",
+    "uncommittedChanges":  false,
+    "dataset":  "day1",
+    "settleSeconds":  60,
+    "durationSeconds":  300,
+    "variants":  [
+                     "H",
+                     "VPG",
+                     "VMG"
+                 ],
+    "endedAtUtc":  "2026-12-14T19:58:43.1523478+00:00"
+}

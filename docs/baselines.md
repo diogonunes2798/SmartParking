@@ -20,6 +20,8 @@ Cada variante tem 6 vCPU e 12 GB (`orchestration.md`). A API (2 vCPU / 2 GB) e o
 
 Fontes: `deploy/compose.h.yml`, `deploy/compose.vpg.yml` (primário 3,5 / 8 GB, réplica 1,5 / 3 GB, *workers* 1,0 / 1024 MiB), `deploy/compose.vmg.yml` (primário 2,2 / 6 GB, secundários 1,4 / 2560 MiB, *workers* 1,0 / 1024 MiB). Na H, os *workers* são 0,45 / 1024 MiB (instância 1) e 3 × 0,25 / 336 MiB (instâncias 2 a 4); a soma são os 6,0 vCPU e cerca de 12 GB, dentro do orçamento. A repartição de CPU da H e da V-MG difere da inicial (Q9a, 44a, 50a) e foi fixada no ensaio formativo (decisão F6-Q9, regra 58a): V-PG não mudou; a H e a V-MG, ver `docs/decisions.md`. A memória não mudou. Nas monolíticas a base relacional ou documental recebe tudo o que na H vai para o outro motor e para o Redis, e as instâncias 2 a 4 de projeção não existem (Q1).
 
+Sem carga, o CPU já é estrangulado em alguns contentores, sobretudo na H (réplicas acima de 11 %; decisão F6-IDLE, `results/raw/idle/`). O estrangulamento medido em carga lê-se contra este valor.
+
 ## 2. Regra de dimensionamento
 
 Uma só regra por motor, aplicada igual em todas as variantes, para que nenhuma tenha vantagem por afinação diferente.
