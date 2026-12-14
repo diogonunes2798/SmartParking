@@ -1,4 +1,5 @@
 using FluentValidation;
+using Parking.Api.Validation;
 
 namespace Parking.Api.Features.Parks;
 
@@ -12,7 +13,7 @@ internal sealed class ParkRequestValidator : AbstractValidator<ParkRequest>
 
     public ParkRequestValidator()
     {
-        RuleFor(request => request.Name).NotEmpty().MaximumLength(200);
+        RuleFor(request => request.Name).NotEmpty().MaximumLength(200).WithoutNul();
         RuleFor(request => request.Latitude).InclusiveBetween(-MaxLatitude, MaxLatitude);
         RuleFor(request => request.Longitude).InclusiveBetween(-180, 180);
         RuleFor(request => request.Capacity).GreaterThan(0);

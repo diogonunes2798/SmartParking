@@ -103,6 +103,19 @@ public abstract class SensorEndpointsScenarios(ApiFactory factory)
         await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation-failed", ct);
     }
 
+    [Theory]
+    [InlineData("magnetic\0v1", "1.0")]
+    [InlineData("magnetic-v1", "1\00")]
+    public async Task Create_TextWithNul_Returns400ValidationFailed(string model, string firmware)
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = OperatorApi.Client(factory);
+
+        using var response = await client.PostAsJsonAsync("/api/v1/sensors", new { slotId = Guid.CreateVersion7(), model, firmware }, ct);
+
+        await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation-failed", ct);
+    }
+
     [Fact]
     public async Task List_BySlot_ReturnsItsSensors()
     {

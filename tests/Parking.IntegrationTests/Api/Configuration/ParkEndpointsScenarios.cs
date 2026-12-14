@@ -59,6 +59,17 @@ public abstract class ParkEndpointsScenarios(ApiFactory factory)
         Assert.Equal(JsonValueKind.Object, problem.GetProperty("errors").ValueKind);
     }
 
+    [Fact]
+    public async Task Create_NameWithNul_Returns400ValidationFailed()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = OperatorApi.Client(factory);
+
+        using var response = await client.PostAsJsonAsync("/api/v1/parks", OperatorApi.ParkBody(name: "Bai\0xa"), ct);
+
+        await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation-failed", ct);
+    }
+
     [Theory]
     [InlineData(85.05112878)]
     [InlineData(-85.05112878)]

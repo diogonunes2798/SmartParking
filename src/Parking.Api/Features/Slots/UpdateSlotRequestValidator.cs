@@ -1,4 +1,5 @@
 using FluentValidation;
+using Parking.Api.Validation;
 
 namespace Parking.Api.Features.Slots;
 
@@ -7,7 +8,7 @@ internal sealed class UpdateSlotRequestValidator : AbstractValidator<UpdateSlotR
     public UpdateSlotRequestValidator()
     {
         RuleFor(request => request.ParkId).NotEmpty();
-        RuleFor(request => request.Code).NotEmpty().MaximumLength(32);
+        RuleFor(request => request.Code).NotEmpty().MaximumLength(32).WithoutNul();
         RuleFor(request => request.VehicleType).IsInEnum();
     }
 }

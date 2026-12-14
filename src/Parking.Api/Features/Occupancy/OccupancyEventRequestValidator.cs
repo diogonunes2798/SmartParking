@@ -1,5 +1,6 @@
 using System.Text.Json;
 using FluentValidation;
+using Parking.Api.Validation;
 using Parking.Application.Ingestion;
 
 namespace Parking.Api.Features.Occupancy;
@@ -25,7 +26,7 @@ internal sealed class OccupancyEventRequestValidator : AbstractValidator<Occupan
             .WithMessage("'Occurred At' must be an ISO 8601 instant with an offset, e.g. 2027-01-04T09:15:00Z.")
             .Must(text => !OccurredAtFormat.TryParse(text, out var instant) || instant <= clock.GetUtcNow() + settings.MaxClockSkew)
             .WithMessage("'Occurred At' is too far in the future.");
-        RuleFor(request => request.SensorType).MaximumLength(64);
+        RuleFor(request => request.SensorType).MaximumLength(64).WithoutNul();
         RuleFor(request => request.Metadata)
             .Must(metadata => metadata is null || metadata.Value.ValueKind == JsonValueKind.Object)
             .WithMessage("'Metadata' must be a JSON object.")

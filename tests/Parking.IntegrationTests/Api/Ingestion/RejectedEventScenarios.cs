@@ -68,6 +68,8 @@ public abstract class RejectedEventScenarios(ApiFactory factory)
     [InlineData("occurredAt", "\"2027-01-04T09:15:00\"")]
     [InlineData("occurredAt", "42")]
     [InlineData("sensorType", "17")]
+    // PostgreSQL text cannot hold a NUL, so no variant accepts one.
+    [InlineData("sensorType", "\"a\\u0000b\"")]
     [InlineData("metadata", "\"text\"")]
     [InlineData("metadata", "[1,2]")]
     public async Task Submit_InvalidType_Returns400AndRecordsWithNoEffect(string field, string value)

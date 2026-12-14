@@ -89,6 +89,17 @@ public abstract class SlotEndpointsScenarios(ApiFactory factory)
     }
 
     [Fact]
+    public async Task Create_CodeWithNul_Returns400ValidationFailed()
+    {
+        var ct = TestContext.Current.CancellationToken;
+        using var client = OperatorApi.Client(factory);
+
+        using var response = await client.PostAsJsonAsync("/api/v1/slots", new { parkId = Guid.CreateVersion7(), code = "A\01", vehicleType = "Car" }, ct);
+
+        await ProblemAssertions.AssertProblemAsync(response, HttpStatusCode.BadRequest, "validation-failed", ct);
+    }
+
+    [Fact]
     public async Task Update_MoveAndDeactivate_Returns200AndOutboxCarriesNewZone()
     {
         var ct = TestContext.Current.CancellationToken;
