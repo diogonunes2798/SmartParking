@@ -290,13 +290,19 @@ try {
         $actual = ((Invoke-Docker @('exec', '-T', 'workers-1', 'printenv', 'Lifecycle__Enabled')) -join '').Trim()
         if ($actual -ne $enabled) { throw "workers-1 has Lifecycle__Enabled=$actual, expected $enabled." }
 
+        # The offset the API runs with, from the container itself: a restored stack has a simulated clock (F5-H-CLK).
+        $api = (Invoke-Docker @('ps', '--quiet', 'api')) | Select-Object -First 1
+        $offset = (& docker inspect $api --format '{{range .Config.Env}}{{println .}}{{end}}' | Where-Object { $_ -like 'Clock__Offset=*' } | Select-Object -First 1)
+        if (-not $offset) { throw 'The API has no Clock__Offset.' }
+        $offset = $offset.Substring('Clock__Offset='.Length)
+
         $startTimes = Get-StartTimes
         $cpuStart = Get-CpuMicroseconds
         $cpuStart['workers-1'] = [long]0
         $loadStart = [DateTime]::UtcNow
         $sendArguments = @('send', '--scenario', 'J1', '--base-url', 'https://localhost:8443', '--ca', $ca, '--rate', '17',
             '--duration-seconds', $DurationSeconds, '--new-sensors', '0', '--probe-interval-ms', '1000',
-            '--out', "$prefix-send.json", '--commit', $commit)
+            '--clock-offset', $offset, '--out', "$prefix-send.json", '--commit', $commit)
         if ($changes) { $sendArguments += '--uncommitted' }
         $sendExit = Invoke-Simulator $sendArguments
         $cpuEnd = Get-CpuMicroseconds
