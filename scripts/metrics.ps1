@@ -46,6 +46,8 @@ function Save-Metrics([string] $Path, [string] $Run, [long] $StartMs, [long] $En
     $queries = [ordered]@{
         cpuCores             = "$by (rate(container_cpu_usage_seconds_total{$containers}[$w]))"
         cpuThrottledShare    = "$by (increase(container_cpu_cfs_throttled_periods_total{$containers}[$w])) / $by (increase(container_cpu_cfs_periods_total{$containers}[$w]))"
+        # Comparable between idle and load, which the share is not (F6-IDLE, 82a).
+        cpuThrottledSeconds  = "$by (increase(container_cpu_cfs_throttled_seconds_total{$containers}[$w]))"
         memoryMaxBytes       = "max by (container_label_com_docker_compose_service) (max_over_time(container_memory_working_set_bytes{$containers}[$w]))"
         httpP95Seconds       = "histogram_quantile(0.95, sum by (le, job, http_route) (increase(http_server_request_duration_seconds_bucket[$w])))"
         httpRequests         = "sum by (job, http_route) (increase(http_server_request_duration_seconds_count[$w]))"
