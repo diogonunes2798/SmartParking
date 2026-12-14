@@ -3,8 +3,8 @@
 #   docker compose -f deploy/compose.vmg.yml up -d --wait
 # Variables come from deploy/.env; TLS material from scripts/new-certs.ps1 in deploy/certs.
 #
-# Budget (decision 50a, the formative run fixes the final split): primary 2.6 vCPU / 6 GB, each of the two
-# secondaries 1.2 / 2.5 GB, workers 1.0 / 1 GB: 6 vCPU and 12 GB. API 2 vCPU / 2 GB, as in every variant.
+# Budget (decision 50a; CPU fixed by F6-Q9): primary 2.2 vCPU / 6 GB, each of the two
+# secondaries 1.4 / 2.5 GB, workers 1.0 / 1 GB: 6 vCPU and 12 GB. API 2 vCPU / 2 GB, as in every variant.
 # The WiredTiger cache is set in each node's mongod.conf (deploy/mongo/vmg), about 40% of its limit.
 
 name: parking-vmg
