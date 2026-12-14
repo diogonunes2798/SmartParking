@@ -20,7 +20,7 @@ Cada variante tem 6 vCPU e 12 GB (`orchestration.md`). A API (2 vCPU / 2 GB) e o
 
 Fontes: `deploy/compose.h.yml`, `deploy/compose.vpg.yml` (primário 3,5 / 8 GB, réplica 1,5 / 3 GB, *workers* 1,0 / 1024 MiB), `deploy/compose.vmg.yml` (primário 2,2 / 6 GB, secundários 1,4 / 2560 MiB, *workers* 1,0 / 1024 MiB). Na H, os *workers* são 0,45 / 1024 MiB (instância 1) e 3 × 0,25 / 336 MiB (instâncias 2 a 4); a soma são os 6,0 vCPU e cerca de 12 GB, dentro do orçamento. A repartição de CPU da H e da V-MG difere da inicial (Q9a, 44a, 50a) e foi fixada no ensaio formativo (decisão F6-Q9, regra 58a): V-PG não mudou; a H e a V-MG, ver `docs/decisions.md`. A memória não mudou. Nas monolíticas a base relacional ou documental recebe tudo o que na H vai para o outro motor e para o Redis, e as instâncias 2 a 4 de projeção não existem (Q1).
 
-Sem carga, o CPU já é estrangulado em alguns contentores, sobretudo na H (réplicas acima de 11 %; decisão F6-IDLE, `results/raw/idle/`). O estrangulamento medido em carga lê-se contra este valor.
+A quota de períodos estrangulados não se compara entre repouso e carga (decisão F6-IDLE). Em tempo absoluto, a contenção em carga é real nos nós MongoDB, mais na H do que na V-MG; na réplica PostgreSQL da H é ruído (`results/raw/idle/`).
 
 ## 2. Regra de dimensionamento
 
@@ -147,7 +147,7 @@ Duas lacunas, ditas sem eufemismo:
 
 ## 7. O que está por fazer antes de `eval-v1`
 
-- Repartição de CPU fixada (passo 8, Q9; secção 1). Falta confirmar na carga completa que a H tem estrangulamento residual nos nós MongoDB (ver F6-Q9).
+- Repartição de CPU fixada (passo 8, Q9; secção 1). Falta confirmar na carga completa a contenção de CPU nos nós MongoDB da H (ver F6-Q9 e F6-IDLE).
 - Confirmar `max_connections` e o tamanho dos *pools* com `pg_stat_activity`.
 - Decidir se se acrescentam testes de plano em PostgreSQL (secção 5, lacuna 1).
 - Este documento não se altera depois de `eval-v1` sem registar a razão e repetir as execuções afetadas (`CLAUDE.md`).

@@ -1,0 +1,518 @@
+{
+ "computedAtUtc": "2026-12-14T20:01:13.741Z",
+ "note": "Throttled seconds per second of window, and periods, per container, from Prometheus for the windows of existing -metrics.json files.",
+ "queries": {
+  "throttledSeconds": "sum by (container_label_com_docker_compose_service) (increase(container_cpu_cfs_throttled_seconds_total{container_label_com_docker_compose_service!=\"\"}[<window>s]))",
+  "throttledPeriods": "sum by (container_label_com_docker_compose_service) (increase(container_cpu_cfs_throttled_periods_total{container_label_com_docker_compose_service!=\"\"}[<window>s]))",
+  "periods": "sum by (container_label_com_docker_compose_service) (increase(container_cpu_cfs_periods_total{container_label_com_docker_compose_service!=\"\"}[<window>s]))"
+ },
+ "windows": [
+  {
+   "label": "idle-H",
+   "file": "results/raw/idle/20261214T193500Z/H-metrics.json",
+   "start": "2026-12-14T19:38:10.5210000+00:00",
+   "end": "2026-12-14T19:43:10.5340000+00:00",
+   "seconds": 300,
+   "containers": {
+    "mongo1": {
+     "throttledSeconds": 2.294749729394579,
+     "throttledPeriods": 91.42785081496893,
+     "periods": 2132.265624178988,
+     "throttledSecondsPerSecond": 0.00765
+    },
+    "mongo2": {
+     "throttledSeconds": 2.2705295626658835,
+     "throttledPeriods": 91.20378751908619,
+     "periods": 2139.702340897213,
+     "throttledSecondsPerSecond": 0.00757
+    },
+    "mongo3": {
+     "throttledSeconds": 1.857895969202586,
+     "throttledPeriods": 94.00373260242274,
+     "periods": 2075.313173607333,
+     "throttledSecondsPerSecond": 0.00619
+    },
+    "postgres-primary": {
+     "throttledSeconds": 0.6655889538192467,
+     "throttledPeriods": 33.31343780797579,
+     "periods": 1501.186791221909,
+     "throttledSecondsPerSecond": 0.00222
+    },
+    "postgres-replica": {
+     "throttledSeconds": 1.298694804150708,
+     "throttledPeriods": 44.95386919644536,
+     "periods": 400.4981073865132,
+     "throttledSecondsPerSecond": 0.00433
+    },
+    "redis-primary": {
+     "throttledSeconds": 4.200063229034219,
+     "throttledPeriods": 58.046326496765985,
+     "periods": 2999.7512300292997,
+     "throttledSecondsPerSecond": 0.014
+    },
+    "redis-replica": {
+     "throttledSeconds": 7.053558776340105,
+     "throttledPeriods": 112.52222159180184,
+     "periods": 966.6681764022976,
+     "throttledSecondsPerSecond": 0.02351
+    },
+    "api": {
+     "throttledSeconds": 0,
+     "throttledPeriods": 0,
+     "periods": 904.8550151849231,
+     "throttledSecondsPerSecond": 0
+    },
+    "workers-1": {
+     "throttledSeconds": 1.1048365573582983,
+     "throttledPeriods": 17.67696898905068,
+     "periods": 3000.9254413176623,
+     "throttledSecondsPerSecond": 0.00368
+    },
+    "workers-2": {
+     "throttledSeconds": 7.5021190256829655,
+     "throttledPeriods": 76.6037618658192,
+     "periods": 2999.9689444208652,
+     "throttledSecondsPerSecond": 0.02501
+    },
+    "workers-3": {
+     "throttledSeconds": 7.144430867448288,
+     "throttledPeriods": 73.8314409838264,
+     "periods": 2947.189301737947,
+     "throttledSecondsPerSecond": 0.02381
+    },
+    "workers-4": {
+     "throttledSeconds": 6.918781220173196,
+     "throttledPeriods": 73.15187024948271,
+     "periods": 2999.226680228791,
+     "throttledSecondsPerSecond": 0.02306
+    }
+   }
+  },
+  {
+   "label": "idle-VPG",
+   "file": "results/raw/idle/20261214T193500Z/VPG-metrics.json",
+   "start": "2026-12-14T19:45:32.2450000+00:00",
+   "end": "2026-12-14T19:50:32.2480000+00:00",
+   "seconds": 300,
+   "containers": {
+    "postgres-primary": {
+     "throttledSeconds": 0,
+     "throttledPeriods": 0,
+     "periods": 405.12614154861853,
+     "throttledSecondsPerSecond": 0
+    },
+    "postgres-replica": {
+     "throttledSeconds": 0,
+     "throttledPeriods": 0,
+     "periods": 1094.6436685130395,
+     "throttledSecondsPerSecond": 0
+    },
+    "api": {
+     "throttledSeconds": 0,
+     "throttledPeriods": 0,
+     "periods": 433.1963052677073,
+     "throttledSecondsPerSecond": 0
+    },
+    "workers-1": {
+     "throttledSeconds": 0.0007676525340953358,
+     "throttledPeriods": 1.014072039756058,
+     "periods": 341.74227739779155,
+     "throttledSecondsPerSecond": 0
+    }
+   }
+  },
+  {
+   "label": "idle-VMG",
+   "file": "results/raw/idle/20261214T193500Z/VMG-metrics.json",
+   "start": "2026-12-14T19:53:25.5830000+00:00",
+   "end": "2026-12-14T19:58:25.5960000+00:00",
+   "seconds": 300,
+   "containers": {
+    "mongo1": {
+     "throttledSeconds": 0,
+     "throttledPeriods": 0,
+     "periods": 2173.4803140958766,
+     "throttledSecondsPerSecond": 0
+    },
+    "mongo2": {
+     "throttledSeconds": 0.1061488673139174,
+     "throttledPeriods": 13.313670066773174,
+     "periods": 2026.7502355495471,
+     "throttledSecondsPerSecond": 0.00035
+    },
+    "mongo3": {
+     "throttledSeconds": 0.0778685654659344,
+     "throttledPeriods": 13.51993149901374,
+     "periods": 2077.9094719253426,
+     "throttledSecondsPerSecond": 0.00026
+    },
+    "api": {
+     "throttledSeconds": 0,
+     "throttledPeriods": 0,
+     "periods": 521.7427599496344,
+     "throttledSecondsPerSecond": 0
+    },
+    "workers-1": {
+     "throttledSeconds": 0.03344356238382299,
+     "throttledPeriods": 1.0269787312704755,
+     "periods": 405.6565988518378,
+     "throttledSecondsPerSecond": 0.00011
+    }
+   }
+  },
+  {
+   "label": "e3-H-20261213T152517Z",
+   "file": "results/raw/formative/E3/H/20261213T152517Z/E3-20261213T152823Z-metrics.json",
+   "start": "2026-12-13T15:30:37.6060000+00:00",
+   "end": "2026-12-13T15:35:37.6060000+00:00",
+   "seconds": 300,
+   "containers": {
+    "api": {
+     "throttledSeconds": 0.15583975810478995,
+     "throttledPeriods": 2.0522783710382475,
+     "periods": 2999.404839272399,
+     "throttledSecondsPerSecond": 0.00052
+    },
+    "mongo1": {
+     "throttledSeconds": 72.85608138627681,
+     "throttledPeriods": 379.83000041062695,
+     "periods": 2999.6304356752753,
+     "throttledSecondsPerSecond": 0.24285
+    },
+    "mongo2": {
+     "throttledSeconds": 44.30088433655987,
+     "throttledPeriods": 309.22768167979575,
+     "periods": 3000.122871926495,
+     "throttledSecondsPerSecond": 0.14767
+    },
+    "mongo3": {
+     "throttledSeconds": 39.20416415540761,
+     "throttledPeriods": 317.1935431655295,
+     "periods": 2998.3572060793704,
+     "throttledSecondsPerSecond": 0.13068
+    },
+    "postgres-primary": {
+     "throttledSeconds": 0.72824368154358,
+     "throttledPeriods": 36.26830253981741,
+     "periods": 2050.7134493228186,
+     "throttledSecondsPerSecond": 0.00243
+    },
+    "postgres-replica": {
+     "throttledSeconds": 1.9040422552963896,
+     "throttledPeriods": 66.42843273184374,
+     "periods": 1133.3712599940725,
+     "throttledSecondsPerSecond": 0.00635
+    },
+    "redis-primary": {
+     "throttledSeconds": 4.863364077176089,
+     "throttledPeriods": 66.12186768844734,
+     "periods": 2998.8810145468115,
+     "throttledSecondsPerSecond": 0.01621
+    },
+    "redis-replica": {
+     "throttledSeconds": 19.685311228641172,
+     "throttledPeriods": 192.22945484133444,
+     "periods": 2988.2017900732308,
+     "throttledSecondsPerSecond": 0.06562
+    },
+    "workers-1": {
+     "throttledSeconds": 0.8047460421495035,
+     "throttledPeriods": 14.189476813719198,
+     "periods": 2998.033743927242,
+     "throttledSecondsPerSecond": 0.00268
+    },
+    "workers-2": {
+     "throttledSeconds": 9.549175231226188,
+     "throttledPeriods": 93.37004986501938,
+     "periods": 2996.9756222978504,
+     "throttledSecondsPerSecond": 0.03183
+    },
+    "workers-3": {
+     "throttledSeconds": 8.543532398037941,
+     "throttledPeriods": 88.49861077762152,
+     "periods": 2995.5750694611193,
+     "throttledSecondsPerSecond": 0.02848
+    },
+    "workers-4": {
+     "throttledSeconds": 8.34737290309342,
+     "throttledPeriods": 81.05473759811214,
+     "periods": 2997.9992817934644,
+     "throttledSecondsPerSecond": 0.02782
+    }
+   }
+  },
+  {
+   "label": "e3-H-20261213T155351Z",
+   "file": "results/raw/formative/E3/H/20261213T155351Z/E3-20261213T155627Z-metrics.json",
+   "start": "2026-12-13T15:58:47.6100000+00:00",
+   "end": "2026-12-13T16:03:47.6100000+00:00",
+   "seconds": 300,
+   "containers": {
+    "api": {
+     "throttledSeconds": 0,
+     "throttledPeriods": 0,
+     "periods": 2994.909270055013,
+     "throttledSecondsPerSecond": 0
+    },
+    "mongo1": {
+     "throttledSeconds": 34.1486395194819,
+     "throttledPeriods": 231.88267621891634,
+     "periods": 2990.9800703479605,
+     "throttledSecondsPerSecond": 0.11383
+    },
+    "mongo2": {
+     "throttledSeconds": 26.944131333315077,
+     "throttledPeriods": 242.24673582788162,
+     "periods": 2996.2636520406204,
+     "throttledSecondsPerSecond": 0.08981
+    },
+    "mongo3": {
+     "throttledSeconds": 64.7326081454102,
+     "throttledPeriods": 862.0880322615734,
+     "periods": 2948.8722146198606,
+     "throttledSecondsPerSecond": 0.21578
+    },
+    "postgres-primary": {
+     "throttledSeconds": 23.921453909824702,
+     "throttledPeriods": 168.62886226929209,
+     "periods": 2022.5181224615703,
+     "throttledSecondsPerSecond": 0.07974
+    },
+    "postgres-replica": {
+     "throttledSeconds": 0.6934373466404278,
+     "throttledPeriods": 34.82489200453543,
+     "periods": 927.9809457679146,
+     "throttledSecondsPerSecond": 0.00231
+    },
+    "redis-primary": {
+     "throttledSeconds": 12.694950839509906,
+     "throttledPeriods": 142.18726365148993,
+     "periods": 2995.008319467554,
+     "throttledSecondsPerSecond": 0.04232
+    },
+    "redis-replica": {
+     "throttledSeconds": 15.346258218730254,
+     "throttledPeriods": 150.03962343566207,
+     "periods": 2875.4168929656335,
+     "throttledSecondsPerSecond": 0.05115
+    },
+    "workers-1": {
+     "throttledSeconds": 3.172380631069313,
+     "throttledPeriods": 35.47678009961323,
+     "periods": 2996.744483708506,
+     "throttledSecondsPerSecond": 0.01057
+    },
+    "workers-2": {
+     "throttledSeconds": 12.161143921975414,
+     "throttledPeriods": 109.15225973053852,
+     "periods": 2940.8737407399376,
+     "throttledSecondsPerSecond": 0.04054
+    },
+    "workers-3": {
+     "throttledSeconds": 11.73053538768498,
+     "throttledPeriods": 99.76168043008369,
+     "periods": 2994.928781244804,
+     "throttledSecondsPerSecond": 0.0391
+    },
+    "workers-4": {
+     "throttledSeconds": 10.915991890563017,
+     "throttledPeriods": 100.02087977961729,
+     "periods": 2994.564521886724,
+     "throttledSecondsPerSecond": 0.03639
+    }
+   }
+  },
+  {
+   "label": "e3-H-20261213T163045Z",
+   "file": "results/raw/formative/E3/H/20261213T163045Z/E3-20261213T163308Z-metrics.json",
+   "start": "2026-12-13T16:35:20.4480000+00:00",
+   "end": "2026-12-13T16:40:20.4480000+00:00",
+   "seconds": 300,
+   "containers": {
+    "api": {
+     "throttledSeconds": 0.0837436276844805,
+     "throttledPeriods": 2.026979091710669,
+     "periods": 2976.6187961771175,
+     "throttledSecondsPerSecond": 0.00028
+    },
+    "mongo1": {
+     "throttledSeconds": 27.98610329656921,
+     "throttledPeriods": 198.28223187835977,
+     "periods": 2982.368133842201,
+     "throttledSecondsPerSecond": 0.09329
+    },
+    "mongo2": {
+     "throttledSeconds": 52.59818256875999,
+     "throttledPeriods": 897.8791475308323,
+     "periods": 2978.4818618091745,
+     "throttledSecondsPerSecond": 0.17533
+    },
+    "mongo3": {
+     "throttledSeconds": 26.04251692371529,
+     "throttledPeriods": 224.86874291010938,
+     "periods": 2989.5496267245794,
+     "throttledSecondsPerSecond": 0.08681
+    },
+    "postgres-primary": {
+     "throttledSeconds": 1.3566608187533697,
+     "throttledPeriods": 57.34140663931572,
+     "periods": 1815.4698923483354,
+     "throttledSecondsPerSecond": 0.00452
+    },
+    "postgres-replica": {
+     "throttledSeconds": 0.9691310242054827,
+     "throttledPeriods": 58.98728151421387,
+     "periods": 744.0676387494698,
+     "throttledSecondsPerSecond": 0.00323
+    },
+    "redis-primary": {
+     "throttledSeconds": 10.394731787908512,
+     "throttledPeriods": 109.45325003872166,
+     "periods": 2994.475708606536,
+     "throttledSecondsPerSecond": 0.03465
+    },
+    "redis-replica": {
+     "throttledSeconds": 11.515821695044957,
+     "throttledPeriods": 132.21186695454918,
+     "periods": 2906.6112766131896,
+     "throttledSecondsPerSecond": 0.03839
+    },
+    "workers-1": {
+     "throttledSeconds": 1.7019452614854673,
+     "throttledPeriods": 20.54491975496759,
+     "periods": 2999.558284225268,
+     "throttledSecondsPerSecond": 0.00567
+    },
+    "workers-2": {
+     "throttledSeconds": 8.44139392198305,
+     "throttledPeriods": 82.07990478731045,
+     "periods": 2990.7865306876242,
+     "throttledSecondsPerSecond": 0.02814
+    },
+    "workers-3": {
+     "throttledSeconds": 8.694604189955703,
+     "throttledPeriods": 81.77038049103632,
+     "periods": 2991.3468306214554,
+     "throttledSecondsPerSecond": 0.02898
+    },
+    "workers-4": {
+     "throttledSeconds": 8.190086242601923,
+     "throttledPeriods": 84.08412223087771,
+     "periods": 2947.0965804131088,
+     "throttledSecondsPerSecond": 0.0273
+    }
+   }
+  },
+  {
+   "label": "e3-VPG-20261213T093448Z",
+   "file": "results/raw/formative/E3/VPG/20261213T093448Z/E3-20261213T093620Z-metrics.json",
+   "start": "2026-12-13T09:38:29.4440000+00:00",
+   "end": "2026-12-13T09:43:29.4440000+00:00",
+   "seconds": 300,
+   "containers": {
+    "api": {
+     "throttledSeconds": 0.05229284601648915,
+     "throttledPeriods": 1.0361584769851933,
+     "periods": 2960.304768746697,
+     "throttledSecondsPerSecond": 0.00017
+    },
+    "postgres-primary": {
+     "throttledSeconds": 1.629466746127117,
+     "throttledPeriods": 3.0315491190321113,
+     "periods": 2946.2212325707487,
+     "throttledSecondsPerSecond": 0.00543
+    },
+    "postgres-replica": {
+     "throttledSeconds": 0,
+     "throttledPeriods": 0,
+     "periods": 2799.014625574945,
+     "throttledSecondsPerSecond": 0
+    },
+    "workers-1": {
+     "throttledSeconds": 0,
+     "throttledPeriods": 0,
+     "periods": 349.4813470330736,
+     "throttledSecondsPerSecond": 0
+    }
+   }
+  },
+  {
+   "label": "e3-VMG-20261213T094350Z",
+   "file": "results/raw/formative/E3/VMG/20261213T094350Z/E3-20261213T094545Z-metrics.json",
+   "start": "2026-12-13T09:47:53.4560000+00:00",
+   "end": "2026-12-13T09:52:53.4560000+00:00",
+   "seconds": 300,
+   "containers": {
+    "api": {
+     "throttledSeconds": 0.6684418227036356,
+     "throttledPeriods": 7.193800998910652,
+     "periods": 2946.375351982406,
+     "throttledSecondsPerSecond": 0.00223
+    },
+    "mongo1": {
+     "throttledSeconds": 0.022276220614828212,
+     "throttledPeriods": 1.0274535590991287,
+     "periods": 2988.8624034193654,
+     "throttledSecondsPerSecond": 0.00007
+    },
+    "mongo2": {
+     "throttledSeconds": 18.16483933678714,
+     "throttledPeriods": 182.19014951806125,
+     "periods": 2943.541410090688,
+     "throttledSecondsPerSecond": 0.06055
+    },
+    "mongo3": {
+     "throttledSeconds": 18.933985476031385,
+     "throttledPeriods": 187.23098265739105,
+     "periods": 2945.835297788843,
+     "throttledSecondsPerSecond": 0.06311
+    },
+    "workers-1": {
+     "throttledSeconds": 0.14305728294051748,
+     "throttledPeriods": 2.0557308637153224,
+     "periods": 440.95427026693665,
+     "throttledSecondsPerSecond": 0.00048
+    }
+   }
+  },
+  {
+   "label": "e3-VMG-20261213T153925Z",
+   "file": "results/raw/formative/E3/VMG/20261213T153925Z/E3-20261213T154126Z-metrics.json",
+   "start": "2026-12-13T15:43:34.4520000+00:00",
+   "end": "2026-12-13T15:48:34.4520000+00:00",
+   "seconds": 300,
+   "containers": {
+    "api": {
+     "throttledSeconds": 0.4358327347570244,
+     "throttledPeriods": 5.179987291764511,
+     "periods": 2949.4847639307122,
+     "throttledSecondsPerSecond": 0.00145
+    },
+    "mongo1": {
+     "throttledSeconds": 3.4365538693562065,
+     "throttledPeriods": 31.307649839085414,
+     "periods": 2984.3259765966905,
+     "throttledSecondsPerSecond": 0.01146
+    },
+    "mongo2": {
+     "throttledSeconds": 8.321839675264451,
+     "throttledPeriods": 122.98552399897848,
+     "periods": 2931.4910146641755,
+     "throttledSecondsPerSecond": 0.02774
+    },
+    "mongo3": {
+     "throttledSeconds": 9.073846741779443,
+     "throttledPeriods": 136.7718491352868,
+     "periods": 2933.5550288796444,
+     "throttledSecondsPerSecond": 0.03025
+    },
+    "workers-1": {
+     "throttledSeconds": 0.02634275202304442,
+     "throttledPeriods": 2.047788559005321,
+     "periods": 444.37011730415463,
+     "throttledSecondsPerSecond": 0.00009
+    }
+   }
+  }
+ ]
+}

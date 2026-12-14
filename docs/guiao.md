@@ -436,7 +436,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   - [ ] juntar a rampa e o F1 por escoamento ao `scripts/run-scenario.ps1` (31a);
   - [ ] definir o ponto de saturação (K1, HP7b);
   - [ ] diagnosticar ou declarar o atraso da rampa a 340 eventos/s;
-  - [ ] repartição final do Q9 (fixada no passo 8; a H mantém estrangulamento residual nos nós MongoDB, ver F6-Q9) e paridade da ligação de leituras na V-PG e na V-MG (inspeção feita, F6-READS; falta medir as ligações com `pg_stat_activity` e o *pool* do MongoDB num E3 completo e a 340/s);
+  - [ ] repartição final do Q9 (fixada no passo 8; a H mantém contenção de CPU nos nós MongoDB em carga, ver F6-Q9 e F6-IDLE) e paridade da ligação de leituras na V-PG e na V-MG (inspeção feita, F6-READS; falta medir as ligações com `pg_stat_activity` e o *pool* do MongoDB num E3 completo e a 340/s);
   - [ ] medir as ligações ao PostgreSQL também na H, contra `max_connections` 100 (API e 4 *workers*, *pools* de 100 cada; F6-READS);
   - [ ] confirmar que o `workers-1` da H (0,45 vCPU) não limita a agregação e o ciclo de vida, por exemplo com `run-j1-short.ps1`, para o J1 não ficar desfavorável à H;
   - [ ] reconstruir o `day1` e o `days120` das três variantes com o mesmo *commit* da semente e comparar as contagens de entidades e de eventos;
