@@ -109,7 +109,14 @@ Assert-That ($collections -eq '0') 'no outbox or inbox collection: the effects w
 # The application's role may add audit entries but never change them (the role of V-MG).
 $appPassword = Get-EnvValue 'MONGO_APP_PASSWORD'
 $probe = "try { db.audit_entries.updateOne({}, { `$set: { action: 1 } }); print('allowed') } catch (e) { print(e.codeName) }"
-$refused = $probe | & docker compose -f $ComposeFile --env-file $EnvFile exec -T -e "SMOKE_APP_PASSWORD=$appPassword" mongo1 bash -c 'mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt --host localhost --authenticationDatabase admin -u parking_app -p $SMOKE_APP_PASSWORD parking --file /dev/stdin'
+# Passed by name: docker reads the value from this process's environment.
+$env:SMOKE_APP_PASSWORD = $appPassword
+try {
+  $refused = $probe | & docker compose -f $ComposeFile --env-file $EnvFile exec -T -e SMOKE_APP_PASSWORD mongo1 bash -c 'mongosh --quiet --tls --tlsCAFile /etc/mongo/tls/ca.crt --host localhost --authenticationDatabase admin -u parking_app -p $SMOKE_APP_PASSWORD parking --file /dev/stdin'
+}
+finally {
+  Remove-Item Env:SMOKE_APP_PASSWORD
+}
 Assert-That (($refused -join '').Trim() -eq 'Unauthorized') 'the application role cannot update an audit entry'
 
 # Personal data (RNF-06, L2). The seeded driver has none (F4-SEC): this checks the route, the role,
