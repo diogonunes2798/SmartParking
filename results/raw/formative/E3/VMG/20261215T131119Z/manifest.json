@@ -1,0 +1,214 @@
+{
+    "scenario":  "E3",
+    "variant":  "VMG",
+    "kind":  "formative",
+    "repetition":  1,
+    "attempt":  1,
+    "seed":  20270301,
+    "commit":  "89f55619eba1aacf13f281bc87ed11755c9608d7",
+    "evalV1Commit":  null,
+    "dataset":  "day1",
+    "overrides":  [
+                      "SampleConnections"
+                  ],
+    "startedAtUtc":  "2026-12-15T13:11:20.3053303+00:00",
+    "finishedAtUtc":  "2026-12-15T13:34:28.5806859+00:00",
+    "loadExitCode":  0,
+    "valid":  true,
+    "criteriaMet":  true,
+    "integrityPassed":  true,
+    "validity":  [
+                     {
+                         "name":  "eventsSentOfTheTargetRate",
+                         "limit":  "within 1 %",
+                         "value":  170.093,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "generatorCpuCores",
+                         "limit":  "\u003c= 1.6",
+                         "value":  0.1419,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "containers",
+                         "limit":  "none stopped, restarted or out of memory",
+                         "value":  "",
+                         "passed":  true
+                     },
+                     {
+                         "name":  "metricsRecorded",
+                         "limit":  "present",
+                         "value":  true,
+                         "passed":  true
+                     }
+                 ],
+    "criteria":  [
+                     {
+                         "name":  "availabilityP95Ms",
+                         "limit":  "\u003c 200",
+                         "value":  4.07,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "sessionWriteP95Ms",
+                         "limit":  "\u003c 2000",
+                         "value":  13.02,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "lowestShareVisibleWithin1s",
+                         "limit":  "\u003e= 0.95",
+                         "value":  null,
+                         "passed":  true,
+                         "applicable":  false,
+                         "reason":  "The state is committed with the event, before the 202, so there is no window to measure (decision 61a); the integrity check compares the state with the events."
+                     },
+                     {
+                         "name":  "unansweredOrNotAsExpected",
+                         "limit":  "0",
+                         "value":  0,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "unappliedAtLoadEnd",
+                         "limit":  "\u003c= 170",
+                         "value":  null,
+                         "passed":  true,
+                         "applicable":  false,
+                         "reason":  "V-PG and V-MG have no stream, outbox or projector (decision Q1): the state is committed with the event, before the 202 (decision 62a)."
+                     },
+                     {
+                         "name":  "secondsToEmptyQueue",
+                         "limit":  "\u003c 60",
+                         "value":  null,
+                         "passed":  true,
+                         "applicable":  false,
+                         "reason":  "V-PG and V-MG have no stream, outbox or projector (decision Q1): the state is committed with the event, before the 202 (decision 62a)."
+                     }
+                 ],
+    "recorded":  [
+
+                 ],
+    "integrity":  [
+                      {
+                          "check":  "storedEvents",
+                          "expected":  204147,
+                          "actual":  204147,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "rejectedEvents",
+                          "expected":  1031,
+                          "actual":  1031,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "openedSessions",
+                          "expected":  2057,
+                          "actual":  2057,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "pendingEvents",
+                          "expected":  null,
+                          "actual":  null,
+                          "passed":  true,
+                          "applicable":  false,
+                          "reason":  "V-PG and V-MG have no outbox, no pending flag, no stream and no Redis state (decision Q1)."
+                      },
+                      {
+                          "check":  "unpublishedOutbox",
+                          "expected":  null,
+                          "actual":  null,
+                          "passed":  true,
+                          "applicable":  false,
+                          "reason":  "V-PG and V-MG have no outbox, no pending flag, no stream and no Redis state (decision Q1)."
+                      },
+                      {
+                          "check":  "unreadMessages",
+                          "expected":  null,
+                          "actual":  null,
+                          "passed":  true,
+                          "applicable":  false,
+                          "reason":  "V-PG and V-MG have no outbox, no pending flag, no stream and no Redis state (decision Q1)."
+                      },
+                      {
+                          "check":  "slotsCompared",
+                          "expected":  5000,
+                          "actual":  5000,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "slotsWhoseStateDiffers",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "availabilityCountersThatDiffer",
+                          "expected":  null,
+                          "actual":  null,
+                          "passed":  true,
+                          "applicable":  false,
+                          "reason":  "Availability is counted per query from the slot states (decision 49a): there are no counters to compare."
+                      },
+                      {
+                          "check":  "containersStoppedRestartedOrOutOfMemory",
+                          "expected":  "",
+                          "actual":  "",
+                          "passed":  true
+                      }
+                  ],
+    "images":  {
+                   "mongo1":  {
+                                  "image":  "mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f",
+                                  "id":  "sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f"
+                              },
+                   "mongo2":  {
+                                  "image":  "mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f",
+                                  "id":  "sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f"
+                              },
+                   "mongo3":  {
+                                  "image":  "mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f",
+                                  "id":  "sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f"
+                              },
+                   "api":  {
+                               "image":  "parking-api:local",
+                               "id":  "sha256:4714aa5da621023419e769688427a3e68d388af6aa0aae43c5ef52e868c00c5c"
+                           },
+                   "workers-1":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:81e74d972c6b03fd78550dbcb6a7ab26947df6dadbbea43b781e83bbf0e2d3a7"
+                                 },
+                   "loadgen":  {
+                                   "image":  "parking-loadgen:local",
+                                   "id":  "sha256:67c9d87340a2453bd64689919bbc5020c7a4e6d76d7a217a5d55f03408ce64c6"
+                               }
+               },
+    "versions":  {
+                     "dockerServer":  "29.9.3",
+                     "dockerCpus":  12,
+                     "dockerMemory":  18858840064,
+                     "dotnetSdk":  "10.0.404",
+                     "hostSystem":  "Microsoft Windows NT 10.0.26300.0"
+                 },
+    "composeFiles":  {
+                         "compose.vmg.yml":  "e6706cce5a277b867fbc0f43e5a2cf5f79f074e6632de57e5b5b0f9374d16cde",
+                         "compose.observability.yml":  "60f83da49254bd8fb4456b4768c24c5a24a2d25373977898cee5c1b6fdb7060b"
+                     },
+    "files":  {
+                  "day1-vmg-restore-20261215T131259599Z.json":  "8ab375ac69564535a37c64538205948927157bc3e9aee91934f8c14792ebd29d",
+                  "E3-20261215T131302Z.json":  "85575a26f5b34188add622e4a9d91e200ff405b0af9c90e6ed9b97ad32d6f1b5",
+                  "E3-20261215T131302Z-connections.json":  "d04e29c59cf2588c27da6c065cb7bccecd1eb05b190ea2ff02dca6b034bbccaf",
+                  "E3-20261215T131302Z-metrics.json":  "346ff7e576530e25e76ba4c5eceff86f015eb818fcd27da0830e4aab8bac76f9",
+                  "E3-20261215T131302Z-nbomber/nbomber_report_2026-12-15--13-34-14.csv":  "42dd25f2b6aedc1a3ff0134687027f17d5b0bfa4ce179b4156dc23bb83d64d1c",
+                  "E3-20261215T131302Z-nbomber/nbomber_report_2026-12-15--13-34-14.html":  "916448ebe8daf746294182ece86109d22368e3a629c119e67c17a27b70b65f6a",
+                  "E3-20261215T131302Z-nbomber/nbomber_report_2026-12-15--13-34-14.md":  "aabcae1436fc409a3399ac6fd0aea31d90531546bf41198f9b1ddec76f977c96",
+                  "E3-20261215T131302Z-nbomber/nbomber_report_2026-12-15--13-34-14.txt":  "aff0780592866dfa716f718623d205c32266774509b2638e8c835e1c0e296e9b",
+                  "E3-20261215T131302Z-nbomber/nbomber-log-2026-12-15_13-14-10.txt":  "980a23c5c32f3ff68df2ceef17122c479829f8829ac3527a1037bf21199a5acb",
+                  "E3-20261215T131302Z-pool.tsv":  "2fb0cbcacae8f0123fa1b7fe4fd1f5738c2dc2148765e267c08381bafe3c5d5a",
+                  "E3-20261215T131302Z-profile.json":  "28e22204e15344a0acb427077f704f01cbfb123257745b4502676a3d6d8dc43b",
+                  "E3-20261215T131302Z-queue.json":  "178d116b4ba92e648e2ec7a4cfd3d2fbb0f26545b9143b1a1889aefbcc7c09f4"
+              }
+}
