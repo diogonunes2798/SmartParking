@@ -1,0 +1,8 @@
+{
+    "run":  "F1-RAMP-20261215T152750Z.json",
+    "commit":  "a0c147cc5ad8edc471ea1e2284f37da1be95008e",
+    "variant":  "VPG",
+    "loadEndedAtUtc":  "2026-12-15T15:38:59.4850828+00:00",
+    "applicable":  false,
+    "reason":  "V-PG and V-MG have no stream, outbox or projector (decision Q1): the queue does not exist."
+}

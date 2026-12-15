@@ -1,0 +1,58 @@
+{
+    "scenario":  "F1-RAMP",
+    "variant":  "VPG",
+    "kind":  "formative",
+    "repetition":  1,
+    "attempt":  1,
+    "commit":  "a0c147cc5ad8edc471ea1e2284f37da1be95008e",
+    "dataset":  "day1",
+    "overrides":  [
+                      "Rates",
+                      "SampleConnections"
+                  ],
+    "startedAtUtc":  "2026-12-15T15:26:50.4135739+00:00",
+    "finishedAtUtc":  "2026-12-15T15:39:08.9887376+00:00",
+    "valid":  true,
+    "rates":  [
+                  340
+              ],
+    "saturationPoint":  340,
+    "saturatedAt":  null,
+    "notReached":  true,
+    "integrityPassed":  true,
+    "steps":  [
+                  {
+                      "rate":  340,
+                      "folder":  "step-340",
+                      "valid":  true,
+                      "criteriaMet":  true,
+                      "integrityPassed":  true
+                  }
+              ],
+    "versions":  {
+                     "dockerServer":  "29.9.3",
+                     "dockerCpus":  12,
+                     "dockerMemory":  18858840064,
+                     "dotnetSdk":  "10.0.404",
+                     "hostSystem":  "Microsoft Windows NT 10.0.26300.0"
+                 },
+    "composeFiles":  {
+                         "compose.vpg.yml":  "a80081ae14631e06c2dfb08906013f3b0d9e8c95f3a55782baba38f057ebe4e4",
+                         "compose.observability.yml":  "60f83da49254bd8fb4456b4768c24c5a24a2d25373977898cee5c1b6fdb7060b"
+                     },
+    "files":  {
+                  "step-340/day1-vpg-restore-20261215T152749049Z.json":  "935255736e4057d420f15011c1d82960f010436efa027f1a4b29291933be42a9",
+                  "step-340/F1-RAMP-20261215T152750Z.json":  "484fa210f4a85a630d81f9941423d0e68601902a1df5a3d8a1bef104da74a77c",
+                  "step-340/F1-RAMP-20261215T152750Z-connections.json":  "477bdaa2e043f68ed5f5850e4d3253232cd8b3069ecc88d5d1addee71a61ab22",
+                  "step-340/F1-RAMP-20261215T152750Z-metrics.json":  "9fe2aa8f7d042fd2403e7058e6437caed985e111e71661513d58a311ffc36bf1",
+                  "step-340/F1-RAMP-20261215T152750Z-nbomber/nbomber_report_2026-12-15--15-39-02.csv":  "9ba5cd40ee26b55702b9b7fc71974e600e9444d3276f0284437f67f4e4681eab",
+                  "step-340/F1-RAMP-20261215T152750Z-nbomber/nbomber_report_2026-12-15--15-39-02.html":  "c66dc01bc2de64ec6bdf4659035b9b011151da92c904f3034f4bc68a5ab4cc0a",
+                  "step-340/F1-RAMP-20261215T152750Z-nbomber/nbomber_report_2026-12-15--15-39-02.md":  "0af3887873b8e4aae830ade60cb8d94a009f6bb92620e9c2bdbf714fb372bbd9",
+                  "step-340/F1-RAMP-20261215T152750Z-nbomber/nbomber_report_2026-12-15--15-39-02.txt":  "090f6b76e098a620418eed5025f77ca018621929aa021b2500cd57a6484d140c",
+                  "step-340/F1-RAMP-20261215T152750Z-nbomber/nbomber-log-2026-12-15_15-28-58.txt":  "ca98002c534c99cf0c7a48f27fab00f253deebe12ff23584a3230cd117d86585",
+                  "step-340/F1-RAMP-20261215T152750Z-pool.tsv":  "e1850e372911e3b6f8cf29cb70566715bff337a60c9da2044c4860324ae06b3e",
+                  "step-340/F1-RAMP-20261215T152750Z-profile.json":  "ea35f35426bd804d08c3ad725fa88144da0784071cea72e13de7b067dfec995b",
+                  "step-340/F1-RAMP-20261215T152750Z-queue.json":  "ab581fa3ef2131dd41af4141fcdcb81d57ba0c701ee1ed286e62efcf835dd793",
+                  "step-340/manifest.json":  "cd435209c56518503c1149a1f24aa59cc23de9a953a3f72e7a9d8ae8ab38f544"
+              }
+}
