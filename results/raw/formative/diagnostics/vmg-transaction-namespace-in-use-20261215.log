@@ -1,0 +1,26 @@
+failed Parking.IntegrationTests.Seeder.SeederVariantParityTests.Seed_OfOneSeed_GivesTheSameContentInTheThreeVariants (34s 403ms)
+  from C:\SmartParking\tests\Parking.IntegrationTests\bin\Debug\net10.0\Parking.IntegrationTests.dll (net10.0|x64)
+  Xunit.MicrosoftTestingPlatform.XunitException: MongoDB.Driver.MongoCommandException : Command commitTransaction failed: Caused by :: Collection namespace 'seeder_01a2792f6311758a9dcbfedee5f1af48.users' is already in use. :: Please retry your operation or multi-document transaction..
+    at MongoDB.Driver.Core.Operations.RetryableWriteOperationExecutor.ExecuteAsync[TResult](OperationContext operationContext, IRetryableWriteOperation`1 operation, RetryableWriteContext context)
+    at MongoDB.Driver.Core.Bindings.CoreSession.ExecuteEndTransactionOnPrimaryAsync(OperationContext operationContext, EndTransactionOperation operation)
+    at MongoDB.Driver.Core.Bindings.CoreSession.MongoDB.Driver.Core.Bindings.ICoreSessionInternal.CommitTransactionAsync(CommitTransactionOptions options, CancellationToken cancellationToken)
+    at Parking.Infrastructure.Mongo.Monolithic.MongoUnitOfWork.CommitWithRetryAsync(IClientSessionHandle session, Stopwatch elapsed, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Monolithic\MongoUnitOfWork.cs:151
+    at Parking.Infrastructure.Mongo.Monolithic.MongoUnitOfWork.TryCommitAsync(IClientSessionHandle session, List`1 changed, Stopwatch elapsed, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Monolithic\MongoUnitOfWork.cs:132
+    at Parking.Infrastructure.Mongo.Monolithic.MongoUnitOfWork.TryCommitAsync(IClientSessionHandle session, List`1 changed, Stopwatch elapsed, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Monolithic\MongoUnitOfWork.cs:142
+    at Parking.Infrastructure.Mongo.Monolithic.MongoUnitOfWork.CommitAsync(CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Mongo\Monolithic\MongoUnitOfWork.cs:55
+    at Parking.Application.Common.AuditedCommit.CommitAsync[T](T entity, String action, String entityType, Guid entityId, Nullable`1 actorId, IReadOnlyList`1 events, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Common\AuditedCommit.cs:33
+    at Parking.Application.Users.RegisterDriver.HandleAsync(String name, String email, Nullable`1 actorId, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Application\Users\RegisterDriver.cs:22
+    at Parking.Seeder.CatalogueSeeder.ExecuteAsync[TUseCase,T](Func`2 run) in C:\SmartParking\tools\Parking.Seeder\CatalogueSeeder.cs:141
+    at Parking.Seeder.CatalogueSeeder.ExecuteAsync[TUseCase,T](Func`2 run) in C:\SmartParking\tools\Parking.Seeder\CatalogueSeeder.cs:144
+    at Parking.Seeder.CatalogueSeeder.<>c__DisplayClass11_0.<<CreateDriversAsync>b__0>d.MoveNext() in C:\SmartParking\tools\Parking.Seeder\CatalogueSeeder.cs:129
+    --- End of stack trace from previous location ---
+    at System.Threading.Tasks.Parallel.<>c__53`1.<<ForEachAsync>b__53_0>d.MoveNext()
+    --- End of stack trace from previous location ---
+    at Parking.Seeder.CatalogueSeeder.CreateDriversAsync(CatalogueOptions options, CancellationToken cancellationToken) in C:\SmartParking\tools\Parking.Seeder\CatalogueSeeder.cs:126
+    at Parking.Seeder.CatalogueSeeder.RunAsync(CatalogueOptions options, CancellationToken cancellationToken) in C:\SmartParking\tools\Parking.Seeder\CatalogueSeeder.cs:70
+    at Parking.IntegrationTests.Seeder.SeederVariantParityTests.Seed_OfOneSeed_GivesTheSameContentInTheThreeVariants() in C:\SmartParking\tests\Parking.IntegrationTests\Seeder\SeederVariantParityTests.cs:39
+    at Parking.IntegrationTests.Seeder.SeederVariantParityTests.Seed_OfOneSeed_GivesTheSameContentInTheThreeVariants() in C:\SmartParking\tests\Parking.IntegrationTests\Seeder\SeederVariantParityTests.cs:43
+    --- End of stack trace from previous location ---
+failed Parking.IntegrationTests.Projection.RepublisherTests.Ingest_RedisPausedDuringIngestion_EveryAcceptedEventIsProjected (8s 712ms)
+  from C:\SmartParking\tests\Parking.IntegrationTests\bin\Debug\net10.0\Parking.IntegrationTests.dll (net10.0|x64)
+  Assert.All() Failure: 1 out of 5 items in the collection did not pass.
