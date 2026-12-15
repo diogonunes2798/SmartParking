@@ -441,7 +441,8 @@ if ($j1) {
 
     $metricsFile = Join-Path $folder "$($resultFile[0].BaseName)-metrics.json"
     $metrics = if (Test-Path $metricsFile) { Get-Content $metricsFile -Raw | ConvertFrom-Json } else { $null }
-    $generator = if ($metrics) { @($metrics.values.cpuCores | Where-Object { $_.labels.container_label_com_docker_compose_service -eq 'loadgen' }) } else { @() }
+    # The if inside the @(): as a value it would hand back a lone element, which has no Count.
+    $generator = @(if ($metrics) { $metrics.values.cpuCores | Where-Object { $_.labels.container_label_com_docker_compose_service -eq 'loadgen' } })
     $generatorCpu = if ($generator.Count -eq 1) { $generator[0].value } else { $null }
     $deviation = [Math]::Abs($report.measuredEventsPerSecond / $report.eventsPerSecond - 1)
     $validity = @(
