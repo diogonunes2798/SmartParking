@@ -1,0 +1,214 @@
+{
+    "scenario":  "J1",
+    "variant":  "H",
+    "kind":  "formative",
+    "condition":  "on",
+    "repetition":  1,
+    "attempt":  1,
+    "seed":  20274001,
+    "planSha256":  "827cf12dbae67113dd2ff37d2d487e1ad47681b7d9a8ce10e5fd776c29932a9c",
+    "planMatchesPair":  null,
+    "commit":  "bde41be3eb0863db413712d70318270c15d2097d",
+    "dataset":  "day1",
+    "overrides":  [
+                      "DurationSeconds",
+                      "WarmUpSeconds",
+                      "LatePerMille",
+                      "J1Dataset",
+                      "LeadMinutes",
+                      "SettleMinutes"
+                  ],
+    "startedAtUtc":  "2026-12-15T00:10:44.8239957+00:00",
+    "finishedAtUtc":  "2026-12-15T00:31:30.1237331+00:00",
+    "clockOffset":  "-8.18:12:48",
+    "windowStart":  "2026-12-06T06:04:07.7066068+00:00",
+    "loadStart":  "2026-12-06T06:14:00.0000000+00:00",
+    "windowEnd":  "2026-12-06T06:18:33.4630649+00:00",
+    "loadExitCode":  0,
+    "valid":  true,
+    "integrityPassed":  false,
+    "validity":  [
+                     {
+                         "name":  "eventsSentOfTheTargetRate",
+                         "limit":  "within 1 %",
+                         "value":  17.027,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "generatorCpuCores",
+                         "limit":  "\u003c= 1.6",
+                         "value":  0.0336,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "containers",
+                         "limit":  "none restarted",
+                         "value":  "",
+                         "passed":  true
+                     },
+                     {
+                         "name":  "metricsRecorded",
+                         "limit":  "present",
+                         "value":  true,
+                         "passed":  true
+                     }
+                 ],
+    "integrity":  [
+                      {
+                          "check":  "storedLiveEvents",
+                          "expected":  2559,
+                          "actual":  2559,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "unappliedEvents",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "expiredOrExpiringEventsArchived",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "archiveProblems",
+                          "expected":  "",
+                          "actual":  "",
+                          "passed":  true
+                      },
+                      {
+                          "check":  "repeatedIdsInTheArchive",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "oldSummariesUnchanged",
+                          "expected":  true,
+                          "actual":  true,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "archivedOnlyWithTheLifecycleOn",
+                          "expected":  true,
+                          "actual":  false,
+                          "passed":  false
+                      }
+                  ],
+    "cpuSeconds":  {
+                       "total":  377.314,
+                       "liveEvents":  2559,
+                       "byService":  {
+                                         "api":  26.734,
+                                         "workers-1":  32.603,
+                                         "workers-2":  22.889,
+                                         "workers-3":  22.812,
+                                         "workers-4":  22.475,
+                                         "postgres-primary":  17.193,
+                                         "postgres-replica":  11.648,
+                                         "mongo1":  60.52,
+                                         "mongo2":  68.578,
+                                         "mongo3":  61.377,
+                                         "redis-primary":  20.683,
+                                         "redis-replica":  9.802
+                                     }
+                   },
+    "storageBefore":  {
+                          "takenAtUtc":  "2026-12-15T00:13:18.4059183+00:00",
+                          "primaryTotalBytes":  466079023,
+                          "mongoInUseBytes":  347594752,
+                          "mongo":  {
+                                        "dataSize":  343729828,
+                                        "storageSize":  137793536,
+                                        "freeStorageSize":  3903488,
+                                        "indexSize":  344047616,
+                                        "indexFreeStorageSize":  130342912,
+                                        "events":  1468803,
+                                        "pending":  0,
+                                        "expiring":  0,
+                                        "receivedSince":  0
+                                    },
+                          "postgresDatabaseBytes":  79623871,
+                          "redisDataBytes":  38860400,
+                          "archive":  {
+                                          "markedFiles":  0,
+                                          "markedBytes":  0,
+                                          "filesOnVolume":  0
+                                      },
+                          "volumeBytes":  {
+                                              "postgres-primary":  299830172,
+                                              "postgres-replica":  313786555,
+                                              "mongo1":  844524322,
+                                              "mongo2":  897744745,
+                                              "mongo3":  897599825,
+                                              "redis-primary":  38860400,
+                                              "redis-replica":  10394281
+                                          }
+                      },
+    "storageAfter":  {
+                         "takenAtUtc":  "2026-12-15T00:31:26.5143223+00:00",
+                         "primaryTotalBytes":  448012159,
+                         "mongoInUseBytes":  316411904,
+                         "mongo":  {
+                                       "dataSize":  344333554,
+                                       "storageSize":  137969664,
+                                       "freeStorageSize":  3727360,
+                                       "indexSize":  344162304,
+                                       "indexFreeStorageSize":  161992704,
+                                       "events":  1471362,
+                                       "pending":  0,
+                                       "expiring":  0,
+                                       "receivedSince":  0
+                                   },
+                         "postgresDatabaseBytes":  89822911,
+                         "redisDataBytes":  41777344,
+                         "archive":  {
+                                         "markedFiles":  0,
+                                         "markedBytes":  0,
+                                         "filesOnVolume":  0
+                                     },
+                         "volumeBytes":  {
+                                             "postgres-primary":  276475864,
+                                             "postgres-replica":  323993787,
+                                             "mongo1":  845645654,
+                                             "mongo2":  899286799,
+                                             "mongo3":  898802511,
+                                             "redis-primary":  41777344,
+                                             "redis-replica":  13311225
+                                         }
+                     },
+    "expiredEvents":  0,
+    "archive":  {
+                    "batches":  0,
+                    "documents":  0,
+                    "distinctIds":  0,
+                    "problems":  [
+
+                                 ]
+                },
+    "versions":  {
+                     "dockerServer":  "29.9.3",
+                     "dockerCpus":  12,
+                     "dockerMemory":  18858844160,
+                     "dotnetSdk":  "10.0.404",
+                     "hostSystem":  "Microsoft Windows NT 10.0.26300.0"
+                 },
+    "composeFiles":  {
+                         "compose.h.yml":  "4638fc07b09698d6f2a6d3d6048ae52db95a9c943049390c7ff265ac6e544228",
+                         "compose.observability.yml":  "60f83da49254bd8fb4456b4768c24c5a24a2d25373977898cee5c1b6fdb7060b"
+                     },
+    "files":  {
+                  "day1-restore-20261215T001308146Z.json":  "fb6b290b682989368aa62c22bbe5fec39485ebb93b603461014801623d8fb2a3",
+                  "J1-20261215T001701Z.json":  "558a44eddf91faab776343e3de5b53907246380bd97050a004e336d34dd0ec4f",
+                  "J1-20261215T001701Z-metrics.json":  "993ae3470d26ab4f16ac98a27ab0f829596db6e5d1beb6ceeafa17220960b80a",
+                  "J1-20261215T001701Z-nbomber/nbomber_report_2026-12-15--00-29-22.csv":  "037f7aa9cf414a5fbbc07399dc993551a8015c2f86ef6e8ac9acf6f999850176",
+                  "J1-20261215T001701Z-nbomber/nbomber_report_2026-12-15--00-29-22.html":  "e5c6d7661dbbd358717d05082f1ef75c1967eeabb019f5a50482495d5ac81dd8",
+                  "J1-20261215T001701Z-nbomber/nbomber_report_2026-12-15--00-29-22.md":  "4a637c8719422862a451ab22dd2430d63ff0eec3eae79a157e807add86c85f4d",
+                  "J1-20261215T001701Z-nbomber/nbomber_report_2026-12-15--00-29-22.txt":  "5559f67baca2013cb0351af85373645e2797b7799d5d0c5ce1adaa83d10190f9",
+                  "J1-20261215T001701Z-nbomber/nbomber-log-2026-12-15_00-26-48.txt":  "8119a102c5d18ccb013f1845ded3cc48e2eb498a6734484fa4dbf37a6031e4e9",
+                  "J1-20261215T001701Z-pool.tsv":  "6f0b5dabbcb999a4240a0653d9ef2ccc8a3f10cfceccfa83b51d6048a7d519d2",
+                  "J1-20261215T001701Z-queue.json":  "8f7bd1c22b3d00d9ab5df99ed8da6436b4845ef3858dc011ae72388384e19924"
+              }
+}

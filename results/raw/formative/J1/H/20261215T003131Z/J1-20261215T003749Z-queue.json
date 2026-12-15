@@ -1,0 +1,7 @@
+{
+    "run":  "J1-20261215T003749Z.json",
+    "commit":  "bde41be3eb0863db413712d70318270c15d2097d",
+    "loadEndedAtUtc":  "2026-12-15T00:50:07.2160402+00:00",
+    "applicable":  false,
+    "reason":  "The queue was not sampled (-NoSampling)."
+}

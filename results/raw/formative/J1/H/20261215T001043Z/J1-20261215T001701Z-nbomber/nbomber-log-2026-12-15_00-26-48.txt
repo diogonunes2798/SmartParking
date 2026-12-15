@@ -1,0 +1,19 @@
+2026-12-15 00:26:48.251 +00:00 [WRN] [ThreadId:3] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-15 00:26:48.288 +00:00 [INF] [ThreadId:3] NBomber 6.7.1 started a new session: 2026-12-15_00-26-48_37799432
+2026-12-15 00:26:48.289 +00:00 [INF] [ThreadId:3] NBomber started as single node
+2026-12-15 00:26:48.292 +00:00 [INF] [ThreadId:3] License validation....
+2026-12-15 00:26:48.294 +00:00 [WRN] [ThreadId:3] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-15 00:26:48.304 +00:00 [INF] [ThreadId:3] Reports folder: /results/J1-20261215T001701Z-nbomber
+2026-12-15 00:26:48.304 +00:00 [INF] [ThreadId:3] Plugins: no plugins were loaded
+2026-12-15 00:26:48.305 +00:00 [INF] [ThreadId:3] Reporting sinks: no reporting sinks were loaded
+2026-12-15 00:26:48.305 +00:00 [INF] [ThreadId:3] Starting init...
+2026-12-15 00:26:48.313 +00:00 [INF] [ThreadId:3] Target scenarios: J1, J1-availability
+2026-12-15 00:26:48.314 +00:00 [INF] [ThreadId:3] Init finished
+2026-12-15 00:26:48.328 +00:00 [INF] [ThreadId:3] Starting warm up...
+2026-12-15 00:26:48.329 +00:00 [INF] [ThreadId:3] Warm up for scenarios: J1, J1-availability
+2026-12-15 00:26:48.331 +00:00 [INF] [ThreadId:3] Warm up duration: 00:00:30
+2026-12-15 00:27:19.351 +00:00 [INF] [ThreadId:18] Starting bombing...
+2026-12-15 00:29:22.534 +00:00 [INF] [ThreadId:19] Stopping scenarios...
+2026-12-15 00:29:22.536 +00:00 [INF] [ThreadId:19] Calculating final statistics...
+2026-12-15 00:29:22.902 +00:00 [INF] [ThreadId:19] Reports saved in folder: /results/J1-20261215T001701Z-nbomber
+2026-12-15 00:29:22.903 +00:00 [WRN] [ThreadId:19] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.

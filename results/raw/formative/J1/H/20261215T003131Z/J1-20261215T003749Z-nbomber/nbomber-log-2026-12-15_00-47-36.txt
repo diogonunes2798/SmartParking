@@ -1,0 +1,19 @@
+2026-12-15 00:47:36.244 +00:00 [WRN] [ThreadId:15] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-15 00:47:36.280 +00:00 [INF] [ThreadId:15] NBomber 6.7.1 started a new session: 2026-12-15_00-47-36_24bc3631
+2026-12-15 00:47:36.281 +00:00 [INF] [ThreadId:15] NBomber started as single node
+2026-12-15 00:47:36.284 +00:00 [INF] [ThreadId:15] License validation....
+2026-12-15 00:47:36.285 +00:00 [WRN] [ThreadId:15] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-15 00:47:36.297 +00:00 [INF] [ThreadId:15] Reports folder: /results/J1-20261215T003749Z-nbomber
+2026-12-15 00:47:36.297 +00:00 [INF] [ThreadId:15] Plugins: no plugins were loaded
+2026-12-15 00:47:36.298 +00:00 [INF] [ThreadId:15] Reporting sinks: no reporting sinks were loaded
+2026-12-15 00:47:36.298 +00:00 [INF] [ThreadId:15] Starting init...
+2026-12-15 00:47:36.305 +00:00 [INF] [ThreadId:15] Target scenarios: J1, J1-availability
+2026-12-15 00:47:36.307 +00:00 [INF] [ThreadId:15] Init finished
+2026-12-15 00:47:36.320 +00:00 [INF] [ThreadId:15] Starting warm up...
+2026-12-15 00:47:36.321 +00:00 [INF] [ThreadId:15] Warm up for scenarios: J1, J1-availability
+2026-12-15 00:47:36.323 +00:00 [INF] [ThreadId:15] Warm up duration: 00:00:30
+2026-12-15 00:48:07.342 +00:00 [INF] [ThreadId:18] Starting bombing...
+2026-12-15 00:50:10.526 +00:00 [INF] [ThreadId:7] Stopping scenarios...
+2026-12-15 00:50:10.528 +00:00 [INF] [ThreadId:7] Calculating final statistics...
+2026-12-15 00:50:10.906 +00:00 [INF] [ThreadId:7] Reports saved in folder: /results/J1-20261215T003749Z-nbomber
+2026-12-15 00:50:10.907 +00:00 [WRN] [ThreadId:7] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.

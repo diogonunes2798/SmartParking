@@ -441,7 +441,7 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   - [ ] confirmar que o `workers-1` da H (0,45 vCPU) não limita a agregação e o ciclo de vida, por exemplo com `run-j1-short.ps1`, para o J1 não ficar desfavorável à H;
   - [ ] reconstruir o `day1` e o `days120` das três variantes com o mesmo *commit* da semente e comparar as contagens de entidades e de eventos;
   - [x] `run-j1-short.ps1` passa o `--clock-offset` ao `send` (ensaiado com deslocamento zero);
-  - [ ] *script* do J1 sumativo sobre o `days120` (92a, 93a);
+  - [ ] *script* do J1 sumativo sobre o `days120` (92a, 93a): escrito e ensaiado sobre o `day1` (F6-SCRIPTS); falta o ensaio sobre o `days120` reconstruído;
   - [ ] diagnosticar os 500 intermitentes na criação de dados da V-MG com o registo do servidor ou, se não se reproduzirem, declará-los na tese (F6-FLAKY, 83a);
 
 **Saída:** testes comuns verdes nas três variantes; etiqueta `eval-v1`.
