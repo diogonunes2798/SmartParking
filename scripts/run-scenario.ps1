@@ -547,7 +547,7 @@ if ($drain) {
 
 if ($ramp) {
     $steps = New-Object System.Collections.Generic.List[object]
-    $selected = if ($Rates) { @($Rates -split ',' | ForEach-Object { [int]$_ } | Sort-Object) } else { $rampRates }
+    $selected = @(if ($Rates) { $Rates -split ',' | ForEach-Object { [int]$_ } | Sort-Object } else { $rampRates })
     $lastPassed = $null
     $saturatedAt = $null
     $valid = $true
