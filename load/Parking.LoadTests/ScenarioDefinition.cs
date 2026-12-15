@@ -28,7 +28,7 @@ internal sealed record ScenarioDefinition(
     /// <summary>One step of the arrival-rate staircase of F1 (F5-F1-RAMP, F6-RAMP): its own run, so it warms up like any other.</summary>
     public const string RampId = "F1-RAMP";
 
-    private static readonly TimeSpan RampStepDuration = TimeSpan.FromMinutes(2);
+    private static readonly TimeSpan RampStepDuration = TimeSpan.FromMinutes(5);
 
     public static ScenarioDefinition? Find(string id, decimal? rampRate = null) => id switch
     {
