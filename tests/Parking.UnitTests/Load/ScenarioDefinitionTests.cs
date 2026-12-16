@@ -10,8 +10,8 @@ public sealed class ScenarioDefinitionTests
         var step = ScenarioDefinition.Find("F1-RAMP", 255m)!;
 
         Assert.Equal(255m, step.EventsPerSecond);
-        Assert.Equal(TimeSpan.FromMinutes(5), step.Duration);
-        Assert.Equal(TimeSpan.FromMinutes(5), step.WarmUp);
+        Assert.Equal(TimeSpan.FromMinutes(3), step.Duration);
+        Assert.Equal(TimeSpan.FromMinutes(3), step.WarmUp);
         Assert.Equal(25.5m, step.AvailabilityRate);
         Assert.Equal(2.55m, step.SessionOpenRate);
     }

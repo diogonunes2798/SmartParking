@@ -7,7 +7,7 @@
     ALL DATA OF THE VARIANT IS DELETED. In order:
     1. refuses with uncommitted code, with images built from other code, or if the run's folder exists;
     2. brings the observability up, stops the application and restores the dataset day1;
-    3. runs the scenario with its 5 min warm-up (scripts/run-load.ps1), which also records the queue, the
+    3. runs the scenario with its warm-up (5 min; 3 min for a ramp step) (scripts/run-load.ps1), which also records the queue, the
        PostgreSQL and MongoDB profile and the metrics of the measured phase;
     4. checks the integrity of the data (scripts/integrity.ps1);
     5. writes manifest.json last: versions, seed, commit, whether the run is valid, which criteria of the

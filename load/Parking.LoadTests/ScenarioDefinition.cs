@@ -28,11 +28,12 @@ internal sealed record ScenarioDefinition(
     /// <summary>One step of the arrival-rate staircase of F1 (F5-F1-RAMP, F6-RAMP): its own run, so it warms up like any other.</summary>
     public const string RampId = "F1-RAMP";
 
-    private static readonly TimeSpan RampStepDuration = TimeSpan.FromMinutes(5);
+    // 3 + 3 minutes: the longest window at which the 680/s step opens no more sessions than day1 offers.
+    private static readonly TimeSpan RampStepWindow = TimeSpan.FromMinutes(3);
 
     public static ScenarioDefinition? Find(string id, decimal? rampRate = null) => id switch
     {
-        RampId when rampRate is { } rate => new ScenarioDefinition(RampId, rate, RampStepDuration, DefaultWarmUp, MixAvailability, MixSessionOpens),
+        RampId when rampRate is { } rate => new ScenarioDefinition(RampId, rate, RampStepWindow, RampStepWindow, MixAvailability, MixSessionOpens),
         "E1" => new ScenarioDefinition("E1", NominalRate / 2, TimeSpan.FromMinutes(30), DefaultWarmUp),
         "E2" => new ScenarioDefinition("E2", NominalRate, TimeSpan.FromHours(1), DefaultWarmUp, MixAvailability, MixSessionOpens),
         "E3" => new ScenarioDefinition("E3", NominalRate * 10, TimeSpan.FromMinutes(15), DefaultWarmUp, MixAvailability, MixSessionOpens),
