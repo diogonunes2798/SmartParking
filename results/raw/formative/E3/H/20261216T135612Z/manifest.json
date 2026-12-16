@@ -1,0 +1,227 @@
+{
+    "scenario":  "E3",
+    "variant":  "H",
+    "kind":  "formative",
+    "repetition":  1,
+    "attempt":  1,
+    "seed":  20270301,
+    "commit":  "67e34488ccaa99ba5805291fe0688ff5dc8eb995",
+    "evalV1Commit":  null,
+    "dataset":  "day1",
+    "overrides":  [
+
+                  ],
+    "startedAtUtc":  "2026-12-16T13:56:13.5726834+00:00",
+    "finishedAtUtc":  "2026-12-16T14:20:15.7104775+00:00",
+    "loadExitCode":  0,
+    "valid":  true,
+    "criteriaMet":  false,
+    "integrityPassed":  true,
+    "validity":  [
+                     {
+                         "name":  "eventsSentOfTheTargetRate",
+                         "limit":  "within 1 %",
+                         "value":  170.093,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "generatorCpuCores",
+                         "limit":  "\u003c= 1.6",
+                         "value":  0.1433,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "containers",
+                         "limit":  "none stopped, restarted or out of memory",
+                         "value":  "",
+                         "passed":  true
+                     },
+                     {
+                         "name":  "metricsRecorded",
+                         "limit":  "present",
+                         "value":  true,
+                         "passed":  true
+                     }
+                 ],
+    "criteria":  [
+                     {
+                         "name":  "availabilityP95Ms",
+                         "limit":  "\u003c 200",
+                         "value":  132.61,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "sessionWriteP95Ms",
+                         "limit":  "\u003c 2000",
+                         "value":  72.77,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "lowestShareVisibleWithin1s",
+                         "limit":  "\u003e= 0.95",
+                         "value":  0.6264,
+                         "passed":  false
+                     },
+                     {
+                         "name":  "unansweredOrNotAsExpected",
+                         "limit":  "0",
+                         "value":  0,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "unappliedAtLoadEnd",
+                         "limit":  "\u003c= 170",
+                         "value":  0,
+                         "passed":  true
+                     },
+                     {
+                         "name":  "secondsToEmptyQueue",
+                         "limit":  "\u003c 60",
+                         "value":  0.5,
+                         "passed":  true
+                     }
+                 ],
+    "recorded":  [
+
+                 ],
+    "integrity":  [
+                      {
+                          "check":  "storedEvents",
+                          "expected":  204169,
+                          "actual":  204169,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "rejectedEvents",
+                          "expected":  1010,
+                          "actual":  1010,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "openedSessions",
+                          "expected":  2040,
+                          "actual":  2040,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "pendingEvents",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "unpublishedOutbox",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "unreadMessages",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "slotsCompared",
+                          "expected":  5000,
+                          "actual":  5000,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "slotsWhoseStateDiffers",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "availabilityCountersThatDiffer",
+                          "expected":  0,
+                          "actual":  0,
+                          "passed":  true
+                      },
+                      {
+                          "check":  "containersStoppedRestartedOrOutOfMemory",
+                          "expected":  "",
+                          "actual":  "",
+                          "passed":  true
+                      }
+                  ],
+    "images":  {
+                   "postgres-primary":  {
+                                            "image":  "postgis/postgis:18-3.7@sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf",
+                                            "id":  "sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf"
+                                        },
+                   "postgres-replica":  {
+                                            "image":  "postgis/postgis:18-3.7@sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf",
+                                            "id":  "sha256:6c3614d782094a536017671547fa94db99ab02b6df28ca8a50eaaacffe9bfdcf"
+                                        },
+                   "mongo1":  {
+                                  "image":  "mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f",
+                                  "id":  "sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f"
+                              },
+                   "mongo2":  {
+                                  "image":  "mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f",
+                                  "id":  "sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f"
+                              },
+                   "mongo3":  {
+                                  "image":  "mongo:9.0.8@sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f",
+                                  "id":  "sha256:b0c835c26e5997413e985000f1013c275377cd9607761c1784d486f6dd620b7f"
+                              },
+                   "redis-primary":  {
+                                         "image":  "redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed",
+                                         "id":  "sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed"
+                                     },
+                   "redis-replica":  {
+                                         "image":  "redis:8.12.0@sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed",
+                                         "id":  "sha256:56a1737794e36c3ebe8a4544a8ab421af3ab1a6488fb2238aec228c404933fed"
+                                     },
+                   "api":  {
+                               "image":  "parking-api:local",
+                               "id":  "sha256:be91cc2bd896d8d6be15feefceaa0dcb76293bfc521d625f65c7afc70c0e037c"
+                           },
+                   "workers-1":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:51175ffd8cd9b59e7795ce3f9cacc8899a12bccd86aa2eb9d4464b9697ee8e71"
+                                 },
+                   "workers-2":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:51175ffd8cd9b59e7795ce3f9cacc8899a12bccd86aa2eb9d4464b9697ee8e71"
+                                 },
+                   "workers-3":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:51175ffd8cd9b59e7795ce3f9cacc8899a12bccd86aa2eb9d4464b9697ee8e71"
+                                 },
+                   "workers-4":  {
+                                     "image":  "parking-workers:local",
+                                     "id":  "sha256:51175ffd8cd9b59e7795ce3f9cacc8899a12bccd86aa2eb9d4464b9697ee8e71"
+                                 },
+                   "loadgen":  {
+                                   "image":  "parking-loadgen:local",
+                                   "id":  "sha256:36344d69afceb9a9a76bbf79cdf2b0df079db4c18cb004dee8926f8a7eaea89c"
+                               }
+               },
+    "versions":  {
+                     "dockerServer":  "29.9.3",
+                     "dockerCpus":  12,
+                     "dockerMemory":  18858852352,
+                     "dotnetSdk":  "10.0.404",
+                     "hostSystem":  "Microsoft Windows NT 10.0.26300.0"
+                 },
+    "composeFiles":  {
+                         "compose.h.yml":  "4638fc07b09698d6f2a6d3d6048ae52db95a9c943049390c7ff265ac6e544228",
+                         "compose.observability.yml":  "60f83da49254bd8fb4456b4768c24c5a24a2d25373977898cee5c1b6fdb7060b"
+                     },
+    "files":  {
+                  "day1-restore-20261216T135834777Z.json":  "dcd6830a066f14c71202e05968d5d1e7d0eff232d51da76bb131f440793a59fc",
+                  "E3-20261216T135840Z.json":  "cc661653e87382efee55f163a451568104caa229e34bbafec18de419c22cc967",
+                  "E3-20261216T135840Z-metrics.json":  "317ed93e42081b5d25956af5959ebd27b896e23e05ec4f2a5a3368d967d018ab",
+                  "E3-20261216T135840Z-nbomber/nbomber_report_2026-12-16--14-19-56.csv":  "10e6c5ac12036555ea1f31dc7ef9d7f7897f783767665aaa061b695a69fafa1b",
+                  "E3-20261216T135840Z-nbomber/nbomber_report_2026-12-16--14-19-56.html":  "8aff3d62a0107b06c3da9484811566568b124658c9e0f931d0cfb7413fa01352",
+                  "E3-20261216T135840Z-nbomber/nbomber_report_2026-12-16--14-19-56.md":  "fc9e88d39f0808ecba1d00e276b96b25a2ea5bd4d60072244c3c8713ceb9181a",
+                  "E3-20261216T135840Z-nbomber/nbomber_report_2026-12-16--14-19-56.txt":  "8a96ce34e8585a87b3ecdf987fec46b807aee78b9ba5abd96fe9271819fa21c9",
+                  "E3-20261216T135840Z-nbomber/nbomber-log-2026-12-16_13-59-52.txt":  "2c64412e6893d3f8b41bdd7fd1afb6891383a99f66c31720efab800c53fcd44a",
+                  "E3-20261216T135840Z-pool.tsv":  "6f0b5dabbcb999a4240a0653d9ef2ccc8a3f10cfceccfa83b51d6048a7d519d2",
+                  "E3-20261216T135840Z-profile.json":  "60450c79236df739ba31a06f0014df6e0c846e8019f9627e7ce3094bba7eb4fa",
+                  "E3-20261216T135840Z-queue.json":  "d865111d6de48275cba7a705c54e5c02a293ada0b8e4c2ee15d17f172690c4b4"
+              }
+}
