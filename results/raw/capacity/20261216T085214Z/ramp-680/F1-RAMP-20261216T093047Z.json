@@ -1,0 +1,107 @@
+{
+  "scenario": "F1-RAMP",
+  "kind": "formative",
+  "commit": "933b2be7b77685f4962845ca6cb7e3709a488152",
+  "uncommittedChanges": false,
+  "seed": 20261306,
+  "simulatedStart": "2026-12-06T06:01:33.0000000\u002B00:00",
+  "simulatedRunStart": "2026-12-06T06:01:33.0641942\u002B00:00",
+  "clockOffset": "-10.03:30:25",
+  "eventsPerSecond": 680,
+  "deliveriesPerSecond": 690.198857270894,
+  "measuredEventsPerSecond": 66.99518481215249,
+  "lastEventSentAtUtc": "2026-12-16T09:35:24.0305283\u002B00:00",
+  "warmUpSeconds": 180,
+  "durationSeconds": 180,
+  "slots": 5000,
+  "plan": {
+    "deliveries": 289916,
+    "sha256": "d094affb9e9aa4184e69c29ad6ccb56bbd5072ef6d392645188167d6ff5ca897",
+    "latePerMille": 0
+  },
+  "byKind": {
+    "Valid": {
+      "sent": 139412,
+      "asExpected": 59814
+    },
+    "Late": {
+      "sent": 0,
+      "asExpected": 0
+    },
+    "Duplicate": {
+      "sent": 1347,
+      "asExpected": 549
+    },
+    "Invalid": {
+      "sent": 681,
+      "asExpected": 405
+    },
+    "Availability": {
+      "sent": 13940,
+      "asExpected": 6661
+    },
+    "SessionOpen": {
+      "sent": 1394,
+      "asExpected": 1017
+    }
+  },
+  "notAsExpected": 88328,
+  "unanswered": 0,
+  "noAnswer": 88071,
+  "mismatches": [
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Availability: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException"
+  ],
+  "mix": {
+    "availabilityPerHundred": 10,
+    "sessionOpensPerHundred": 1,
+    "pool": 3000
+  },
+  "nbomber": [
+    {
+      "scenario": "F1-RAMP",
+      "ok": 4580,
+      "fail": 7660,
+      "p50Ms": 8495.1,
+      "p95Ms": 9936.9,
+      "p99Ms": 9986.05,
+      "maxMs": 10005.38
+    },
+    {
+      "scenario": "F1-RAMP-availability",
+      "ok": 582,
+      "fail": 642,
+      "p50Ms": 8040.45,
+      "p95Ms": 9838.59,
+      "p99Ms": 10027.01,
+      "maxMs": 10047.69
+    },
+    {
+      "scenario": "F1-RAMP-sessions",
+      "ok": 100,
+      "fail": 36,
+      "p50Ms": 8585.22,
+      "p95Ms": 9986.05,
+      "p99Ms": 10002.43,
+      "maxMs": 10003.86
+    }
+  ]
+}

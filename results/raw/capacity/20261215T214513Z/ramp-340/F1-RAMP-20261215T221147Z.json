@@ -1,0 +1,86 @@
+{
+  "scenario": "F1-RAMP",
+  "kind": "formative",
+  "commit": "d7e100c6cdbb819610387ea333db8e2a57d0c4ed",
+  "uncommittedChanges": false,
+  "seed": 20261305,
+  "simulatedStart": "2026-12-06T06:01:30.0000000\u002B00:00",
+  "simulatedRunStart": "2026-12-06T06:01:30.0503521\u002B00:00",
+  "clockOffset": "-9.16:11:27",
+  "eventsPerSecond": 340,
+  "deliveriesPerSecond": 345.09936371575736,
+  "measuredEventsPerSecond": 340.55892019397646,
+  "lastEventSentAtUtc": "2026-12-15T22:22:58.4764568\u002B00:00",
+  "warmUpSeconds": 300,
+  "durationSeconds": 300,
+  "slots": 5000,
+  "plan": {
+    "deliveries": 227794,
+    "sha256": "3c11b5d1f2153ab1b5dd0f4a1c4d8125861310244fb4e6ac8a1f1643673e8a77",
+    "latePerMille": 0
+  },
+  "byKind": {
+    "Valid": {
+      "sent": 204337,
+      "asExpected": 204337
+    },
+    "Late": {
+      "sent": 0,
+      "asExpected": 0
+    },
+    "Duplicate": {
+      "sent": 2052,
+      "asExpected": 2052
+    },
+    "Invalid": {
+      "sent": 1011,
+      "asExpected": 1011
+    },
+    "Availability": {
+      "sent": 20400,
+      "asExpected": 20400
+    },
+    "SessionOpen": {
+      "sent": 2040,
+      "asExpected": 2040
+    }
+  },
+  "notAsExpected": 0,
+  "unanswered": 0,
+  "noAnswer": 0,
+  "mismatches": [],
+  "mix": {
+    "availabilityPerHundred": 10,
+    "sessionOpensPerHundred": 1,
+    "pool": 3000
+  },
+  "nbomber": [
+    {
+      "scenario": "F1-RAMP",
+      "ok": 103700,
+      "fail": 0,
+      "p50Ms": 1021.95,
+      "p95Ms": 1070.08,
+      "p99Ms": 1129.47,
+      "maxMs": 1329.51
+    },
+    {
+      "scenario": "F1-RAMP-availability",
+      "ok": 10200,
+      "fail": 0,
+      "p50Ms": 36.06,
+      "p95Ms": 201.47,
+      "p99Ms": 758.27,
+      "maxMs": 1190.93
+    },
+    {
+      "scenario": "F1-RAMP-sessions",
+      "ok": 1020,
+      "fail": 0,
+      "p50Ms": 18.03,
+      "p95Ms": 48.22,
+      "p99Ms": 92.03,
+      "maxMs": 187.28
+    }
+  ]
+}

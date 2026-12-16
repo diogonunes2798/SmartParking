@@ -1,0 +1,19 @@
+2026-12-15 21:49:01.228 +00:00 [WRN] [ThreadId:13] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-15 21:49:01.265 +00:00 [INF] [ThreadId:13] NBomber 6.7.1 started a new session: 2026-12-15_21-49-01_f3a0289d
+2026-12-15 21:49:01.267 +00:00 [INF] [ThreadId:13] NBomber started as single node
+2026-12-15 21:49:01.269 +00:00 [INF] [ThreadId:13] License validation....
+2026-12-15 21:49:01.270 +00:00 [WRN] [ThreadId:13] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-15 21:49:01.286 +00:00 [INF] [ThreadId:13] Reports folder: /results/E3-20261215T214750Z-nbomber
+2026-12-15 21:49:01.286 +00:00 [INF] [ThreadId:13] Plugins: no plugins were loaded
+2026-12-15 21:49:01.287 +00:00 [INF] [ThreadId:13] Reporting sinks: no reporting sinks were loaded
+2026-12-15 21:49:01.287 +00:00 [INF] [ThreadId:13] Starting init...
+2026-12-15 21:49:01.294 +00:00 [INF] [ThreadId:13] Target scenarios: E3, E3-availability, E3-sessions
+2026-12-15 21:49:01.296 +00:00 [INF] [ThreadId:13] Init finished
+2026-12-15 21:49:01.311 +00:00 [INF] [ThreadId:13] Starting warm up...
+2026-12-15 21:49:01.312 +00:00 [INF] [ThreadId:13] Warm up for scenarios: E3, E3-availability, E3-sessions
+2026-12-15 21:49:01.314 +00:00 [INF] [ThreadId:13] Warm up duration: 00:05:00
+2026-12-15 21:54:02.377 +00:00 [INF] [ThreadId:19] Starting bombing...
+2026-12-15 22:09:05.681 +00:00 [INF] [ThreadId:22] Stopping scenarios...
+2026-12-15 22:09:05.683 +00:00 [INF] [ThreadId:22] Calculating final statistics...
+2026-12-15 22:09:06.117 +00:00 [INF] [ThreadId:22] Reports saved in folder: /results/E3-20261215T214750Z-nbomber
+2026-12-15 22:09:06.118 +00:00 [WRN] [ThreadId:22] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
