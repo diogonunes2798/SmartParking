@@ -20,7 +20,7 @@
 
     E1 is the reference record (F5-E1-INFO): criteriaMet is null and its values carry no verdict.
 
-    F1-RAMP (H and V-PG) repeats steps 2 to 5 at each arrival rate, in step-<rate>/, from 17/s to 680/s. A step that
+    F1-RAMP (H and V-PG) repeats steps 2 to 5 at each arrival rate, in step-<rate>/, from 17/s to 595/s. A step that
     is not valid is repeated once, in step-<rate>-r2/. The ramp stops at the first valid step that fails a criterion
     of saturation (F6-RAMP, F6-RAMP2): an unanswered request or an answer that was not the expected one, the P95 of the reads or of the session writes, or, in H, the share
     of changes visible within 1 s. The saturation point is the last rate that passed.
@@ -95,7 +95,7 @@ $ramp = $Scenario -eq 'F1-RAMP'
 $drain = $Scenario -eq 'F1-DRAIN'
 $monolithic = $Variant -ne 'H'
 # F6-RAMP (88a).
-$rampRates = @(17, 85, 170, 255, 340, 425, 510, 595, 680)
+$rampRates = @(17, 85, 170, 255, 340, 425, 510, 595)
 $given = @($PSBoundParameters.Keys)
 $overrides = @('DurationSeconds', 'WarmUpSeconds', 'LatePerMille', 'Rates', 'Blocks', 'Backlog', 'SampleConnections', 'J1Dataset', 'LeadMinutes', 'SettleMinutes' | Where-Object { $given -contains $_ })
 $loadOverrides = @()
