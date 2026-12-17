@@ -1,0 +1,634 @@
+{
+    "run":  "F1-RAMP-20261217T120558Z.json",
+    "startedAtUtc":  "2026-12-17T12:10:09.4260000+00:00",
+    "endedAtUtc":  "2026-12-17T12:13:09.4260000+00:00",
+    "queries":  {
+                    "cpuCores":  "sum by (container_label_com_docker_compose_service) (rate(container_cpu_usage_seconds_total{container_label_com_docker_compose_service!=\"\"}[180s]))",
+                    "cpuThrottledShare":  "sum by (container_label_com_docker_compose_service) (increase(container_cpu_cfs_throttled_periods_total{container_label_com_docker_compose_service!=\"\"}[180s])) / sum by (container_label_com_docker_compose_service) (increase(container_cpu_cfs_periods_total{container_label_com_docker_compose_service!=\"\"}[180s]))",
+                    "cpuThrottledSeconds":  "sum by (container_label_com_docker_compose_service) (increase(container_cpu_cfs_throttled_seconds_total{container_label_com_docker_compose_service!=\"\"}[180s]))",
+                    "memoryMaxBytes":  "max by (container_label_com_docker_compose_service) (max_over_time(container_memory_working_set_bytes{container_label_com_docker_compose_service!=\"\"}[180s]))",
+                    "httpP95Seconds":  "histogram_quantile(0.95, sum by (le, job, http_route) (increase(http_server_request_duration_seconds_bucket[180s])))",
+                    "httpRequests":  "sum by (job, http_route) (increase(http_server_request_duration_seconds_count[180s]))",
+                    "visibleWithin1sShare":  "sum by (consumer) (increase(parking_consistency_window_seconds_bucket{le=~\"1|1[.]0\"}[180s])) / sum by (consumer) (increase(parking_consistency_window_seconds_count[180s]))",
+                    "threadPoolQueueMax":  "max by (job, instance) (max_over_time(dotnet_thread_pool_queue_length[180s]))",
+                    "threadPoolThreadsMax":  "max by (job, instance) (max_over_time(dotnet_thread_pool_thread_count[180s]))",
+                    "kestrelQueuedMax":  "max by (job, instance) (max_over_time(kestrel_queued_connections[180s]))",
+                    "gcPauseSeconds":  "sum by (job, instance) (increase(dotnet_gc_pause_time_seconds_total[180s]))",
+                    "httpOver250msShare":  "1 - sum by (job, http_route) (increase(http_server_request_duration_seconds_bucket{le=\"0.25\"}[180s])) / sum by (job, http_route) (increase(http_server_request_duration_seconds_count[180s]))",
+                    "redisCommands":  "sum by (command) (increase(parking_redis_command_phase_seconds_count{phase=\"elapsed\"}[180s]))",
+                    "redisPhaseP95Seconds":  "histogram_quantile(0.95, sum by (le, command, phase) (increase(parking_redis_command_phase_seconds_bucket[180s])))",
+                    "redisSlowByPhase":  "sum by (command, phase) (increase(parking_redis_command_slow_total[180s]))"
+                },
+    "values":  {
+                   "cpuCores":  [
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "mongo1"
+                                                   },
+                                        "value":  0.5842
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "mongo2"
+                                                   },
+                                        "value":  0.7761
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "mongo3"
+                                                   },
+                                        "value":  0.5575
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "postgres-primary"
+                                                   },
+                                        "value":  0.0468
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "redis-primary"
+                                                   },
+                                        "value":  0.0718
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "postgres-replica"
+                                                   },
+                                        "value":  0.0213
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "redis-replica"
+                                                   },
+                                        "value":  0.0368
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "api"
+                                                   },
+                                        "value":  0.5351
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "workers-1"
+                                                   },
+                                        "value":  0.0478
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "workers-2"
+                                                   },
+                                        "value":  0.0393
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "workers-3"
+                                                   },
+                                        "value":  0.0392
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "workers-4"
+                                                   },
+                                        "value":  0.0386
+                                    },
+                                    {
+                                        "labels":  {
+                                                       "container_label_com_docker_compose_service":  "loadgen"
+                                                   },
+                                        "value":  0.2273
+                                    }
+                                ],
+                   "cpuThrottledShare":  [
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "mongo1"
+                                                            },
+                                                 "value":  0.1668
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "mongo2"
+                                                            },
+                                                 "value":  0.2996
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "mongo3"
+                                                            },
+                                                 "value":  0.1394
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "postgres-primary"
+                                                            },
+                                                 "value":  0.0291
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "redis-primary"
+                                                            },
+                                                 "value":  0.0477
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "postgres-replica"
+                                                            },
+                                                 "value":  0.0394
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "redis-replica"
+                                                            },
+                                                 "value":  0.0462
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "api"
+                                                            },
+                                                 "value":  0.0029
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "workers-1"
+                                                            },
+                                                 "value":  0.0057
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "workers-2"
+                                                            },
+                                                 "value":  0.024
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "workers-3"
+                                                            },
+                                                 "value":  0.0204
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "workers-4"
+                                                            },
+                                                 "value":  0.0232
+                                             },
+                                             {
+                                                 "labels":  {
+                                                                "container_label_com_docker_compose_service":  "loadgen"
+                                                            },
+                                                 "value":  0.0006
+                                             }
+                                         ],
+                   "cpuThrottledSeconds":  [
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "mongo1"
+                                                              },
+                                                   "value":  72.0778
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "mongo2"
+                                                              },
+                                                   "value":  75.9209
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "mongo3"
+                                                              },
+                                                   "value":  36.0764
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "postgres-primary"
+                                                              },
+                                                   "value":  2.5985
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "redis-primary"
+                                                              },
+                                                   "value":  7.6002
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "postgres-replica"
+                                                              },
+                                                   "value":  0.6071
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "redis-replica"
+                                                              },
+                                                   "value":  7.4666
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "api"
+                                                              },
+                                                   "value":  0.1975
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "workers-1"
+                                                              },
+                                                   "value":  0.8599
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "workers-2"
+                                                              },
+                                                   "value":  4.2019
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "workers-3"
+                                                              },
+                                                   "value":  4.0945
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "workers-4"
+                                                              },
+                                                   "value":  4.2997
+                                               },
+                                               {
+                                                   "labels":  {
+                                                                  "container_label_com_docker_compose_service":  "loadgen"
+                                                              },
+                                                   "value":  0.0157
+                                               }
+                                           ],
+                   "memoryMaxBytes":  [
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "mongo1"
+                                                         },
+                                              "value":  1223499776
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "mongo2"
+                                                         },
+                                              "value":  1158459392
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "mongo3"
+                                                         },
+                                              "value":  1159868416
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "postgres-primary"
+                                                         },
+                                              "value":  284479488
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "redis-primary"
+                                                         },
+                                              "value":  78512128
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "postgres-replica"
+                                                         },
+                                              "value":  98250752
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "redis-replica"
+                                                         },
+                                              "value":  44326912
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "api"
+                                                         },
+                                              "value":  522612736
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "workers-1"
+                                                         },
+                                              "value":  106147840
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "workers-2"
+                                                         },
+                                              "value":  90406912
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "workers-3"
+                                                         },
+                                              "value":  80482304
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "workers-4"
+                                                         },
+                                              "value":  85913600
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "container_label_com_docker_compose_service":  "loadgen"
+                                                         },
+                                              "value":  430915584
+                                          }
+                                      ],
+                   "httpP95Seconds":  [
+                                          {
+                                              "labels":  {
+                                                             "http_route":  "/api/v1/sensors",
+                                                             "job":  "parking-api"
+                                                         },
+                                              "value":  null
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "http_route":  "/api/v1/availability",
+                                                             "job":  "parking-api"
+                                                         },
+                                              "value":  1.8218
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "http_route":  "/api/v1/occupancy-events",
+                                                             "job":  "parking-api"
+                                                         },
+                                              "value":  2.4239
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "http_route":  "/api/v1/sessions",
+                                                             "job":  "parking-api"
+                                                         },
+                                              "value":  0.0625
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "http_route":  "/health/live",
+                                                             "job":  "parking-api"
+                                                         },
+                                              "value":  0.0048
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "http_route":  "/api/v1/parks",
+                                                             "job":  "parking-api"
+                                                         },
+                                              "value":  null
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "http_route":  "/api/v1/slots",
+                                                             "job":  "parking-api"
+                                                         },
+                                              "value":  null
+                                          }
+                                      ],
+                   "httpRequests":  [
+                                        {
+                                            "labels":  {
+                                                           "http_route":  "/health/live",
+                                                           "job":  "parking-api"
+                                                       },
+                                            "value":  34.9714
+                                        },
+                                        {
+                                            "labels":  {
+                                                           "http_route":  "/api/v1/parks",
+                                                           "job":  "parking-api"
+                                                       },
+                                            "value":  0
+                                        },
+                                        {
+                                            "labels":  {
+                                                           "http_route":  "/api/v1/slots",
+                                                           "job":  "parking-api"
+                                                       },
+                                            "value":  0
+                                        },
+                                        {
+                                            "labels":  {
+                                                           "http_route":  "/api/v1/sensors",
+                                                           "job":  "parking-api"
+                                                       },
+                                            "value":  0
+                                        },
+                                        {
+                                            "labels":  {
+                                                           "http_route":  "/api/v1/availability",
+                                                           "job":  "parking-api"
+                                                       },
+                                            "value":  9093.6
+                                        },
+                                        {
+                                            "labels":  {
+                                                           "http_route":  "/api/v1/occupancy-events",
+                                                           "job":  "parking-api"
+                                                       },
+                                            "value":  90782.7429
+                                        },
+                                        {
+                                            "labels":  {
+                                                           "http_route":  "/api/v1/sessions",
+                                                           "job":  "parking-api"
+                                                       },
+                                            "value":  925.7143
+                                        }
+                                    ],
+                   "visibleWithin1sShare":  [
+                                                {
+                                                    "labels":  {
+                                                                   "consumer":  "occupancy"
+                                                               },
+                                                    "value":  0
+                                                }
+                                            ],
+                   "threadPoolQueueMax":  [
+                                              {
+                                                  "labels":  {
+                                                                 "instance":  "api",
+                                                                 "job":  "parking-api"
+                                                             },
+                                                  "value":  37
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "instance":  "workers-1",
+                                                                 "job":  "parking-workers"
+                                                             },
+                                                  "value":  0
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "instance":  "workers-4",
+                                                                 "job":  "parking-workers"
+                                                             },
+                                                  "value":  0
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "instance":  "workers-3",
+                                                                 "job":  "parking-workers"
+                                                             },
+                                                  "value":  0
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "instance":  "workers-2",
+                                                                 "job":  "parking-workers"
+                                                             },
+                                                  "value":  1
+                                              }
+                                          ],
+                   "threadPoolThreadsMax":  [
+                                                {
+                                                    "labels":  {
+                                                                   "instance":  "api",
+                                                                   "job":  "parking-api"
+                                                               },
+                                                    "value":  6
+                                                },
+                                                {
+                                                    "labels":  {
+                                                                   "instance":  "workers-1",
+                                                                   "job":  "parking-workers"
+                                                               },
+                                                    "value":  2
+                                                },
+                                                {
+                                                    "labels":  {
+                                                                   "instance":  "workers-4",
+                                                                   "job":  "parking-workers"
+                                                               },
+                                                    "value":  2
+                                                },
+                                                {
+                                                    "labels":  {
+                                                                   "instance":  "workers-3",
+                                                                   "job":  "parking-workers"
+                                                               },
+                                                    "value":  3
+                                                },
+                                                {
+                                                    "labels":  {
+                                                                   "instance":  "workers-2",
+                                                                   "job":  "parking-workers"
+                                                               },
+                                                    "value":  4
+                                                }
+                                            ],
+                   "kestrelQueuedMax":  [
+                                            {
+                                                "labels":  {
+                                                               "instance":  "api",
+                                                               "job":  "parking-api"
+                                                           },
+                                                "value":  0
+                                            }
+                                        ],
+                   "gcPauseSeconds":  [
+                                          {
+                                              "labels":  {
+                                                             "instance":  "api",
+                                                             "job":  "parking-api"
+                                                         },
+                                              "value":  4.1139
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "instance":  "workers-1",
+                                                             "job":  "parking-workers"
+                                                         },
+                                              "value":  0.0289
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "instance":  "workers-4",
+                                                             "job":  "parking-workers"
+                                                         },
+                                              "value":  0.0231
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "instance":  "workers-3",
+                                                             "job":  "parking-workers"
+                                                         },
+                                              "value":  0.0252
+                                          },
+                                          {
+                                              "labels":  {
+                                                             "instance":  "workers-2",
+                                                             "job":  "parking-workers"
+                                                         },
+                                              "value":  0.0207
+                                          }
+                                      ],
+                   "httpOver250msShare":  [
+                                              {
+                                                  "labels":  {
+                                                                 "http_route":  "/health/live",
+                                                                 "job":  "parking-api"
+                                                             },
+                                                  "value":  0
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "http_route":  "/api/v1/parks",
+                                                                 "job":  "parking-api"
+                                                             },
+                                                  "value":  null
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "http_route":  "/api/v1/slots",
+                                                                 "job":  "parking-api"
+                                                             },
+                                                  "value":  null
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "http_route":  "/api/v1/sensors",
+                                                                 "job":  "parking-api"
+                                                             },
+                                                  "value":  null
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "http_route":  "/api/v1/availability",
+                                                                 "job":  "parking-api"
+                                                             },
+                                                  "value":  0.2442
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "http_route":  "/api/v1/occupancy-events",
+                                                                 "job":  "parking-api"
+                                                             },
+                                                  "value":  0.9856
+                                              },
+                                              {
+                                                  "labels":  {
+                                                                 "http_route":  "/api/v1/sessions",
+                                                                 "job":  "parking-api"
+                                                             },
+                                                  "value":  0
+                                              }
+                                          ],
+                   "redisCommands":  [
+
+                                     ],
+                   "redisPhaseP95Seconds":  [
+
+                                            ],
+                   "redisSlowByPhase":  [
+
+                                        ]
+               }
+}
