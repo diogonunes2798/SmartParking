@@ -1,0 +1,19 @@
+2026-12-17 10:57:25.204 +00:00 [WRN] [ThreadId:7] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-17 10:57:25.240 +00:00 [INF] [ThreadId:7] NBomber 6.7.1 started a new session: 2026-12-17_10-57-25_c504f467
+2026-12-17 10:57:25.241 +00:00 [INF] [ThreadId:7] NBomber started as single node
+2026-12-17 10:57:25.243 +00:00 [INF] [ThreadId:7] License validation....
+2026-12-17 10:57:25.244 +00:00 [WRN] [ThreadId:7] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-17 10:57:25.255 +00:00 [INF] [ThreadId:7] Reports folder: /results/E3-20261217T105615Z-nbomber
+2026-12-17 10:57:25.256 +00:00 [INF] [ThreadId:7] Plugins: no plugins were loaded
+2026-12-17 10:57:25.256 +00:00 [INF] [ThreadId:7] Reporting sinks: no reporting sinks were loaded
+2026-12-17 10:57:25.257 +00:00 [INF] [ThreadId:7] Starting init...
+2026-12-17 10:57:25.264 +00:00 [INF] [ThreadId:7] Target scenarios: E3, E3-availability, E3-sessions
+2026-12-17 10:57:25.266 +00:00 [INF] [ThreadId:7] Init finished
+2026-12-17 10:57:25.281 +00:00 [INF] [ThreadId:7] Starting warm up...
+2026-12-17 10:57:25.282 +00:00 [INF] [ThreadId:7] Warm up for scenarios: E3, E3-availability, E3-sessions
+2026-12-17 10:57:25.284 +00:00 [INF] [ThreadId:7] Warm up duration: 00:05:00
+2026-12-17 11:02:26.399 +00:00 [INF] [ThreadId:16] Starting bombing...
+2026-12-17 11:17:29.703 +00:00 [INF] [ThreadId:15] Stopping scenarios...
+2026-12-17 11:17:29.706 +00:00 [INF] [ThreadId:15] Calculating final statistics...
+2026-12-17 11:17:30.147 +00:00 [INF] [ThreadId:13] Reports saved in folder: /results/E3-20261217T105615Z-nbomber
+2026-12-17 11:17:30.149 +00:00 [WRN] [ThreadId:13] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.

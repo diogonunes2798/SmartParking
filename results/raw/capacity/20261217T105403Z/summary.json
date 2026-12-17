@@ -1,0 +1,185 @@
+{
+    "commit":  "5e683db04c035218eb537671e07d6ddf41c735bd",
+    "startedAtUtc":  "2026-12-17T10:54:03.1476659+00:00",
+    "finishedAtUtc":  "2026-12-17T11:37:57.7939172+00:00",
+    "passed":  false,
+    "loads":  [
+                  {
+                      "load":  "E3",
+                      "result":  "results/raw/formative/E3/H/20261217T105404Z/E3-20261217T105615Z.json",
+                      "loadExit":  0,
+                      "passed":  true,
+                      "checks":  [
+                                     {
+                                         "name":  "samplesInTheMeasuredWindow",
+                                         "limit":  "\u003e= 60",
+                                         "value":  117,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "vmPagesSwappedIn",
+                                         "limit":  "0",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "vmPagesSwappedOut",
+                                         "limit":  "0",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "vmOomKills",
+                                         "limit":  "0",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "containersStoppedRestartedOrOutOfMemory",
+                                         "limit":  "none",
+                                         "value":  "",
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "generatorThrottledShare",
+                                         "limit":  "\u003c= 0.01",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "eventsSentOfTheTargetRate",
+                                         "limit":  "within 1 %",
+                                         "value":  170.093,
+                                         "passed":  true
+                                     }
+                                 ],
+                      "observed":  {
+                                       "vmMemTotalMiB":  17985,
+                                       "vmLowestMemAvailableMiB":  12703,
+                                       "vmSwapUsedMiB":  0,
+                                       "containersPeakSumMiB":  4757,
+                                       "observabilityPeakSumMiB":  433,
+                                       "windowsLowestAvailableMiB":  12276,
+                                       "windowsHighestPagesInputPerSec":  1849
+                                   }
+                  },
+                  {
+                      "load":  "F1-RAMP 340/s",
+                      "result":  "results/raw/capacity/20261217T105403Z/ramp-340/F1-RAMP-20261217T112022Z.json",
+                      "loadExit":  0,
+                      "passed":  true,
+                      "checks":  [
+                                     {
+                                         "name":  "samplesInTheMeasuredWindow",
+                                         "limit":  "\u003e= 12",
+                                         "value":  23,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "vmPagesSwappedIn",
+                                         "limit":  "0",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "vmPagesSwappedOut",
+                                         "limit":  "0",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "vmOomKills",
+                                         "limit":  "0",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "containersStoppedRestartedOrOutOfMemory",
+                                         "limit":  "none",
+                                         "value":  "",
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "generatorThrottledShare",
+                                         "limit":  "\u003c= 0.01",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "eventsSentOfTheTargetRate",
+                                         "limit":  "within 1 %",
+                                         "value":  340.559,
+                                         "passed":  true
+                                     }
+                                 ],
+                      "observed":  {
+                                       "vmMemTotalMiB":  17985,
+                                       "vmLowestMemAvailableMiB":  12594,
+                                       "vmSwapUsedMiB":  0,
+                                       "containersPeakSumMiB":  4913,
+                                       "observabilityPeakSumMiB":  414,
+                                       "windowsLowestAvailableMiB":  11712,
+                                       "windowsHighestPagesInputPerSec":  640
+                                   }
+                  },
+                  {
+                      "load":  "F1-RAMP 595/s",
+                      "result":  "results/raw/capacity/20261217T105403Z/ramp-595/F1-RAMP-20261217T113216Z.json",
+                      "loadExit":  1,
+                      "passed":  false,
+                      "checks":  [
+                                     {
+                                         "name":  "samplesInTheMeasuredWindow",
+                                         "limit":  "\u003e= 12",
+                                         "value":  23,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "vmPagesSwappedIn",
+                                         "limit":  "0",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "vmPagesSwappedOut",
+                                         "limit":  "0",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "vmOomKills",
+                                         "limit":  "0",
+                                         "value":  0,
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "containersStoppedRestartedOrOutOfMemory",
+                                         "limit":  "none",
+                                         "value":  "",
+                                         "passed":  true
+                                     },
+                                     {
+                                         "name":  "generatorThrottledShare",
+                                         "limit":  "\u003c= 0.01",
+                                         "value":  0.2264,
+                                         "passed":  false
+                                     },
+                                     {
+                                         "name":  "eventsSentOfTheTargetRate",
+                                         "limit":  "within 1 %",
+                                         "value":  114.001,
+                                         "passed":  false
+                                     }
+                                 ],
+                      "observed":  {
+                                       "vmMemTotalMiB":  17985,
+                                       "vmLowestMemAvailableMiB":  12090,
+                                       "vmSwapUsedMiB":  0,
+                                       "containersPeakSumMiB":  5183,
+                                       "observabilityPeakSumMiB":  415,
+                                       "windowsLowestAvailableMiB":  11131,
+                                       "windowsHighestPagesInputPerSec":  1148
+                                   }
+                  }
+              ]
+}

@@ -1,0 +1,107 @@
+{
+  "scenario": "F1-RAMP",
+  "kind": "formative",
+  "commit": "5e683db04c035218eb537671e07d6ddf41c735bd",
+  "uncommittedChanges": false,
+  "seed": 20261306,
+  "simulatedStart": "2026-12-06T06:01:30.0000000\u002B00:00",
+  "simulatedRunStart": "2026-12-06T06:01:30.0498390\u002B00:00",
+  "clockOffset": "-11.05:31:56",
+  "eventsPerSecond": 595,
+  "deliveriesPerSecond": 603.9240237860853,
+  "measuredEventsPerSecond": 114.00127896799427,
+  "lastEventSentAtUtc": "2026-12-17T11:37:08.6137115\u002B00:00",
+  "warmUpSeconds": 180,
+  "durationSeconds": 180,
+  "slots": 5000,
+  "plan": {
+    "deliveries": 253642,
+    "sha256": "eff8eb2d051cce18a0018b5c1102930b633805dd87a250e8247fbd73a150bf86",
+    "latePerMille": 0
+  },
+  "byKind": {
+    "Valid": {
+      "sent": 131909,
+      "asExpected": 67119
+    },
+    "Late": {
+      "sent": 0,
+      "asExpected": 0
+    },
+    "Duplicate": {
+      "sent": 1321,
+      "asExpected": 679
+    },
+    "Invalid": {
+      "sent": 645,
+      "asExpected": 519
+    },
+    "Availability": {
+      "sent": 13209,
+      "asExpected": 8436
+    },
+    "SessionOpen": {
+      "sent": 1319,
+      "asExpected": 1138
+    }
+  },
+  "notAsExpected": 70512,
+  "unanswered": 0,
+  "noAnswer": 70167,
+  "mismatches": [
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException",
+    "Valid: TaskCanceledException"
+  ],
+  "mix": {
+    "availabilityPerHundred": 10,
+    "sessionOpensPerHundred": 1,
+    "pool": 3000
+  },
+  "nbomber": [
+    {
+      "scenario": "F1-RAMP",
+      "ok": 13737,
+      "fail": 7091,
+      "p50Ms": 6889.47,
+      "p95Ms": 9519.1,
+      "p99Ms": 9912.32,
+      "maxMs": 10016.07
+    },
+    {
+      "scenario": "F1-RAMP-availability",
+      "ok": 1507,
+      "fail": 594,
+      "p50Ms": 6475.78,
+      "p95Ms": 9814.02,
+      "p99Ms": 9977.86,
+      "maxMs": 9995.42
+    },
+    {
+      "scenario": "F1-RAMP-sessions",
+      "ok": 185,
+      "fail": 24,
+      "p50Ms": 6979.58,
+      "p95Ms": 9773.06,
+      "p99Ms": 9961.47,
+      "maxMs": 9987.77
+    }
+  ]
+}
