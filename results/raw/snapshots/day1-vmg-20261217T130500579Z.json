@@ -1,0 +1,97 @@
+{
+    "dataset":  "day1",
+    "variant":  "VMG",
+    "commit":  "002492cd17d8f158eac9a8b5ec4dfbf6057d0b48",
+    "uncommittedChanges":  false,
+    "takenAtUtc":  "2026-12-17T13:05:00.5346464+00:00",
+    "project":  "parking-vmg",
+    "windowEnd":  "2026-12-06T00:00:00Z",
+    "capturedSimulatedAt":  "2026-12-06T00:20:08.280Z",
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "buildClockOffset":  "-11.12:43:17",
+    "lifecycleEnabled":  "true",
+    "events":  1468803,
+    "aggregatedUntil":  "2026-12-06T00:00:00Z",
+    "outboxRowsAtStart":  null,
+    "secondsWaitedForOutbox":  null,
+    "secondsToDigest":  52.2,
+    "secondsToCopy":  23.7,
+    "mongoMemoryPeakBytes":  {
+                                 "mongo1":  3654975488,
+                                 "mongo2":  2214944768,
+                                 "mongo3":  2278633472
+                             },
+    "postgresMemoryPeakBytes":  null,
+    "dataProtectionCertSha256":  "af8fa85cc980b15cd7c2964719c2a9ada6acd65cbff8450bd8c5382b2f60b443",
+    "applicationImages":  {
+                              "api":  "sha256:0f8e7e0dc37ac36897ee9b4f67cc17b2ef0f60656c3c6bddab2ab787ee3e80a2",
+                              "workers-1":  "sha256:cdcb8adba62564c6c811ecf0c842b0b25f062a746ae53ee76f68c980cf842143"
+                          },
+    "volumes":  {
+                    "data-protection-keys":  {
+                                                 "sha256":  "7c7437b8731749d2ccfcd24bc27845eafd809b57074835e9f8178509a42a5098",
+                                                 "bytes":  20480
+                                             },
+                    "events-archive":  {
+                                           "sha256":  "e9a6d8873cc7804365fe2bcab7b3d95de717c75a5f83b668b929d32b94a9d1eb",
+                                           "bytes":  10240
+                                       },
+                    "mongo1-config":  {
+                                          "sha256":  "cd14044202ec4c3cfb6ff71d111a99e893eae506beaa27292419b77f4559d15d",
+                                          "bytes":  10240
+                                      },
+                    "mongo1-data":  {
+                                        "sha256":  "f38b406879fde2ea518c93855214e6e1d452b37f749f30121e2d2071409dc21e",
+                                        "bytes":  946595840
+                                    },
+                    "mongo2-config":  {
+                                          "sha256":  "cd14044202ec4c3cfb6ff71d111a99e893eae506beaa27292419b77f4559d15d",
+                                          "bytes":  10240
+                                      },
+                    "mongo2-data":  {
+                                        "sha256":  "a077f8b712b25195f83100898590073016bb7de388f1409a34b1d4a2694c1ee0",
+                                        "bytes":  987811840
+                                    },
+                    "mongo3-config":  {
+                                          "sha256":  "cd14044202ec4c3cfb6ff71d111a99e893eae506beaa27292419b77f4559d15d",
+                                          "bytes":  10240
+                                      },
+                    "mongo3-data":  {
+                                        "sha256":  "50999d10e1210f614012a23f3c130538715cc8e576f5b31edfaf95fec56f4dcd",
+                                        "bytes":  978145280
+                                    }
+                },
+    "content":  {
+                    "mongo":  [
+                                  "aggregation_state 1 270c719cef3390530ca56dd53318364ad99007f656bcd959a5265172bb207159",
+                                  "audit_entries 27060 a12e3b748b9b6a1a7f755ee57c4682afbc0acb0d0a54fb2ccab2aeb45c4f0eed",
+                                  "occupancy_day 5000 4620eac038fb8b82cf864d8d9a02bb33ad079786af70c0641a6db43e4c20bbae",
+                                  "occupancy_events 1468803 80a37f17aa74b9c6535f1fb4a5daf2f999d25105ffb7ab9bcde0d5bb34e8de27",
+                                  "occupancy_hour 120000 b7ad8c4dadb5e7fe491f09d3afb4d6dbcc38cc63dfecbc007da9a9dc4cf46599",
+                                  "occupancy_month 5000 bed789ad750d30f1aef3ff69137b280be299041474c39c9d530cb8d3d08b6f6d",
+                                  "occupancy_week 5000 d7435c55e0254e6e5b2c1fc7d12e3a88fbb1f976ea6b1d8922f14198ec9fda83",
+                                  "parks 50 75539a58075ef484e912315599905b9781a0fa87fee4e5e11ecf3691a828f4d4",
+                                  "payment_methods 5000 90d9027d94ad76f44eeb56a492d86b3ba94b4542b104f157c9ebaeb176efce71",
+                                  "payments 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                  "rejected_events 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                  "revenue_day 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                  "revenue_hour 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                  "revenue_month 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                  "revenue_week 0 e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                                  "sensors 5000 86cf771d48ce3ea7b5d2199eb1b992198dc8209d46d96a52b485a0ebcd9a5aeb",
+                                  "sessions 2000 044807f70ee06ea639066295a48d2f4414ed7829a7aec993cad7d1f6e086300a",
+                                  "slot_state 5000 e63e759f15fa29a2a8502f1fc03d970e46ae177558c7038db08d6d7d467d2b58",
+                                  "slots 5000 ff87cf4347f6eca2eec271a94d594c4ae58e402689deb46fc3b05a680d619598",
+                                  "tariff_guards 10 265659e2d71395e914ea1880cbadac1f4d4f58b096ec16cc17a97cc172611097",
+                                  "tariffs 10 65a4aebfa7be3b302b4f933b15ab3d030876589cb5c3d97c4feaa8b0aeb1818e",
+                                  "users 5000 5675615091fb370dd9c9622d74f28bc0a9215e43fc4b7205c31680aa0e21d2c5",
+                                  "vehicles 5000 54b1083fadcf6505ac5620b99f918ed1511e7057cf2e4c4e50bbdada54cc3a05"
+                              ],
+                    "events-archive":  [
+                                           "3 8b29e5fb28fd59589e9e2b7238e43db4948ed6243396c31a5dbf3dfd35aec1c8"
+                                       ],
+                    "data-protection-keys":  [
+                                                 "4 3b583fd01c1634d48ecd4df10a2852b131ee98b4c5ea45b496ab10c2f77744f9"
+                                             ]
+                }
+}

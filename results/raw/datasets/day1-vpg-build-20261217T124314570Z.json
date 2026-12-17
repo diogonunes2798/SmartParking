@@ -1,0 +1,27 @@
+{
+    "dataset":  "day1",
+    "variant":  "VPG",
+    "commit":  "002492cd17d8f158eac9a8b5ec4dfbf6057d0b48",
+    "uncommittedChanges":  false,
+    "startedAtUtc":  "2026-12-17T12:39:01.2938683+00:00",
+    "finishedAtUtc":  "2026-12-17T12:43:14.5685873+00:00",
+    "windowEnd":  "2026-12-06T00:00:00Z",
+    "days":  1,
+    "reportIntervalMs":  294117,
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "buildClockOffset":  "-11.12:39:01",
+    "lifecycleEnabledDuringBuild":  "true",
+    "phases":  {
+                   "secondsToStartEngines":  15.5,
+                   "secondsToSeedCatalogue":  28.2,
+                   "secondsToLoadHistory":  42,
+                   "secondsToStartApplication":  12.1,
+                   "secondsToSnapshot":  97.4,
+                   "secondsToRestore":  57.9
+               },
+    "secondsTotal":  253.3,
+    "seeder":  {
+                   "catalogue":  "{\"parks\":50,\"slots\":5000,\"drivers\":5000,\"openSessions\":2000}",
+                   "history":  "{\"events\":1468803,\"slots\":5000,\"sha256\":\"82ee40350d3251e901018e05665a7e76de81305f57f29d1881bb8fc25ddd29b0\"}"
+               }
+}
