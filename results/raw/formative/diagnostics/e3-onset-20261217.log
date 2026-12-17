@@ -1,0 +1,17 @@
+# Onset of the slow ingestion state in the E3 runs of H since 13/12, read from Prometheus on 17/12.
+# Metric: share of POST /api/v1/occupancy-events slower than 1 s, 10 s window, step 5 s; times in seconds after load start.
+# stuck_from: first of six samples in a row with more than half over 1 s. share_stuck: samples with more than half over 1 s.
+  const sel='http_server_request_duration_seconds_bucket{job="parking-api",http_route="/api/v1/occupancy-events"';
+  u.search=new URLSearchParams({query:`1 - sum(increase(${sel},le="1"}[10s])) / sum(increase(${sel},le="+Inf"}[10s]))`,start,end,step:5});
+20261213T152517Z load_s 360 samples 71 stuck_from 105s share_stuck 0.73 exits_from_over50 0 first_nonzero 25
+20261213T155351Z load_s 360 samples 71 stuck_from 185s share_stuck 0.08 exits_from_over50 1 first_nonzero 15
+20261213T163045Z load_s 360 samples 71 stuck_from - share_stuck 0.00 exits_from_over50 0 first_nonzero 20
+20261215T122118Z load_s 1200 samples 239 stuck_from - share_stuck 0.00 exits_from_over50 0 first_nonzero 20
+20261215T214515Z load_s 1200 samples 240 stuck_from - share_stuck 0.00 exits_from_over50 0 first_nonzero 15
+20261216T085309Z load_s 1200 samples 240 stuck_from 15s share_stuck 0.99 exits_from_over50 0 first_nonzero 10
+20261216T094037Z load_s 1200 samples 239 stuck_from 990s share_stuck 0.18 exits_from_over50 0 first_nonzero 10
+20261216T125919Z load_s 1200 samples 240 stuck_from 50s share_stuck 0.96 exits_from_over50 0 first_nonzero 5
+20261216T135612Z load_s 1200 samples 239 stuck_from 10s share_stuck 0.51 exits_from_over50 1 first_nonzero 10
+20261216T142213Z load_s 1200 samples 240 stuck_from 140s share_stuck 0.88 exits_from_over50 1 first_nonzero 35
+20261216T231806Z load_s 1200 samples 239 stuck_from 10s share_stuck 1.00 exits_from_over50 1 first_nonzero 10
+20261217T090353Z load_s 1200 samples 240 stuck_from 5s share_stuck 1.00 exits_from_over50 0 first_nonzero 5
