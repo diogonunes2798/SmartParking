@@ -20,7 +20,7 @@
 #>
 [CmdletBinding()]
 param(
-    [ValidateRange(1, 5000)] [int[]] $RampRates = @(340, 595),
+    [ValidateRange(1, 5000)] [int[]] $RampRates = @(340, 510),
     [int] $RampSeed = 20261305
 )
 
