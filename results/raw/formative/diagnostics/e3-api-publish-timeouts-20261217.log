@@ -1,0 +1,22 @@
+# Run 20261217T090353Z, parking-h-api-1. The Docker log was rotated: it starts at 09:13:13Z, after the load began.
+# Publish failures per minute (UTC):
+   7861 2026-12-17T09:13
+  10200 2026-12-17T09:14
+  10194 2026-12-17T09:15
+  10206 2026-12-17T09:16
+  10216 2026-12-17T09:17
+  10153 2026-12-17T09:18
+  10230 2026-12-17T09:19
+  10213 2026-12-17T09:20
+  10180 2026-12-17T09:21
+  10197 2026-12-17T09:22
+  10202 2026-12-17T09:23
+  10195 2026-12-17T09:24
+  10238 2026-12-17T09:25
+  10215 2026-12-17T09:26
+   5856 2026-12-17T09:27
+# First failure:
+2026-12-17T09:13:13.967384228Z warn: Parking.Infrastructure.Redis.Ingestion.RedisOccupancyStreamPublisher[2036209681]
+2026-12-17T09:13:13.967400757Z       Occupancy event 7cb8cc40-c91c-802c-8d41-16c9327f9c64 was not added to the stream; it stays pending for the republisher
+2026-12-17T09:13:13.967403577Z       System.TimeoutException: The operation has timed out.
+2026-12-17T09:13:13.967406427Z          at Parking.Infrastructure.Redis.Ingestion.RedisOccupancyStreamPublisher.TryPublishAsync(OccupancyEvent occupancyEvent, CancellationToken cancellationToken) in C:\SmartParking\src\Parking.Infrastructure.Redis\Ingestion\RedisOccupancyStreamPublisher.cs:line 48

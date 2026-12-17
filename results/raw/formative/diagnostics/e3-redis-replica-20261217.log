@@ -1,0 +1,275 @@
+2026-12-17T09:04:43.249255648Z Notice: Unknown file '/etc/redis/run/users.acl' found in '/etc/redis/run'. Permissions will not be modified. Use SKIP_FIX_PERMS=1 to skip permission changes.
+2026-12-17T09:04:43.345472013Z Starting Redis Server
+2026-12-17T09:04:43.358182659Z 1:C 17 Dec 2026 09:04:43.357 * oO0OoO0OoO0Oo Redis is starting oO0OoO0OoO0Oo
+2026-12-17T09:04:43.358204909Z 1:C 17 Dec 2026 09:04:43.358 * Redis version=8.12.0, bits=64, commit=00000000, modified=1, pid=1, just started
+2026-12-17T09:04:43.358208529Z 1:C 17 Dec 2026 09:04:43.358 * Configuration loaded
+2026-12-17T09:04:43.389240144Z 1:S 17 Dec 2026 09:04:43.389 * monotonic clock: X86 TSC @ 3800 ticks/us
+2026-12-17T09:04:43.391369143Z 1:S 17 Dec 2026 09:04:43.391 * Running mode=standalone, port=6379.
+2026-12-17T09:04:43.391854523Z 1:S 17 Dec 2026 09:04:43.391 * <bf> RedisBloom version 8.12.0 (Git=unknown)
+2026-12-17T09:04:43.391867413Z 1:S 17 Dec 2026 09:04:43.391 * <bf> Registering configuration options: [
+2026-12-17T09:04:43.391869913Z 1:S 17 Dec 2026 09:04:43.391 * <bf> 	{ bf-error-rate       :      0.01 }
+2026-12-17T09:04:43.391872153Z 1:S 17 Dec 2026 09:04:43.391 * <bf> 	{ bf-initial-size     :       100 }
+2026-12-17T09:04:43.391874403Z 1:S 17 Dec 2026 09:04:43.391 * <bf> 	{ bf-expansion-factor :         2 }
+2026-12-17T09:04:43.391876603Z 1:S 17 Dec 2026 09:04:43.391 * <bf> 	{ cf-bucket-size      :         2 }
+2026-12-17T09:04:43.391878793Z 1:S 17 Dec 2026 09:04:43.391 * <bf> 	{ cf-initial-size     :      1024 }
+2026-12-17T09:04:43.391881013Z 1:S 17 Dec 2026 09:04:43.391 * <bf> 	{ cf-max-iterations   :        20 }
+2026-12-17T09:04:43.391883253Z 1:S 17 Dec 2026 09:04:43.391 * <bf> 	{ cf-expansion-factor :         1 }
+2026-12-17T09:04:43.391885443Z 1:S 17 Dec 2026 09:04:43.391 * <bf> 	{ cf-max-expansions   :        32 }
+2026-12-17T09:04:43.391887673Z 1:S 17 Dec 2026 09:04:43.391 * <bf> ]
+2026-12-17T09:04:43.392107602Z 1:S 17 Dec 2026 09:04:43.391 * Module 'bf' loaded from /usr/local/lib/redis/modules//redisbloom.so
+2026-12-17T09:04:43.447821814Z 1:S 17 Dec 2026 09:04:43.447 * <search> search-workers default: 12 (min of MAX_WORKER_THREADS=16 and CPU cores)
+2026-12-17T09:04:43.448057310Z 1:S 17 Dec 2026 09:04:43.447 * <search> Redis version found by RedisSearch : 8.12.0 - oss
+2026-12-17T09:04:43.448070640Z 1:S 17 Dec 2026 09:04:43.447 * <search> RediSearch version 8.12.1 (Git=)
+2026-12-17T09:04:43.448159668Z 1:S 17 Dec 2026 09:04:43.448 * <search> gc: ON, prefix min length: 2, min word length to stem: 4, prefix max expansions: 200, query timeout (ms): 500, timeout policy: return, oom policy: return, cursor read size: 1000, cursor max idle (ms): 300000, max doctable size: 1000000, max number of search results:  1000000, default scorer: BM25STD, 
+2026-12-17T09:04:43.448167848Z 1:S 17 Dec 2026 09:04:43.448 * <search> Initialized thread pools!
+2026-12-17T09:04:43.448170138Z 1:S 17 Dec 2026 09:04:43.448 * <search> Enabled workers threadpool of size 12
+2026-12-17T09:04:43.448171898Z 1:S 17 Dec 2026 09:04:43.448 * <search> Subscribe to config changes
+2026-12-17T09:04:43.448173678Z 1:S 17 Dec 2026 09:04:43.448 * <search> Subscribe to cluster slot migration events
+2026-12-17T09:04:43.448175728Z 1:S 17 Dec 2026 09:04:43.448 * <search> Subscribe to cluster topology change events
+2026-12-17T09:04:43.448177498Z 1:S 17 Dec 2026 09:04:43.448 * <search> Enabled role change notification
+2026-12-17T09:04:43.448791899Z 1:S 17 Dec 2026 09:04:43.448 * <search> Cluster configuration: AUTO partitions, type: 0, coordinator timeout: 0ms
+2026-12-17T09:04:43.449311723Z 1:S 17 Dec 2026 09:04:43.449 * Module 'search' loaded from /usr/local/lib/redis/modules//redisearch.so
+2026-12-17T09:04:43.449916682Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> RedisTimeSeries version 81200, git_sha=
+2026-12-17T09:04:43.449924952Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> Redis version found by RedisTimeSeries : 8.12.0 - oss
+2026-12-17T09:04:43.449927902Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> Registering configuration options: [
+2026-12-17T09:04:43.449930592Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-compaction-policy   :              }
+2026-12-17T09:04:43.449934102Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-num-threads         :            3 }
+2026-12-17T09:04:43.449956701Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-libmr-protocol      :     INTERNAL }
+2026-12-17T09:04:43.449959051Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-retention-policy    :            0 }
+2026-12-17T09:04:43.449961051Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-duplicate-policy    :        block }
+2026-12-17T09:04:43.449963061Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-chunk-size-bytes    :         4096 }
+2026-12-17T09:04:43.449967361Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-encoding            :   compressed }
+2026-12-17T09:04:43.449969491Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-ignore-max-time-diff:            0 }
+2026-12-17T09:04:43.449971611Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-ignore-max-val-diff :     0.000000 }
+2026-12-17T09:04:43.449973551Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> 	{ ts-topology-events     :         true }
+2026-12-17T09:04:43.449975581Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> ]
+2026-12-17T09:04:43.450092759Z 1:S 17 Dec 2026 09:04:43.449 * <timeseries> Detected redis oss (cluster-enabled=no)
+2026-12-17T09:04:43.450382165Z 1:S 17 Dec 2026 09:04:43.450 * <timeseries> Subscribe to ASM events
+2026-12-17T09:04:43.450406014Z 1:S 17 Dec 2026 09:04:43.450 * <timeseries> Subscribe to topology changes events
+2026-12-17T09:04:43.450411654Z 1:S 17 Dec 2026 09:04:43.450 * <timeseries> Enabled diskless replication
+2026-12-17T09:04:43.450414094Z 1:S 17 Dec 2026 09:04:43.450 * Module 'timeseries' loaded from /usr/local/lib/redis/modules//redistimeseries.so
+2026-12-17T09:04:43.451288163Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Created new data type 'ReJSON-RL'
+2026-12-17T09:04:43.451554466Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> version: 81200 git sha: unknown branch: unknown
+2026-12-17T09:04:43.451560456Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V1 API
+2026-12-17T09:04:43.451565406Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V2 API
+2026-12-17T09:04:43.451567376Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V3 API
+2026-12-17T09:04:43.451569456Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V4 API
+2026-12-17T09:04:43.451571426Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V5 API
+2026-12-17T09:04:43.451573456Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V6 API
+2026-12-17T09:04:43.451575606Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V7 API
+2026-12-17T09:04:43.451577686Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V8 API
+2026-12-17T09:04:43.451579806Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V9 API
+2026-12-17T09:04:43.451581876Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Exported RedisJSON_V10 API
+2026-12-17T09:04:43.451583926Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Enabled diskless replication
+2026-12-17T09:04:43.451586006Z 1:S 17 Dec 2026 09:04:43.451 * <ReJSON> Initialized shared string cache, thread safe: true.
+2026-12-17T09:04:43.451664597Z 1:S 17 Dec 2026 09:04:43.451 * Module 'ReJSON' loaded from /usr/local/lib/redis/modules//rejson.so
+2026-12-17T09:04:43.451673437Z 1:S 17 Dec 2026 09:04:43.451 * <search> Acquired RedisJSON_V10 API
+2026-12-17T09:04:43.455087094Z 1:S 17 Dec 2026 09:04:43.454 * Server initialized
+2026-12-17T09:04:43.455107474Z 1:S 17 Dec 2026 09:04:43.455 * <search> LOAD start source=AOF sst=false disk=rebuild-from-keyspace
+2026-12-17T09:04:43.455172923Z 1:S 17 Dec 2026 09:04:43.455 * Reading RDB base file on AOF loading...
+2026-12-17T09:04:43.455179113Z 1:S 17 Dec 2026 09:04:43.455 * Loading RDB produced by version 8.12.0
+2026-12-17T09:04:43.455181423Z 1:S 17 Dec 2026 09:04:43.455 * RDB age 940868 seconds
+2026-12-17T09:04:43.455183833Z 1:S 17 Dec 2026 09:04:43.455 * RDB memory usage when created 1.48 Mb
+2026-12-17T09:04:43.455186023Z 1:S 17 Dec 2026 09:04:43.455 * RDB is base AOF
+2026-12-17T09:04:43.455276289Z 1:S 17 Dec 2026 09:04:43.455 * Done loading RDB, keys loaded: 0, keys expired: 0.
+2026-12-17T09:04:43.455484096Z 1:S 17 Dec 2026 09:04:43.455 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:43.455491326Z 1:S 17 Dec 2026 09:04:43.455 * DB loaded from base file appendonly.aof.2.base.rdb: 0.000 seconds
+2026-12-17T09:04:43.556449157Z 1:S 17 Dec 2026 09:04:43.556 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:43.656786140Z 1:S 17 Dec 2026 09:04:43.656 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:43.757033667Z 1:S 17 Dec 2026 09:04:43.756 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:43.857439086Z 1:S 17 Dec 2026 09:04:43.857 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:43.958264919Z 1:S 17 Dec 2026 09:04:43.958 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:44.058787969Z 1:S 17 Dec 2026 09:04:44.058 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:44.160787825Z 1:S 17 Dec 2026 09:04:44.160 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:44.262444618Z 1:S 17 Dec 2026 09:04:44.262 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:44.363009136Z 1:S 17 Dec 2026 09:04:44.362 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:44.545507971Z 1:S 17 Dec 2026 09:04:44.545 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:44.646084631Z 1:S 17 Dec 2026 09:04:44.645 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:44.746231396Z 1:S 17 Dec 2026 09:04:44.745 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:44.847374696Z 1:S 17 Dec 2026 09:04:44.847 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:44.948562075Z 1:S 17 Dec 2026 09:04:44.948 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.049991974Z 1:S 17 Dec 2026 09:04:45.049 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.151138772Z 1:S 17 Dec 2026 09:04:45.150 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.253208456Z 1:S 17 Dec 2026 09:04:45.253 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.353486621Z 1:S 17 Dec 2026 09:04:45.353 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.454914909Z 1:S 17 Dec 2026 09:04:45.454 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.555991608Z 1:S 17 Dec 2026 09:04:45.555 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.656574409Z 1:S 17 Dec 2026 09:04:45.656 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.757632170Z 1:S 17 Dec 2026 09:04:45.757 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.858167947Z 1:S 17 Dec 2026 09:04:45.857 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.958498103Z 1:S 17 Dec 2026 09:04:45.958 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:45.959284908Z 1:S 17 Dec 2026 09:04:45.959 * DB loaded from incr file appendonly.aof.2.incr.aof: 2.504 seconds
+2026-12-17T09:04:45.959291958Z 1:S 17 Dec 2026 09:04:45.959 * <search> Waiting for 0 queued jobs on 12 workers before resizing the workers threadpool
+2026-12-17T09:04:45.959294268Z 1:S 17 Dec 2026 09:04:45.959 * <search> LOAD end disk=rebuild-from-keyspace ok=true
+2026-12-17T09:04:45.959296148Z 1:S 17 Dec 2026 09:04:45.959 * DB loaded from append only file: 2.504 seconds
+2026-12-17T09:04:45.970058872Z 1:S 17 Dec 2026 09:04:45.969 * Opening AOF incr file appendonly.aof.2.incr.aof on server start
+2026-12-17T09:04:45.970078492Z 1:S 17 Dec 2026 09:04:45.969 * Ready to accept connections tls
+2026-12-17T09:04:46.371330383Z 1:S 17 Dec 2026 09:04:46.371 * Connecting to MASTER redis-primary:6379
+2026-12-17T09:04:46.372064852Z 1:S 17 Dec 2026 09:04:46.371 * MASTER <-> REPLICA sync started
+2026-12-17T09:04:46.374926218Z 1:S 17 Dec 2026 09:04:46.374 * Non blocking connect for SYNC fired the event.
+2026-12-17T09:04:46.375294574Z 1:S 17 Dec 2026 09:04:46.375 * Master replied to PING, replication can continue...
+2026-12-17T09:04:46.375813964Z 1:S 17 Dec 2026 09:04:46.375 * Partial resynchronization not possible (no cached master)
+2026-12-17T09:04:46.376142369Z 1:S 17 Dec 2026 09:04:46.375 * PSYNC is not possible, initialize RDB channel.
+2026-12-17T09:04:51.655709514Z 1:S 17 Dec 2026 09:04:51.655 * Starting to receive RDB and replication stream in parallel.
+2026-12-17T09:04:51.658750237Z 1:S 17 Dec 2026 09:04:51.658 * MASTER <-> REPLICA sync: receiving streamed RDB from master with EOF to disk
+2026-12-17T09:04:51.851362654Z 1:S 17 Dec 2026 09:04:51.851 * MASTER <-> REPLICA sync: Loading DB in memory
+2026-12-17T09:04:51.869079671Z 1:S 17 Dec 2026 09:04:51.868 * MASTER <-> REPLICA sync: Flushing old data
+2026-12-17T09:04:51.870535738Z 1:S 17 Dec 2026 09:04:51.870 * <search> LOAD start source=REPLICATION sst=false disk=rebuild-from-keyspace
+2026-12-17T09:04:51.870543978Z 1:S 17 Dec 2026 09:04:51.870 * Loading RDB produced by version 8.12.0
+2026-12-17T09:04:51.870546378Z 1:S 17 Dec 2026 09:04:51.870 * RDB age 0 seconds
+2026-12-17T09:04:51.870548298Z 1:S 17 Dec 2026 09:04:51.870 * RDB memory usage when created 14.06 Mb
+2026-12-17T09:04:51.945265497Z 1:S 17 Dec 2026 09:04:51.945 * <search> Draining workers thread pool with threshold 100
+2026-12-17T09:04:51.956824850Z 1:S 17 Dec 2026 09:04:51.956 * Done loading RDB, keys loaded: 5165, keys expired: 0.
+2026-12-17T09:04:51.956845690Z 1:S 17 Dec 2026 09:04:51.956 * <search> Waiting for 0 queued jobs on 12 workers before resizing the workers threadpool
+2026-12-17T09:04:51.956847810Z 1:S 17 Dec 2026 09:04:51.956 * <search> LOAD end disk=rebuild-from-keyspace ok=true
+2026-12-17T09:04:51.956886409Z 1:S 17 Dec 2026 09:04:51.956 * MASTER <-> REPLICA sync: Finished with success
+2026-12-17T09:04:51.956891989Z 1:S 17 Dec 2026 09:04:51.956 * MASTER <-> REPLICA sync: Starting AOF after a successful sync
+2026-12-17T09:04:51.957018037Z 1:S 17 Dec 2026 09:04:51.956 * Creating AOF incr file temp-appendonly.aof.incr on background rewrite
+2026-12-17T09:04:52.045345315Z 1:S 17 Dec 2026 09:04:52.045 * Background append only file rewriting started by pid 86
+2026-12-17T09:04:52.045712919Z 1:S 17 Dec 2026 09:04:52.045 * MASTER <-> REPLICA sync: Starting to stream replication buffer into the db (0 bytes).
+2026-12-17T09:04:52.045718439Z 1:S 17 Dec 2026 09:04:52.045 * MASTER <-> REPLICA sync: Successfully streamed replication buffer into the db (0 bytes in total)
+2026-12-17T09:04:52.046267290Z 1:S 17 Dec 2026 09:04:52.046 # Event loop cycle off-CPU: took 201378us, 180276us off-CPU, 2 commands, 2 involuntary / 108 voluntary context switches
+2026-12-17T09:04:52.245101708Z 86:C 17 Dec 2026 09:04:52.244 * BGSAVE done, 5165 keys saved, 0 keys skipped, 5197043 bytes written.
+2026-12-17T09:04:52.252717577Z 86:C 17 Dec 2026 09:04:52.252 * Successfully created the temporary AOF base file temp-rewriteaof-bg-86.aof
+2026-12-17T09:04:52.253647352Z 86:C 17 Dec 2026 09:04:52.253 * Fork CoW for AOF rewrite: current 1 MB, peak 1 MB, average 1 MB
+2026-12-17T09:04:52.347013914Z 1:S 17 Dec 2026 09:04:52.346 * Background AOF rewrite terminated with success
+2026-12-17T09:04:52.347024213Z 1:S 17 Dec 2026 09:04:52.346 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-86.aof into appendonly.aof.3.base.rdb
+2026-12-17T09:04:52.347026953Z 1:S 17 Dec 2026 09:04:52.346 * Successfully renamed the temporary AOF incr file temp-appendonly.aof.incr into appendonly.aof.3.incr.aof
+2026-12-17T09:04:52.421700465Z 1:S 17 Dec 2026 09:04:52.421 * Removing the history file appendonly.aof.2.incr.aof in the background
+2026-12-17T09:04:52.421710984Z 1:S 17 Dec 2026 09:04:52.421 * Removing the history file appendonly.aof.2.base.rdb in the background
+2026-12-17T09:04:52.426174544Z 1:S 17 Dec 2026 09:04:52.426 * Background AOF rewrite finished successfully
+2026-12-17T09:04:54.044491069Z 1:S 17 Dec 2026 09:04:54.044 # Event loop cycle off-CPU (starvation): took 14004us, 13943us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches (1 more suppressed)
+2026-12-17T09:05:40.744699984Z 1:S 17 Dec 2026 09:05:40.744 # Event loop cycle off-CPU (starvation): took 85951us, 83241us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:06:01.545251541Z 1:S 17 Dec 2026 09:06:01.545 # Event loop cycle off-CPU (starvation): took 77412us, 75246us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:06:58.244486643Z 1:S 17 Dec 2026 09:06:58.244 # Event loop cycle off-CPU (starvation): took 30559us, 30505us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:07:24.246158013Z 1:S 17 Dec 2026 09:07:24.245 # Event loop cycle off-CPU (starvation): took 85524us, 83293us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:07:50.521254372Z 1:S 17 Dec 2026 09:07:50.520 # Event loop cycle off-CPU: took 159106us, 80703us off-CPU, 3 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:08:00.984396349Z 1:S 17 Dec 2026 09:08:00.984 # Event loop cycle off-CPU: took 90663us, 50400us off-CPU, 8 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:08:16.860003549Z 1:S 17 Dec 2026 09:08:16.859 # Event loop cycle off-CPU: took 83770us, 65762us off-CPU, 7 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:08:22.151298679Z 1:S 17 Dec 2026 09:08:22.151 # Event loop cycle off-CPU: took 18916us, 11077us off-CPU, 5 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:08:27.443853063Z 1:S 17 Dec 2026 09:08:27.443 # Event loop cycle off-CPU: took 147583us, 48139us off-CPU, 2 commands, 1 involuntary / 2 voluntary context switches
+2026-12-17T09:08:48.829974894Z 1:S 17 Dec 2026 09:08:48.829 # Event loop cycle off-CPU: took 172297us, 84284us off-CPU, 6 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:08:59.359509144Z 1:S 17 Dec 2026 09:08:59.359 # Event loop cycle off-CPU: took 94703us, 79105us off-CPU, 5 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:09:09.990736855Z 1:S 17 Dec 2026 09:09:09.990 # Event loop cycle off-CPU: took 117917us, 71007us off-CPU, 6 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:09:31.061931241Z 1:S 17 Dec 2026 09:09:31.061 # Event loop cycle off-CPU: took 53191us, 35441us off-CPU, 5 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:09:36.390372490Z 1:S 17 Dec 2026 09:09:36.390 # Event loop cycle off-CPU: took 100343us, 54173us off-CPU, 3 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:09:57.661941693Z 1:S 17 Dec 2026 09:09:57.661 # Event loop cycle off-CPU: took 48544us, 30103us off-CPU, 111 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:10:03.050186096Z 1:S 17 Dec 2026 09:10:03.049 # Event loop cycle off-CPU: took 83774us, 75644us off-CPU, 66 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:10:08.336783088Z 1:S 17 Dec 2026 09:10:08.336 # Event loop cycle off-CPU: took 120551us, 27129us off-CPU, 7 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:10:13.562347669Z 1:S 17 Dec 2026 09:10:13.562 # Event loop cycle off-CPU: took 100605us, 80157us off-CPU, 6 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:10:34.844567296Z 1:S 17 Dec 2026 09:10:34.844 # Slow command off-CPU (starvation): took 52770us, at least 52462us off-CPU (up to 52713us), 1 involuntary / 0 voluntary context switches
+2026-12-17T09:10:45.669249607Z 1:S 17 Dec 2026 09:10:45.669 # Event loop cycle off-CPU: took 105852us, 78385us off-CPU, 12 commands, 3 involuntary / 3 voluntary context switches (2 more suppressed)
+2026-12-17T09:10:56.460429570Z 1:S 17 Dec 2026 09:10:56.460 # Event loop cycle off-CPU: took 33238us, 14618us off-CPU, 7 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:11:07.055164558Z 1:S 17 Dec 2026 09:11:07.054 # Event loop cycle off-CPU: took 54220us, 40979us off-CPU, 15 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:11:12.257194274Z 1:S 17 Dec 2026 09:11:12.256 # Event loop cycle off-CPU: took 89657us, 75060us off-CPU, 18 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:11:17.544527780Z 1:S 17 Dec 2026 09:11:17.544 # Event loop cycle off-CPU (starvation): took 70471us, 68324us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:11:22.944557836Z 1:S 17 Dec 2026 09:11:22.944 # Event loop cycle off-CPU (starvation): took 75235us, 73054us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:11:28.332035674Z 1:S 17 Dec 2026 09:11:28.331 # Event loop cycle off-CPU: took 175077us, 87026us off-CPU, 22 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:11:33.664038497Z 1:S 17 Dec 2026 09:11:33.663 # Event loop cycle off-CPU: took 51042us, 29146us off-CPU, 2 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:11:54.812717090Z 1:S 17 Dec 2026 09:11:54.812 # Event loop cycle off-CPU: took 113234us, 44583us off-CPU, 10 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:12:16.191388918Z 1:S 17 Dec 2026 09:12:16.191 # Event loop cycle off-CPU: took 83058us, 35031us off-CPU, 3 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:12:26.701037348Z 1:S 17 Dec 2026 09:12:26.700 # Event loop cycle off-CPU: took 99302us, 42401us off-CPU, 8 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:12:37.161451729Z 1:S 17 Dec 2026 09:12:37.161 # Event loop cycle off-CPU: took 53191us, 35726us off-CPU, 24 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:12:53.356790055Z 1:S 17 Dec 2026 09:12:53.356 # Event loop cycle off-CPU: took 89252us, 74864us off-CPU, 7 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:12:58.706769796Z 1:S 17 Dec 2026 09:12:58.706 # Event loop cycle off-CPU: took 143738us, 79061us off-CPU, 17 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:14:02.495362199Z 1:S 17 Dec 2026 09:14:02.495 # Event loop cycle off-CPU: took 131438us, 79103us off-CPU, 6 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:14:12.957731750Z 1:S 17 Dec 2026 09:14:12.957 # Event loop cycle off-CPU: took 65030us, 50859us off-CPU, 118 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:14:18.144531117Z 1:S 17 Dec 2026 09:14:18.144 # Event loop cycle off-CPU (starvation): took 40752us, 40579us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:14:23.464126646Z 1:S 17 Dec 2026 09:14:23.463 # Event loop cycle off-CPU: took 91942us, 71105us off-CPU, 18 commands, 2 involuntary / 4 voluntary context switches
+2026-12-17T09:14:33.855597755Z 1:S 17 Dec 2026 09:14:33.855 # Event loop cycle off-CPU: took 47715us, 36347us off-CPU, 2 commands, 1 involuntary / 2 voluntary context switches
+2026-12-17T09:14:44.461420541Z 1:S 17 Dec 2026 09:14:44.461 # Event loop cycle off-CPU: took 97328us, 79079us off-CPU, 17 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:14:49.759594110Z 1:S 17 Dec 2026 09:14:49.759 # Event loop cycle off-CPU: took 103374us, 87059us off-CPU, 1 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:15:00.261338953Z 1:S 17 Dec 2026 09:15:00.261 # Event loop cycle off-CPU: took 93122us, 75831us off-CPU, 4 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:15:10.662909023Z 1:S 17 Dec 2026 09:15:10.662 # Event loop cycle off-CPU: took 69665us, 50903us off-CPU, 6 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:15:21.156361735Z 1:S 17 Dec 2026 09:15:21.156 # Event loop cycle off-CPU: took 85379us, 71056us off-CPU, 4 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:15:23.876355806Z 1:S 17 Dec 2026 09:15:23.876 * Starting automatic rewriting of AOF on 1191% growth
+2026-12-17T09:15:23.935399510Z 1:S 17 Dec 2026 09:15:23.935 * Creating AOF incr file appendonly.aof.4.incr.aof on background rewrite
+2026-12-17T09:15:23.936734020Z 1:S 17 Dec 2026 09:15:23.936 * Background append only file rewriting started by pid 1288
+2026-12-17T09:15:23.936753230Z 1:S 17 Dec 2026 09:15:23.936 # Event loop cycle off-CPU (blocked): took 60656us, 58464us off-CPU, 6 commands, 0 involuntary / 10 voluntary context switches
+2026-12-17T09:15:24.759978175Z 1288:C 17 Dec 2026 09:15:24.759 * BGSAVE done, 5165 keys saved, 0 keys skipped, 15328603 bytes written.
+2026-12-17T09:15:24.850317856Z 1288:C 17 Dec 2026 09:15:24.850 * Successfully created the temporary AOF base file temp-rewriteaof-bg-1288.aof
+2026-12-17T09:15:24.851784874Z 1288:C 17 Dec 2026 09:15:24.851 * Fork CoW for AOF rewrite: current 2 MB, peak 2 MB, average 1 MB
+2026-12-17T09:15:24.872591448Z 1:S 17 Dec 2026 09:15:24.872 * Background AOF rewrite terminated with success
+2026-12-17T09:15:24.872630528Z 1:S 17 Dec 2026 09:15:24.872 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-1288.aof into appendonly.aof.4.base.rdb
+2026-12-17T09:15:24.912758746Z 1:S 17 Dec 2026 09:15:24.912 * Removing the history file appendonly.aof.3.incr.aof in the background
+2026-12-17T09:15:24.912808615Z 1:S 17 Dec 2026 09:15:24.912 * Removing the history file appendonly.aof.3.base.rdb in the background
+2026-12-17T09:15:24.950236223Z 1:S 17 Dec 2026 09:15:24.950 * Background AOF rewrite finished successfully
+2026-12-17T09:15:24.950257303Z 1:S 17 Dec 2026 09:15:24.950 # Event loop cycle off-CPU (blocked): took 78045us, 76681us off-CPU, 0 commands, 0 involuntary / 12 voluntary context switches (1 more suppressed)
+2026-12-17T09:15:42.053676612Z 1:S 17 Dec 2026 09:15:42.053 # Event loop cycle off-CPU: took 28874us, 19055us off-CPU, 15 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:15:57.758838671Z 1:S 17 Dec 2026 09:15:57.758 # Event loop cycle off-CPU: took 75783us, 60830us off-CPU, 15 commands, 1 involuntary / 4 voluntary context switches (1 more suppressed)
+2026-12-17T09:16:19.009534477Z 1:S 17 Dec 2026 09:16:19.009 # Event loop cycle off-CPU: took 114831us, 47097us off-CPU, 3 commands, 1 involuntary / 4 voluntary context switches (1 more suppressed)
+2026-12-17T09:17:16.550653272Z 1:S 17 Dec 2026 09:17:16.550 # Event loop cycle off-CPU: took 27932us, 21381us off-CPU, 1 commands, 1 involuntary / 2 voluntary context switches
+2026-12-17T09:17:32.452615976Z 1:S 17 Dec 2026 09:17:32.452 # Event loop cycle off-CPU: took 92449us, 83101us off-CPU, 3 commands, 1 involuntary / 2 voluntary context switches
+2026-12-17T09:17:37.653284800Z 1:S 17 Dec 2026 09:17:37.653 # Event loop cycle off-CPU: took 88239us, 76906us off-CPU, 12 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:18:14.362358743Z 1:S 17 Dec 2026 09:18:14.362 # Event loop cycle off-CPU: took 42588us, 24320us off-CPU, 11 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:18:24.963576265Z 1:S 17 Dec 2026 09:18:24.963 # Event loop cycle off-CPU: took 203525us, 83102us off-CPU, 2 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:18:30.269533330Z 1:S 17 Dec 2026 09:18:30.269 # Event loop cycle off-CPU: took 66449us, 39062us off-CPU, 5 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:18:40.846054919Z 1:S 17 Dec 2026 09:18:40.845 # Event loop cycle off-CPU (starvation): took 85708us, 84122us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:18:51.269916930Z 1:S 17 Dec 2026 09:18:51.269 # Event loop cycle off-CPU: took 42979us, 17190us off-CPU, 5 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:18:56.562336221Z 1:S 17 Dec 2026 09:18:56.562 # Event loop cycle off-CPU: took 97584us, 79176us off-CPU, 4 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:19:01.762684130Z 1:S 17 Dec 2026 09:19:01.762 # Event loop cycle off-CPU: took 82738us, 63098us off-CPU, 8 commands, 1 involuntary / 2 voluntary context switches
+2026-12-17T09:19:07.060994169Z 1:S 17 Dec 2026 09:19:07.060 # Event loop cycle off-CPU: took 96892us, 79068us off-CPU, 11 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:19:17.560097283Z 1:S 17 Dec 2026 09:19:17.559 # Event loop cycle off-CPU: took 96016us, 79116us off-CPU, 7 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:19:33.355013575Z 1:S 17 Dec 2026 09:19:33.354 # Event loop cycle off-CPU: took 91874us, 79102us off-CPU, 2 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:19:54.355934465Z 1:S 17 Dec 2026 09:19:54.355 # Event loop cycle off-CPU: took 89635us, 75991us off-CPU, 8 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:20:15.459846587Z 1:S 17 Dec 2026 09:20:15.459 # Event loop cycle off-CPU: took 91050us, 75062us off-CPU, 5 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:20:20.754762318Z 1:S 17 Dec 2026 09:20:20.754 # Event loop cycle off-CPU: took 95643us, 83191us off-CPU, 1 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:21:18.006781180Z 1:S 17 Dec 2026 09:21:18.006 * Starting automatic rewriting of AOF on 336% growth
+2026-12-17T09:21:18.059417874Z 1:S 17 Dec 2026 09:21:18.059 * Creating AOF incr file appendonly.aof.5.incr.aof on background rewrite
+2026-12-17T09:21:18.060978230Z 1:S 17 Dec 2026 09:21:18.060 * Background append only file rewriting started by pid 1960
+2026-12-17T09:21:18.061222257Z 1:S 17 Dec 2026 09:21:18.061 # Event loop cycle off-CPU (blocked): took 54713us, 51954us off-CPU, 2 commands, 0 involuntary / 9 voluntary context switches
+2026-12-17T09:21:19.356403165Z 1960:C 17 Dec 2026 09:21:19.356 * BGSAVE done, 5165 keys saved, 0 keys skipped, 19001843 bytes written.
+2026-12-17T09:21:19.400918632Z 1960:C 17 Dec 2026 09:21:19.400 * Successfully created the temporary AOF base file temp-rewriteaof-bg-1960.aof
+2026-12-17T09:21:19.402179055Z 1960:C 17 Dec 2026 09:21:19.402 * Fork CoW for AOF rewrite: current 2 MB, peak 2 MB, average 1 MB
+2026-12-17T09:21:19.444466719Z 1:S 17 Dec 2026 09:21:19.444 * Background AOF rewrite terminated with success
+2026-12-17T09:21:19.444622864Z 1:S 17 Dec 2026 09:21:19.444 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-1960.aof into appendonly.aof.5.base.rdb
+2026-12-17T09:21:19.475767690Z 1:S 17 Dec 2026 09:21:19.475 * Removing the history file appendonly.aof.4.incr.aof in the background
+2026-12-17T09:21:19.475792840Z 1:S 17 Dec 2026 09:21:19.475 * Removing the history file appendonly.aof.4.base.rdb in the background
+2026-12-17T09:21:19.519890426Z 1:S 17 Dec 2026 09:21:19.519 * Background AOF rewrite finished successfully
+2026-12-17T09:21:19.540215781Z 1:S 17 Dec 2026 09:21:19.539 # Event loop cycle off-CPU: took 131684us, 109948us off-CPU, 9 commands, 1 involuntary / 15 voluntary context switches (1 more suppressed)
+2026-12-17T09:21:24.244801823Z 1:S 17 Dec 2026 09:21:24.244 # Event loop cycle off-CPU (starvation): took 82065us, 79250us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:21:45.258684871Z 1:S 17 Dec 2026 09:21:45.258 # Event loop cycle off-CPU: took 93821us, 77185us off-CPU, 5 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:21:55.656015807Z 1:S 17 Dec 2026 09:21:55.655 # Event loop cycle off-CPU: took 82323us, 68269us off-CPU, 19 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:23:09.054529204Z 1:S 17 Dec 2026 09:23:09.054 # Event loop cycle off-CPU: took 87293us, 74977us off-CPU, 96 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:23:24.759650804Z 1:S 17 Dec 2026 09:23:24.759 # Event loop cycle off-CPU: took 88673us, 71139us off-CPU, 9 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:23:29.965739950Z 1:S 17 Dec 2026 09:23:29.965 # Event loop cycle off-CPU: took 90279us, 67117us off-CPU, 2 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:23:40.454769041Z 1:S 17 Dec 2026 09:23:40.454 # Event loop cycle off-CPU: took 65392us, 54761us off-CPU, 5 commands, 1 involuntary / 2 voluntary context switches
+2026-12-17T09:24:01.455897675Z 1:S 17 Dec 2026 09:24:01.455 # Event loop cycle off-CPU: took 82007us, 70460us off-CPU, 11 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:24:06.757273194Z 1:S 17 Dec 2026 09:24:06.757 # Event loop cycle off-CPU: took 94945us, 79817us off-CPU, 2 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:24:32.856283436Z 1:S 17 Dec 2026 09:24:32.856 # Event loop cycle off-CPU: took 87707us, 75058us off-CPU, 3 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:24:38.068202872Z 1:S 17 Dec 2026 09:24:38.068 # Event loop cycle off-CPU: took 92876us, 66702us off-CPU, 10 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:25:04.359660482Z 1:S 17 Dec 2026 09:25:04.359 # Event loop cycle off-CPU: took 86959us, 69044us off-CPU, 6 commands, 2 involuntary / 4 voluntary context switches
+2026-12-17T09:25:20.062040853Z 1:S 17 Dec 2026 09:25:20.061 # Event loop cycle off-CPU: took 85252us, 67087us off-CPU, 2 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:25:25.254241768Z 1:S 17 Dec 2026 09:25:25.254 # Event loop cycle off-CPU: took 76729us, 66626us off-CPU, 3 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:25:30.553530141Z 1:S 17 Dec 2026 09:25:30.553 # Event loop cycle off-CPU: took 93965us, 83124us off-CPU, 5 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:25:35.758864686Z 1:S 17 Dec 2026 09:25:35.758 # Event loop cycle off-CPU: took 81348us, 64155us off-CPU, 9 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:25:51.460165766Z 1:S 17 Dec 2026 09:25:51.459 # Event loop cycle off-CPU: took 100305us, 83053us off-CPU, 8 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:25:56.753825574Z 1:S 17 Dec 2026 09:25:56.753 # Event loop cycle off-CPU: took 91071us, 78989us off-CPU, 14 commands, 1 involuntary / 4 voluntary context switches
+2026-12-17T09:26:15.493535412Z 1:S 17 Dec 2026 09:26:15.493 * Starting automatic rewriting of AOF on 252% growth
+2026-12-17T09:26:15.549012310Z 1:S 17 Dec 2026 09:26:15.548 * Creating AOF incr file appendonly.aof.6.incr.aof on background rewrite
+2026-12-17T09:26:15.550708885Z 1:S 17 Dec 2026 09:26:15.550 * Background append only file rewriting started by pid 2531
+2026-12-17T09:26:15.550721005Z 1:S 17 Dec 2026 09:26:15.550 # Event loop cycle off-CPU (blocked): took 57509us, 55102us off-CPU, 23 commands, 0 involuntary / 9 voluntary context switches
+2026-12-17T09:26:16.646566218Z 2531:C 17 Dec 2026 09:26:16.646 * BGSAVE done, 5165 keys saved, 0 keys skipped, 19112451 bytes written.
+2026-12-17T09:26:16.683536955Z 1:S 17 Dec 2026 09:26:16.683 # Event loop cycle off-CPU: took 116512us, 76634us off-CPU, 72 commands, 1 involuntary / 4 voluntary context switches (4 more suppressed)
+2026-12-17T09:26:16.691372373Z 2531:C 17 Dec 2026 09:26:16.691 * Successfully created the temporary AOF base file temp-rewriteaof-bg-2531.aof
+2026-12-17T09:26:16.692654363Z 2531:C 17 Dec 2026 09:26:16.692 * Fork CoW for AOF rewrite: current 3 MB, peak 3 MB, average 2 MB
+2026-12-17T09:26:16.746013835Z 1:S 17 Dec 2026 09:26:16.745 * Background AOF rewrite terminated with success
+2026-12-17T09:26:16.746033845Z 1:S 17 Dec 2026 09:26:16.745 * Successfully renamed the temporary AOF base file temp-rewriteaof-bg-2531.aof into appendonly.aof.6.base.rdb
+2026-12-17T09:26:16.770745924Z 1:S 17 Dec 2026 09:26:16.770 * Removing the history file appendonly.aof.5.incr.aof in the background
+2026-12-17T09:26:16.770762624Z 1:S 17 Dec 2026 09:26:16.770 * Removing the history file appendonly.aof.5.base.rdb in the background
+2026-12-17T09:26:16.786336900Z 1:S 17 Dec 2026 09:26:16.786 * Background AOF rewrite finished successfully
+2026-12-17T09:26:23.055519943Z 1:S 17 Dec 2026 09:26:23.055 # Event loop cycle off-CPU: took 76755us, 63223us off-CPU, 5 commands, 1 involuntary / 3 voluntary context switches (1 more suppressed)
+2026-12-17T09:26:28.359358337Z 1:S 17 Dec 2026 09:26:28.359 # Event loop cycle off-CPU: took 96051us, 78661us off-CPU, 3 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:26:33.659746494Z 1:S 17 Dec 2026 09:26:33.659 # Event loop cycle off-CPU: took 99644us, 83102us off-CPU, 9 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:26:38.956057538Z 1:S 17 Dec 2026 09:26:38.955 # Event loop cycle off-CPU: took 84731us, 71077us off-CPU, 11 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:26:44.258375098Z 1:S 17 Dec 2026 09:26:44.258 # Event loop cycle off-CPU: took 26119us, 11128us off-CPU, 4 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:26:49.463076072Z 1:S 17 Dec 2026 09:26:49.462 # Event loop cycle off-CPU: took 98356us, 79163us off-CPU, 9 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:27:10.544442477Z 1:S 17 Dec 2026 09:27:10.544 # Slow command off-CPU (starvation): took 63290us, at least 63083us off-CPU (up to 63213us), 1 involuntary / 0 voluntary context switches
+2026-12-17T09:27:26.157705794Z 1:S 17 Dec 2026 09:27:26.157 # Event loop cycle off-CPU: took 79100us, 63053us off-CPU, 7 commands, 1 involuntary / 3 voluntary context switches (1 more suppressed)
+2026-12-17T09:27:31.358809195Z 1:S 17 Dec 2026 09:27:31.358 # Event loop cycle off-CPU: took 88900us, 74202us off-CPU, 3 commands, 1 involuntary / 3 voluntary context switches
+2026-12-17T09:27:47.044928876Z 1:S 17 Dec 2026 09:27:47.044 # Event loop cycle off-CPU (starvation): took 85448us, 83264us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:27:52.244468853Z 1:S 17 Dec 2026 09:27:52.244 # Event loop cycle off-CPU (starvation): took 84985us, 84793us off-CPU, 0 commands, 1 involuntary / 0 voluntary context switches
+2026-12-17T09:28:19.435681810Z 1:signal-handler (1797499699) Received SIGTERM scheduling shutdown...
+2026-12-17T09:28:19.495074952Z 1:S 17 Dec 2026 09:28:19.494 * User requested shutdown...
+2026-12-17T09:28:19.495133941Z 1:S 17 Dec 2026 09:28:19.494 * Calling fsync() on the AOF file.
+2026-12-17T09:28:19.528013968Z 1:S 17 Dec 2026 09:28:19.527 # Redis is now ready to exit, bye bye...
