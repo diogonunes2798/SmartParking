@@ -1,0 +1,18 @@
+{
+    "dataset":  "days120",
+    "variant":  "H",
+    "commit":  "e04c441310892967756012aeba330b0d7f20efe7",
+    "uncommittedChanges":  false,
+    "restoredAtUtc":  "2026-12-17T23:45:15.2176835+00:00",
+    "snapshotTakenAtUtc":  "2026-12-17T22:40:08.3769900+00:00",
+    "restoreAt":  "2026-12-06T06:00:00Z",
+    "clockOffset":  "-11.17:44:54",
+    "clockLog":  "Clock offset: -11.17:44:54.",
+    "contentIdentical":  true,
+    "secondsToCheckCopies":  51.4,
+    "secondsToRestoreVolumes":  180.8,
+    "secondsToStartEngines":  15,
+    "secondsToDigest":  3633.9,
+    "secondsToStartApplication":  18.3,
+    "secondsTotal":  3902.6
+}
