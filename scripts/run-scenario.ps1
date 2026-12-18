@@ -417,14 +417,34 @@ if ($j1) {
 
         $windowEndAt = $loadStartAt.AddSeconds($report.warmUpSeconds + $report.durationSeconds).AddMinutes($settle)
         Wait-Simulated $windowEndAt $offset
+        # The instants of the reads of the window end, so a slow read shows in the record (the CPU read once took 38 min).
+        $waitEndedAt = [DateTimeOffset]::UtcNow
         $cpuEnd = Get-CpuMicroseconds
         $windowEnd = [DateTimeOffset]::UtcNow + $offset
+        $cpuReadSeconds = [Math]::Round(([DateTimeOffset]::UtcNow - $waitEndedAt).TotalSeconds, 1)
         $endTimes = Get-StartTimes
         $restarted = @($startTimes.Keys | Where-Object { $startTimes[$_] -ne $endTimes[$_] })
+        # The lifecycle stops, in both conditions, before anything is counted: it sets expireAt in MongoDB and only then marks
+        # the batch in PostgreSQL, so no pair of counts taken while it runs is of one instant. The window and the CPU are over.
+        Set-Lifecycle 'false'
+        $frozenAt = [DateTimeOffset]::UtcNow
         $after = Get-Storage
         $summariesAfter = Get-OldSummaries
-        $live = (Get-MongoState $windowStart.ToString('o')).receivedSince
-        $archive = Test-Archive
+        # The TTL monitor still moves events from "expiring" to deleted, which keeps their sum: read until two readings agree.
+        $accounted = $null
+        $accountedStable = $false
+        $countReads = 0
+        while ($countReads -lt 10 -and -not $accountedStable) {
+            $countReads++
+            $state = Get-MongoState $windowStart.ToString('o')
+            $reading = $before.mongo.events + $state.receivedSince - $state.events + $state.expiring
+            $accountedStable = $reading -eq $accounted
+            $accounted = $reading
+            if (-not $accountedStable) { Start-Sleep -Seconds 20 }
+        }
+        $live = $state.receivedSince
+        $expired = $before.mongo.events + $live - $state.events
+        $archive = Test-Archive -AllowUnfinished
     }
     finally {
         Remove-Item Env:LIFECYCLE_ENABLED -ErrorAction SilentlyContinue
@@ -437,7 +457,6 @@ if ($j1) {
         $cpu[$service] = [Math]::Round(($cpuEnd[$service] - $cpuStart[$service]) / 1e6, 3)
         $cpuSeconds += $cpu[$service]
     }
-    $expired = $before.mongo.events + $live - $after.mongo.events
 
     $metricsFile = Join-Path $folder "$($resultFile[0].BaseName)-metrics.json"
     $metrics = if (Test-Path $metricsFile) { Get-Content $metricsFile -Raw | ConvertFrom-Json } else { $null }
@@ -453,12 +472,17 @@ if ($j1) {
     )
 
     $accepted = $report.byKind.Valid.sent + $report.byKind.Late.sent
-    $accounted = $expired + $after.mongo.expiring
     $integrity = @(
         New-Check 'storedLiveEvents' $accepted $live
-        New-Check 'unappliedEvents' 0 $after.mongo.pending
-        # Every event that left or is about to leave the collection is in the archive.
-        New-Check 'expiredOrExpiringEventsArchived' $archive.documents $accounted
+        New-Check 'unappliedEvents' 0 $state.pending
+        # Every event that left or is about to leave the collection is in the archive. The lifecycle is stopped, so this is
+        # exact unless it stopped inside a batch: that one's events may or may not be marked, so the count lies between the
+        # Marked batches and all of them, and the batch is named in the manifest.
+        [ordered]@{
+            check = 'expiredOrExpiringEventsArchived'; expected = "$($archive.documents) to $($archive.documents + $archive.unfinishedDocuments)"; actual = $accounted
+            passed = ($accounted -ge $archive.documents) -and ($accounted -le $archive.documents + $archive.unfinishedDocuments)
+        }
+        New-Check 'expiredOrExpiringCountSettled' $true $accountedStable
         New-Check 'archiveProblems' '' ($archive.problems -join '; ')
         New-Check 'repeatedIdsInTheArchive' 0 ($archive.documents - $archive.distinctIds)
         New-Check 'oldSummariesUnchanged' $true (($summariesBefore | ConvertTo-Json -Compress -Depth 4) -ceq ($summariesAfter | ConvertTo-Json -Compress -Depth 4))
@@ -504,6 +528,10 @@ if ($j1) {
             storageAfter    = $after
             expiredEvents   = $expired
             archive         = $archive
+            windowEndReads  = [ordered]@{
+                targetUtc = $windowEndAt.AddSeconds(-$offset.TotalSeconds).ToString('o'); waitEndedUtc = $waitEndedAt.ToString('o')
+                secondsToReadTheCpu = $cpuReadSeconds; lifecycleStoppedUtc = $frozenAt.ToString('o'); countReads = $countReads
+            }
         })
     foreach ($item in $validity) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.name) = $($item.value) ($($item.limit))" }
     foreach ($item in $integrity) { Write-Host "$(if ($item.passed) { 'ok  ' } else { 'FAIL' }) $($item.check): expected $($item.expected), got $($item.actual)" }

@@ -122,8 +122,12 @@ function Get-OldSummaries {
     return @($parsed | ForEach-Object { $_ })
 }
 
-function Test-Archive {
+# -AllowUnfinished: a batch that is not Marked (one the lifecycle was in the middle of when it stopped) is listed in
+# `unfinished`, with its documents counted apart, instead of being a problem; only the Marked ones are read back.
+function Test-Archive([switch] $AllowUnfinished) {
     $manifest = @(Get-ArchiveManifest)
+    $unfinished = @($manifest | Where-Object { $AllowUnfinished -and $_.state -ne 'Marked' })
+    $manifest = @($manifest | Where-Object { -not ($AllowUnfinished -and $_.state -ne 'Marked') })
     $temporary = Join-Path ([System.IO.Path]::GetTempPath()) "parking-j1-$([guid]::NewGuid().ToString('N'))"
     $problems = New-Object System.Collections.Generic.List[string]
     $ids = New-Object 'System.Collections.Generic.HashSet[string]'
@@ -155,6 +159,9 @@ function Test-Archive {
     finally {
         if (Test-Path $temporary) { Remove-Item -Recurse -Force $temporary }
     }
-    return [ordered]@{ batches = $manifest.Count; documents = $documents; distinctIds = $ids.Count; problems = @($problems | Select-Object -First 20) }
+    return [ordered]@{
+        batches = $manifest.Count; documents = $documents; distinctIds = $ids.Count; problems = @($problems | Select-Object -First 20)
+        unfinished = @($unfinished | ForEach-Object { "$($_.file): $($_.state)" }); unfinishedDocuments = [long](($unfinished | Measure-Object -Property count -Sum).Sum)
+    }
 }
 
