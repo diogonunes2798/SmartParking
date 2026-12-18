@@ -1,0 +1,19 @@
+2026-12-18 16:53:36.561 +00:00 [WRN] [ThreadId:16] Server GC mode is not enabled. For better performance and more accurate load test results, enable it by adding <ServerGarbageCollection>true</ServerGarbageCollection> to your .csproj file, or #:property ServerGarbageCollection=true to the top of your .cs file script. Docs: https://learn.microsoft.com/en-us/dotnet/core/runtime-config/garbage-collector#workstation-vs-server
+2026-12-18 16:53:36.617 +00:00 [INF] [ThreadId:16] NBomber 6.7.1 started a new session: 2026-12-18_16-53-36_d593ee
+2026-12-18 16:53:36.620 +00:00 [INF] [ThreadId:16] NBomber started as single node
+2026-12-18 16:53:36.623 +00:00 [INF] [ThreadId:16] License validation....
+2026-12-18 16:53:36.626 +00:00 [WRN] [ThreadId:16] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
+2026-12-18 16:53:36.647 +00:00 [INF] [ThreadId:16] Reports folder: /results/J1-20261218T164350Z-nbomber
+2026-12-18 16:53:36.647 +00:00 [INF] [ThreadId:16] Plugins: no plugins were loaded
+2026-12-18 16:53:36.648 +00:00 [INF] [ThreadId:16] Reporting sinks: no reporting sinks were loaded
+2026-12-18 16:53:36.649 +00:00 [INF] [ThreadId:16] Starting init...
+2026-12-18 16:53:36.664 +00:00 [INF] [ThreadId:16] Target scenarios: J1, J1-availability
+2026-12-18 16:53:36.669 +00:00 [INF] [ThreadId:16] Init finished
+2026-12-18 16:53:36.692 +00:00 [INF] [ThreadId:16] Starting warm up...
+2026-12-18 16:53:36.693 +00:00 [INF] [ThreadId:16] Warm up for scenarios: J1, J1-availability
+2026-12-18 16:53:36.697 +00:00 [INF] [ThreadId:16] Warm up duration: 00:01:00
+2026-12-18 16:54:37.735 +00:00 [INF] [ThreadId:15] Starting bombing...
+2026-12-18 17:24:41.378 +00:00 [INF] [ThreadId:26] Stopping scenarios...
+2026-12-18 17:24:41.385 +00:00 [INF] [ThreadId:26] Calculating final statistics...
+2026-12-18 17:24:42.168 +00:00 [INF] [ThreadId:26] Reports saved in folder: /results/J1-20261218T164350Z-nbomber
+2026-12-18 17:24:42.169 +00:00 [WRN] [ThreadId:26] THIS VERSION IS FREE ONLY FOR PERSONAL USE. You can't use it for an organization.
