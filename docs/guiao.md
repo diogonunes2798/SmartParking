@@ -428,8 +428,8 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** repartição registada e aplicada.
 - [x] **9. Verificar a fase:** `/dotnet-agent-kit:verify`, `/dotnet-agent-kit:code-review` e pedir ao advisor que procure desigualdades de tratamento entre variantes.
   **Pronto:** sem falhas por resolver. Verificado a 14/12 (F6-REVIEW): correções feitas; fica em aberto, registada, a causa dos dois 500 na V-MG (F6-FLAKY, 75a).
-- [ ] **10. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e etiqueta `eval-v1`.
-  **Pronto:** etiqueta criada.
+- [x] **10. Fechar a fase:** *commit*, `docs/decisions.md`, secção 5.9 e etiqueta `eval-v1`.
+  **Pronto:** etiqueta criada (F6-CLOSE; `docs/relatorio/5.9-variantes-monoliticas.md`).
 
   **Antes de criar a `eval-v1`** (F5-CLOSE; depois da etiqueta, qualquer destas alterações obriga a registar a razão e repetir execuções):
   - [x] repetir `scripts/check-capacity.ps1` (F5-HOST-RAM): o ambiente fica dimensionado para 24 GiB sem alterar o anfitrião (105a, F6-DOC24); capacidade com E3 e degraus de 340/s e 510/s a passar em `results/raw/capacity/20261217T105403Z` e `20261217T113944Z` (F6-CAP11, F6-CAP12); nota retirada da secção 5.9;
