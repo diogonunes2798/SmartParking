@@ -432,16 +432,16 @@ Se os três se verificarem, passa à F4. Se algum falhar, decide nesse dia e fal
   **Pronto:** etiqueta criada.
 
   **Antes de criar a `eval-v1`** (F5-CLOSE; depois da etiqueta, qualquer destas alterações obriga a registar a razão e repetir execuções):
-  - [ ] repor os 24 GiB no anfitrião e repetir `scripts/check-capacity.ps1` (F5-HOST-RAM); retirar a nota dos 32 GiB da secção 5.9;
+  - [x] repetir `scripts/check-capacity.ps1` (F5-HOST-RAM): o ambiente fica dimensionado para 24 GiB sem alterar o anfitrião (105a, F6-DOC24); capacidade com E3 e degraus de 340/s e 510/s a passar em `results/raw/capacity/20261217T105403Z` e `20261217T113944Z` (F6-CAP11, F6-CAP12); nota retirada da secção 5.9;
   - [x] juntar a rampa e o F1 por escoamento ao `scripts/run-scenario.ps1` (31a; ensaiado a 14/12, F6-SCRIPTS);
   - [x] definir o ponto de saturação (K1, HP7b): 84a, 87a e 91a (F6-RAMP, F6-RAMP2);
-  - [ ] diagnosticar ou declarar o atraso da rampa a 340 eventos/s;
-  - [ ] repartição final do Q9 (fixada no passo 8; a H mantém contenção de CPU nos nós MongoDB em carga, ver F6-Q9 e F6-IDLE) e paridade da ligação de leituras na V-PG e na V-MG (inspeção feita, F6-READS; falta medir as ligações com `pg_stat_activity` e o *pool* do MongoDB num E3 completo e a 340/s; nessa reavaliação registar também o tempo estrangulado absoluto, 82a);
-  - [ ] medir as ligações ao PostgreSQL também na H, contra `max_connections` 100 (API e 4 *workers*, *pools* de 100 cada; F6-READS);
-  - [ ] confirmar que o `workers-1` da H (0,45 vCPU) não limita a agregação e o ciclo de vida, por exemplo com `run-j1-short.ps1`, para o J1 não ficar desfavorável à H;
-  - [ ] reconstruir o `day1` e o `days120` das três variantes com o mesmo *commit* da semente e comparar as contagens de entidades e de eventos;
+  - [x] diagnosticar ou declarar o atraso da rampa a 340 eventos/s: o MongoDB (CPU do primário) satura na H e a V-PG passa o mesmo degrau (101a, F6-DIAG340); o estado lento da publicação declara-se como limitação (104a, F6-CAP10);
+  - [x] repartição final do Q9 (feita no passo 10.4, F6-DIAG340 e F6-IDLE; a H mantém contenção de CPU nos nós MongoDB, limitação declarada na secção 5.9) (fixada no passo 8; a H mantém contenção de CPU nos nós MongoDB em carga, ver F6-Q9 e F6-IDLE) e paridade da ligação de leituras na V-PG e na V-MG (inspeção feita, F6-READS; falta medir as ligações com `pg_stat_activity` e o *pool* do MongoDB num E3 completo e a 340/s; nessa reavaliação registar também o tempo estrangulado absoluto, 82a);
+  - [x] medir as ligações ao PostgreSQL também na H, contra `max_connections` 100 (API e 4 *workers*, *pools* de 100 cada; F6-READS): 26 ligações no degrau de 340/s (F6-DIAG340);
+  - [x] confirmar que o `workers-1` da H (0,45 vCPU) não limita a agregação e o ciclo de vida: no ensaio do J1 sobre o `days120` (`results/raw/formative/J1/H/20261218T151534Z`, 30 min) usou 0,054 vCPU e foi travado em 3,4 % dos períodos (36 s); **mas os três nós MongoDB foram travados em 47 a 71 % dos períodos** enquanto o ciclo de vida arquivava (0,74 a 0,90 vCPU de 1,05), o que condiciona o J1 na H e fica declarado na secção 5.9;
+  - [x] reconstruir o `day1` e o `days120` com o mesmo *commit* da semente e comparar as contagens (F6-DATA, F6-DATA2): contagens iguais às das cópias antigas e, no `day1`, entre as três variantes;
   - [x] `run-j1-short.ps1` passa o `--clock-offset` ao `send` (ensaiado com deslocamento zero);
-  - [ ] *script* do J1 sumativo sobre o `days120` (92a, 93a): escrito e ensaiado sobre o `day1` (F6-SCRIPTS); falta o ensaio sobre o `days120` reconstruído;
+  - [x] *script* do J1 sumativo sobre o `days120` (92a, 93a): ensaiado sobre o `days120` reconstruído, válido e íntegro (`results/raw/formative/J1/H/20261218T151534Z`; F6-J1-ENS);
   - [x] diagnosticar os 500 intermitentes na criação de dados da V-MG ou declará-los na tese (F6-FLAKY, 83a): declarados como limitação (97a), com a hipótese da criação implícita da coleção em transação e o extrato de 15/12 (a causa não ficou provada; secção 5.9);
 
 **Saída:** testes comuns verdes nas três variantes; etiqueta `eval-v1`.
